@@ -1,0 +1,52 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using GameLogic;
+using GameLogic.Enums;
+using Lobby.Models;
+
+namespace Lobby.Communication
+{
+    public class ResponseGenerator
+    {
+
+        public static PlayerInfoModel GetPlayerInfoModel(Player player)
+        {
+            var result = new PlayerInfoModel()
+            {
+                Name = player.Nickname,
+            };
+
+            return result;
+        }
+
+        public static SeatInfoModel GetSeatInfoModel(Seat seat)
+        {
+            var result = new SeatInfoModel()
+            {
+                Status = seat.Status,
+                Number = seat.Number,
+            };
+
+            if (seat.Status == SeatStatus.IsOccupied)
+            {
+                result.Player = GetPlayerInfoModel(seat.Player.Player);
+            }
+
+            return result;
+        }
+
+        public static TableInfoModel GetTableInfoModel(Table table)
+        {
+            var result = new TableInfoModel()
+            {
+                Name = table.Name,
+                Seats = table.Seats.ToList().Select(seat => GetSeatInfoModel(seat)).ToArray(),
+            };
+
+            return result;
+        }
+
+    }
+}
