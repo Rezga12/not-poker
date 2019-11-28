@@ -21,3 +21,11 @@ C:\Users\BS-Dev\Desktop\PokerGame\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.As
 C:\Users\BS-Dev\Desktop\PokerGame\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfo.cs
 C:\Users\BS-Dev\Desktop\PokerGame\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.dll
 C:\Users\BS-Dev\Desktop\PokerGame\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.pdb
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.deps.json
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.dll
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.pdb
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.csprojAssemblyReference.cache
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfoInputs.cache
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfo.cs
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.dll
+C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.pdb
