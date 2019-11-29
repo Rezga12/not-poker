@@ -1,22 +1,40 @@
 ﻿
 const fetchPromise = fetch("/generateSession");
 let sessionId = "";
+let connection;
 fetchPromise.then((result) => {
     return result.json();
 }).then((info) => {
+
+    sessionId = info.id;
     
-    const connection = new signalR.HubConnectionBuilder()
+    connection = new signalR.HubConnectionBuilder()
         .withUrl("/PokerHub")
         .configureLogging(signalR.LogLevel.Information)
         .build();
 
     connection.start().then(() => {
         console.log("Connected Successfully");
-        const invokePromise = connection.invoke("GetTableInfoList");
-        invokePromise.then((resp) => handleTableList(resp));
-        sessionId = info.id;
+        login();
     });
 });
+
+function login(){
+    const loginInfoModel = {
+        "SessionId" : sessionId,
+    };
+    const promise = connection.invoke("Login",loginInfoModel);
+    promise.then((response) => {
+        if(response.success){
+            loginSuccess();
+        }
+    });
+}
+
+function loginSuccess(){
+    const invokePromise = connection.invoke("GetTableInfoList");
+    invokePromise.then((resp) => handleTableList(resp));
+}
 
 
 function handleTableList(tableList){

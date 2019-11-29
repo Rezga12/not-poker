@@ -6,12 +6,14 @@ namespace GameLogic
 {
     public class Player
     {
+        public int Id { get; }
         public string Nickname { get; }
         public int TotalAmount { get; private set; }
         public List<PlayerOnTable> PlayerOnTables { get; }
 
-        public Player(string nickName, int totalAmount, List<PlayerOnTable> playerOnTables)
+        public Player(int id, string nickName, int totalAmount, List<PlayerOnTable> playerOnTables)
         {
+            Id = id;
             Nickname = nickName;
             TotalAmount = totalAmount;
             PlayerOnTables = playerOnTables;

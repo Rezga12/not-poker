@@ -11,6 +11,8 @@ namespace GameLogic
         public Table Table { get; }
         public PlayerOnTable Player { get; private set; }
         public SeatStatus Status { get; private set; }
+        
+        public Player Reserver { get; private set; }
 
         public Seat(int number, Table table)
         {
@@ -33,16 +35,17 @@ namespace GameLogic
             return result;
         }
 
-        public bool ReserveSeat()
+        public bool ReserveSeat(Player reserver)
         {
             bool result = false;
 
             if (Status == SeatStatus.IsEmpty)
             {
                 ChangeStatus(SeatStatus.IsReserved);
+                Reserver = reserver;
                 result = true;
             }
-
+            
             return result;
         }
 

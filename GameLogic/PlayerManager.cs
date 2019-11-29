@@ -14,7 +14,7 @@ namespace GameLogic
             Players = new Dictionary<string, Player>();
         }
 
-        public void AddPalyer(string sessionId, Player player)
+        public void AddPlayer(string sessionId, Player player)
         {
             Players.Add(sessionId, player);
         }

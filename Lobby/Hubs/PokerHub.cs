@@ -23,6 +23,15 @@ namespace Lobby.Hubs
             
         }
 
+        public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
+        {
+            int playerId = default;
+            var player = new Player(playerId, loginRequest.SessionId,100000, new List<PlayerOnTable>());
+            GameManager.PlayerManager.AddPlayer(loginRequest.SessionId, player);
+            
+            return await Task.Run(() => new LoginResponseModel(){Success = true});
+        }
+
         public async Task SitOnTable(SitResponseModel sitResponseModel)
         {
             var table = GameManager.TableManager.Tables[sitResponseModel.TableId];
@@ -40,7 +49,6 @@ namespace Lobby.Hubs
             }
         }
         
-
         public async Task<List<TableInfoModel>> GetTableInfoList()
         {
             return await Task.Run(() => GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
@@ -50,8 +58,9 @@ namespace Lobby.Hubs
         {
             var table = GameManager.TableManager.Tables[request.TableId];
             var seat = table.Seats[request.Number - 1];
+            var player = new Player(1, "Explosion", 10000, new List<PlayerOnTable>()); //ToChange
 
-            if (seat.ReserveSeat())
+            if (seat.ReserveSeat(player))
             {
                 await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
             }
