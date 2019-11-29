@@ -17,6 +17,13 @@ nupkg/
 *.userosscache
 *.sln.docstates
 
+# Binaries
+
+GameLogic/bin/
+GameLogic/obj/
+Lobby/obj/
+Lobby/bin/
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
