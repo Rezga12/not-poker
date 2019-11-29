@@ -8,12 +8,12 @@ namespace GameLogic
     {
         public Player Player { get; }
 
-        public int ChipsAmount { get; }
+        public int ChipAmount { get; }
 
         public PlayerOnTable(Player player, int chipAmount)
         {
             Player = player;
-            ChipsAmount = chipAmount;
+            ChipAmount = chipAmount;
         }
     }
 }
