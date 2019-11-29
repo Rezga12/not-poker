@@ -7,21 +7,21 @@ namespace GameLogic
 {
     public class PlayerManager
     {
-        public Dictionary<string, Player> Players { get; }
+        public Dictionary<int, Player> Players { get; }
 
         public PlayerManager()
         {
-            Players = new Dictionary<string, Player>();
+            Players = new Dictionary<int, Player>();
         }
 
-        public void AddPlayer(string sessionId, Player player)
+        public void AddPlayer(int playerId, Player player)
         {
-            Players.Add(sessionId, player);
+            Players.Add(playerId, player);
         }
 
-        public void RemovePlayer(string sessionId)
+        public void RemovePlayer(int playerId)
         {
-            Players.Remove(sessionId);
+            Players.Remove(playerId);
         }
 
         public List<Player> GetTableList()

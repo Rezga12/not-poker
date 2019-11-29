@@ -7,21 +7,31 @@ namespace GameLogic
 {
     public class TableManager
     {
-        public Dictionary<string, Table> Tables { get; }
+        public Dictionary<int, Table> Tables { get; }
 
         public TableManager()
         {
-            Tables = new Dictionary<string, Table>();
+            Tables = new Dictionary<int, Table>();
+            Tables = GetDefaultTables();
+        }
+        //TOCHANGE (Must get from Database)
+        private Dictionary<int, Table> GetDefaultTables()
+        {
+            Dictionary<int, Table> defaultTables = new Dictionary<int, Table>();
+            const int newTableId = 1;
+            defaultTables.Add(newTableId, new Table(newTableId, "Minnesota II", new NoLimitTexasHoldem(new Stakes(5, 10), false, false), 6, 40, 100));
+
+            return defaultTables;
         }
 
         public void AddTable(Table table)
         {
-            Tables.Add(table.Name, table);
+            Tables.Add(table.Id, table);
         }
 
-        public void RemoveTable(string name)
+        public void RemoveTable(int id)
         {
-            Tables.Remove(name);
+            Tables.Remove(id);
         }
 
         public List<Table> GetTableList()

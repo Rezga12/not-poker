@@ -8,9 +8,12 @@ namespace GameLogic
     public class Seat
     {
         public int Number { get; }
+
         public Table Table { get; }
+
         public PlayerOnTable Player { get; private set; }
-        public SeatStatus Status { get; private set; }
+
+        public SeatStatus Status { get; private set; }    
         
         public Player Reserver { get; private set; }
 

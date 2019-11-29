@@ -3,12 +3,15 @@
     public class TableInfoModel
     {
         public string Name { get; set; }
+
         public SeatInfoModel[] Seats { get; set; }
 
         public int MinBuyIn { get; set; }
+
         public int MaxBuyIn { get; set; }
 
         public bool IsFull { get; set; }
+
         public bool IsEmpty { get; set; }
     }
 }

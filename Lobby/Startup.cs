@@ -67,13 +67,7 @@ namespace Lobby
                 endpoints.MapHub<PokerHub>("/PokerHub");
             });
 
-            initGame();
-        }
-
-
-        private void initGame()
-        {
-            GameManager.Init();
+            GameManager.Run();
         }
     }
 }

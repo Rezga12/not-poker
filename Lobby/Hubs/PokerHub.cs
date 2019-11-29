@@ -16,18 +16,15 @@ namespace Lobby.Hubs
     {
         public async Task<TableInfoModel> GetTableInfo(string id)
         {
-            //Clients.Group()
-
             var table = GameManager.TableManager.Tables[id];    
             return await Task.Run(() => ResponseGenerator.GetTableInfoModel(table));
-            
         }
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
         {
-            int playerId = default;
+            int playerId = default; // TODO REVAZ!!!
             var player = new Player(playerId, loginRequest.SessionId,100000, new List<PlayerOnTable>());
-            GameManager.PlayerManager.AddPlayer(loginRequest.SessionId, player);
+            GameManager.PlayerManager.AddPlayer(playerId, player);
             
             return await Task.Run(() => new LoginResponseModel(){Success = true});
         }
@@ -75,7 +72,5 @@ namespace Lobby.Hubs
             
             return await Task.Run(() =>  response);
         }
-
-
     }
 }
