@@ -44,3 +44,31 @@ button{
     border: 1px solid black;
     cursor: pointer;
 }
+
+
+.popup{
+    top:20vh;
+    left:20vw;
+    position: absolute;
+    background-color: aliceblue;
+    
+    border: 1px solid black;
+    color: #4f35e9;
+    
+    transition: width .5s,height .5s ,opacity .5s;
+    
+    
+}
+
+
+.popup-visible{
+    opacity: 1;
+    width: 200px;
+    height: 300px;
+}
+
+.popup-invisible{
+    opacity: 0;
+    width: 0;
+    height: 0;
+}

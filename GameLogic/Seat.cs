@@ -26,6 +26,7 @@ namespace GameLogic
             return result;
         }
 
+
         public bool ReserveSeat()
         {
             bool result = false;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -27,6 +28,11 @@ namespace Lobby.Controllers
         public IEnumerable<WeatherForecast> Get()
         {
             var rng = new Random();
+            
+            Console.WriteLine(HttpContext.Session.Id);
+            HttpContext.Session.SetString("1","2");
+            
+            
             return Enumerable.Range(1, 5).Select(index => new WeatherForecast
                 {
                     Date = DateTime.Now.AddDays(index),

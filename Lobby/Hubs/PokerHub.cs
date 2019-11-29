@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Reflection.Metadata.Ecma335;
 using System.Threading.Tasks;
 using GameLogic;
@@ -15,54 +16,57 @@ namespace Lobby.Hubs
     {
         public async Task<TableInfoModel> GetTableInfo(string id)
         {
-            var table = GameManager.TableManager.Tables[id];
+            //Clients.Group()
+
+            var table = GameManager.TableManager.Tables[id];    
             return await Task.Run(() => ResponseGenerator.GetTableInfoModel(table));
             
         }
+
+        public async Task SitOnTable(SitResponseModel sitResponseModel)
+        {
+            var table = GameManager.TableManager.Tables[sitResponseModel.TableId];
+            var seat = table.Seats[sitResponseModel.SeatNumber - 1];
+            
+            if (sitResponseModel.Result)
+            {    
+                seat.TrySitPlayer();
+            }
+            else
+            {
+                seat.ChangeStatus(SeatStatus.IsEmpty);
+                
+                await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
+            }
+        }
+        
 
         public async Task<List<TableInfoModel>> GetTableInfoList()
         {
             return await Task.Run(() => GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 
-
-        private TableInfoModel GetDummyTableInfo()
+        public async Task<ReserveSeatResponseModel> ReserveSeat(SitTableInfoModel request)
         {
-            return new TableInfoModel()
+            var table = GameManager.TableManager.Tables[request.TableId];
+            var seat = table.Seats[request.Number - 1];
+
+            if (seat.ReserveSeat())
             {
-                Name = "Good Table",
-                Seats = new []
-                {
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty
-                    },
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty
-                    },
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty
-                    },
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty,
-                        Player = new PlayerInfoModel()
-                        {
-                            Name = "Revazi"
-                        }
-                    },
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty
-                    },
-                    new SeatInfoModel()
-                    {
-                        Status = SeatStatus.IsEmpty
-                    },
-                }
+                await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
+            }
+            else
+            {
+                
+            }
+            var response = new ReserveSeatResponseModel()
+            {
+                SeatNumber = request.Number
             };
+            
+            return await Task.Run(() =>  response);
         }
+
+
     }
 }

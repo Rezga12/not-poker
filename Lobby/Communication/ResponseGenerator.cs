@@ -43,6 +43,10 @@ namespace Lobby.Communication
             {
                 Name = table.Name,
                 Seats = table.Seats.ToList().Select(seat => GetSeatInfoModel(seat)).ToArray(),
+                IsEmpty = table.IsEmpty,
+                IsFull = table.IsFull,
+                MaxBuyIn = table.MaxBuyIn,
+                MinBuyIn = table.MinBuyIn,
             };
 
             return result;

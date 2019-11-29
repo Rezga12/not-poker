@@ -12,7 +12,22 @@
     <h3 id="title"></h3>
 
     <div class = 'container' id = 'container'>
+        
+        
+        
     
     </div>
+
+    <div class = 'popup popup-invisible' id = 'popup'>
+        <label>Buy-In Amount: </label>
+        <div id="amount"></div>
+        <label>
+            <input id="range" type="range" onchange="changeHandler(this.value)" oninput="changeHandler(this.value)" />
+        </label>
+        <button onclick="SitOkHandler()">OK</button>
+        <button onclick="SitCancelHandler()">Cancel</button>
+    </div>
+
+
 </body>
 </html>

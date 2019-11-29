@@ -1,20 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Alexandre\\Desktop\\not-poker\\Lobby\\Lobby.csproj": {}
+    "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\Lobby\\Lobby.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj": {
+    "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj",
+        "projectUniqueName": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj",
         "projectName": "GameLogic",
-        "projectPath": "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj",
-        "packagesPath": "C:\\Users\\Alexandre\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\obj\\",
+        "projectPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj",
+        "packagesPath": "C:\\Users\\BS-Dev\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
         "configFilePaths": [
-          "C:\\Users\\Alexandre\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\BS-Dev\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -46,27 +49,24 @@
             "net48"
           ],
           "assetTargetFallback": true,
-          "warn": true,
-          "frameworkReferences": {
-            "Microsoft.NETCore.App": {
-              "privateAssets": "all"
-            }
-          },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\3.0.100\\RuntimeIdentifierGraph.json"
+          "warn": true
         }
       }
     },
-    "C:\\Users\\Alexandre\\Desktop\\not-poker\\Lobby\\Lobby.csproj": {
+    "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\Lobby\\Lobby.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Alexandre\\Desktop\\not-poker\\Lobby\\Lobby.csproj",
+        "projectUniqueName": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\Lobby\\Lobby.csproj",
         "projectName": "Lobby",
-        "projectPath": "C:\\Users\\Alexandre\\Desktop\\not-poker\\Lobby\\Lobby.csproj",
-        "packagesPath": "C:\\Users\\Alexandre\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Alexandre\\Desktop\\not-poker\\Lobby\\obj\\",
+        "projectPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\Lobby\\Lobby.csproj",
+        "packagesPath": "C:\\Users\\BS-Dev\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\Lobby\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
         "configFilePaths": [
-          "C:\\Users\\Alexandre\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\BS-Dev\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -79,8 +79,8 @@
         "frameworks": {
           "netcoreapp3.0": {
             "projectReferences": {
-              "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj": {
-                "projectPath": "C:\\Users\\Alexandre\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj"
+              "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj": {
+                "projectPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj"
               }
             }
           }
@@ -94,6 +94,10 @@
       "frameworks": {
         "netcoreapp3.0": {
           "dependencies": {
+            "Microsoft.AspNetCore.Session": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
             "Microsoft.AspNetCore.SignalR": {
               "target": "Package",
               "version": "[1.1.0, )"
@@ -108,16 +112,7 @@
             "net48"
           ],
           "assetTargetFallback": true,
-          "warn": true,
-          "frameworkReferences": {
-            "Microsoft.AspNetCore.App": {
-              "privateAssets": "none"
-            },
-            "Microsoft.NETCore.App": {
-              "privateAssets": "all"
-            }
-          },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\3.0.100\\RuntimeIdentifierGraph.json"
+          "warn": true
         }
       }
     }

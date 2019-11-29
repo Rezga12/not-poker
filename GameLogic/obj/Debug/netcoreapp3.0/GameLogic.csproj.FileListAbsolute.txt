@@ -29,3 +29,11 @@ C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic
 C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfo.cs
 C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.dll
 C:\Users\Alexandre\Desktop\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.pdb
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.deps.json
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.dll
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\bin\Debug\netcoreapp3.0\GameLogic.pdb
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.csprojAssemblyReference.cache
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfoInputs.cache
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.AssemblyInfo.cs
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.dll
+C:\Users\BS-Dev\Desktop\New folder (2)\not-poker\GameLogic\obj\Debug\netcoreapp3.0\GameLogic.pdb

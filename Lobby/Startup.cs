@@ -29,6 +29,12 @@ namespace Lobby
         {
             services.AddControllers();
             services.AddSignalR();
+            
+            services.AddDistributedMemoryCache();  
+            services.AddSession(options => {  
+                options.IdleTimeout = TimeSpan.FromMinutes(15);//You can set Time   
+            });
+            
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -43,9 +49,17 @@ namespace Lobby
 
             app.UseRouting();
 
+            app.UseDefaultFiles(new DefaultFilesOptions
+            {
+                DefaultFileNames = new
+                    List<string> { "index.html" }
+            });
+
             app.UseStaticFiles();
 
             app.UseAuthorization();
+
+            app.UseSession();
 
             app.UseEndpoints(endpoints =>
             {
