@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj": {}
+    "C:\\Users\\BS-Dev\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj": {}
   },
   "projects": {
-    "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj": {
+    "C:\\Users\\BS-Dev\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj",
+        "projectUniqueName": "C:\\Users\\BS-Dev\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj",
         "projectName": "GameLogic",
-        "projectPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\GameLogic.csproj",
+        "projectPath": "C:\\Users\\BS-Dev\\Desktop\\not-poker\\GameLogic\\GameLogic.csproj",
         "packagesPath": "C:\\Users\\BS-Dev\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\BS-Dev\\Desktop\\New folder (2)\\not-poker\\GameLogic\\obj\\",
+        "outputPath": "C:\\Users\\BS-Dev\\Desktop\\not-poker\\GameLogic\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"

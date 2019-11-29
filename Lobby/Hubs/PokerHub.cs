@@ -30,7 +30,7 @@ namespace Lobby.Hubs
             
             if (sitResponseModel.Result)
             {    
-                seat.TrySitPlayer();
+                //seat.TrySitPlayer();
             }
             else
             {
