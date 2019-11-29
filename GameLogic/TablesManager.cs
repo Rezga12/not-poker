@@ -5,11 +5,11 @@ using System.Text;
 
 namespace GameLogic
 {
-    public class TablesManager
+    public class TableManager
     {
         public Dictionary<string, Table> Tables { get; }
 
-        public TablesManager()
+        public TableManager()
         {
             Tables = new Dictionary<string, Table>();
         }

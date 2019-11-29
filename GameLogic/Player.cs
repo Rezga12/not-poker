@@ -7,7 +7,7 @@ namespace GameLogic
     public class Player
     {
         public string Nickname { get; }
-        public int TotalAmount { get; }
+        public int TotalAmount { get; private set; }
         public List<PlayerOnTable> PlayerOnTables { get; }
 
         public Player(string nickName, int totalAmount, List<PlayerOnTable> playerOnTables)
@@ -17,9 +17,28 @@ namespace GameLogic
             PlayerOnTables = playerOnTables;
         }
 
-        public void TakeSeat(Seat seat)
+        public void TakeSeat(Seat seat, int chipAmount)
         {
+            PlayerOnTable player = new PlayerOnTable(this, chipAmount);
 
+            if (seat.SitPlayer(player))
+            {
+                PlayerOnTables.Add(player);
+                SubstractAmount(chipAmount);
+            }
+        }
+
+        private bool SubstractAmount(int amount)
+        {
+            bool result = false;
+
+            if (TotalAmount >= amount)
+            {
+                TotalAmount -= amount;
+                result = true;
+            }
+
+            return result;
         }
 
         #region Temporary Methods

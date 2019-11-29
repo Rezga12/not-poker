@@ -19,13 +19,19 @@ namespace GameLogic
             Status = SeatStatus.IsEmpty;
         }
 
-        public bool TrySitPlayer(Player player)
+        public bool SitPlayer(PlayerOnTable player)
         {
             bool result = false;
 
+            if (Player is null)
+            {
+                Player = player;
+                ChangeStatus(SeatStatus.IsOccupied);
+                result = true;
+            }
+
             return result;
         }
-
 
         public bool ReserveSeat()
         {
