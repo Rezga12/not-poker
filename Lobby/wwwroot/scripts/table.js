@@ -7,7 +7,9 @@
 
 const url_string = window.location.href;
 const url = new URL(url_string);
-const sessionId = url.searchParams.get("id");
+const sessionId = url.searchParams.get("sessionId");
+const tableId = parseInt(url.searchParams.get("tableId"));
+
 
 
 
@@ -19,16 +21,26 @@ const connection = new signalR.HubConnectionBuilder()
 connection.start().then(() => {
     console.log("Connected Successfully");
     getTableInfo();
+
+    connection.on("TableInfoUpdate",  (tableInfo) => {
+        console.log(tableInfo);
+        renderTable(tableInfo);
+    });
+    
 });
 
 
-connection.on("TableInfoUpdate",  (tableInfo) => {
-    renderTable(tableInfo);
-});
+
 
 
 function getTableInfo(){
-    const connectedPromise = connection.invoke("GetTableInfo", "Minnesota II");
+    
+    const tableInfoRequest = {
+        "SessionId" : sessionId,
+        "TableId" : tableId,
+    };
+    
+    const connectedPromise = connection.invoke("GetTableInfo", tableInfoRequest);
 
     connectedPromise.then((result) => {
         console.log(result);
@@ -63,7 +75,7 @@ function renderTable(tableInfo){
             case SeatStatus.Empty:
                 const request = {
                     "Number" : seat.number,
-                    "TableId" : tableInfo.name,
+                    "TableId" : tableInfo.id,
                     "SessionId" : sessionId,
                 };
                 const str = JSON.stringify(request);
@@ -120,12 +132,12 @@ function changeHandler(value){
 function SitOkHandler(){
 
     const range = document.getElementById("range");
-    
     const SitResponse = {
         "Result" : true,
-        "BuyInAmount" : range.value,
+        "BuyInAmount" : parseInt(range.value),
         "SeatNumber" : seatNumber,
-        "TableId" : table.name,
+        "TableId" : table.id,
+        "SessionId" : sessionId,
     };
 
     const promise = connection.invoke("SitOnTable",SitResponse);
@@ -148,19 +160,14 @@ function togglePopup(dissapear){
 
 function SitCancelHandler(){
     
-    const SitResponse = {
-        "Result" : false,
-        "BuyInAmount" : 0, 
-        "SeatNumber" : seatNumber,
-        "TableId" : table.name,
+    const cancelSitModel = {
+        "SeatId" : seatNumber,
+        "TableId" : table.id,
+        "SessionId" : sessionId,
     };
     
-    const promise = connection.invoke("SitOnTable",SitResponse);
+    const promise = connection.invoke("CancelReservation",cancelSitModel);
 
     togglePopup(true);
-    
-    promise.then(() => {
-        
-    });
 }
 

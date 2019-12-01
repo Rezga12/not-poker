@@ -1,0 +1,68 @@
+﻿
+.container{
+    width: 70vw;
+    height: 90vh;
+    margin-left: 15vw;
+    margin-top: 5vh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    background-color: #228800;
+    
+}
+
+.row{
+    display: flex;
+    border: 1px solid #4f35e9;
+    
+    justify-content: space-evenly;
+    
+}
+
+.seat{
+    border: 1px solid black;
+    
+
+    width: 200px;
+    
+    display: flex;
+
+    flex-direction: column;
+
+    background-color: antiquewhite;
+
+}
+
+
+button{
+    margin: 20px;
+}
+
+
+.popup{
+    top:20vh;
+    left:20vw;
+    position: absolute;
+    background-color: aliceblue;
+
+    border: 1px solid black;
+    color: #4f35e9;
+
+    transition: width .5s,height .5s ,opacity .5s;
+
+
+}
+
+
+.popup-visible{
+    opacity: 1;
+    width: 200px;
+    height: 300px;
+}
+
+.popup-invisible{
+    opacity: 0;
+    width: 0;
+    height: 0;
+}

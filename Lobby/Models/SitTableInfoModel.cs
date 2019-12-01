@@ -6,6 +6,6 @@
 
         public string SessionId { get; set; }
 
-        public string TableId { get; set; }
+        public int TableId { get; set; }
     }
 }

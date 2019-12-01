@@ -18,9 +18,13 @@ namespace GameLogic
         private Dictionary<int, Table> GetDefaultTables()
         {
             Dictionary<int, Table> defaultTables = new Dictionary<int, Table>();
-            const int newTableId = 1;
+            
+            int newTableId = 1;
             defaultTables.Add(newTableId, new Table(newTableId, "Minnesota II", new NoLimitTexasHoldem(new Stakes(5, 10), false, false), 6, 40, 100));
-
+            
+            newTableId = 2;
+            defaultTables.Add(newTableId, new Table(newTableId, "Charlotte III", new NoLimitTexasHoldem(new Stakes(10, 20), false, false), 4, 40, 100));
+            
             return defaultTables;
         }
 

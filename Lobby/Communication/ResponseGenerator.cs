@@ -40,7 +40,8 @@ namespace Lobby.Communication
         public static TableInfoModel GetTableInfoModel(Table table)
         {
             var result = new TableInfoModel()
-            {
+            {    
+                Id = table.Id,
                 Name = table.Name,
                 Seats = table.Seats.ToList().Select(seat => GetSeatInfoModel(seat)).ToArray(),
                 IsEmpty = table.IsEmpty,

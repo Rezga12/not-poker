@@ -1,53 +1,64 @@
 ﻿
-const fetchPromise = fetch("/generateSession");
-let sessionId = "";
-let connection;
-fetchPromise.then((result) => {
-    return result.json();
-}).then((info) => {
 
-    sessionId = info.id;
-    
-    connection = new signalR.HubConnectionBuilder()
-        .withUrl("/PokerHub")
-        .configureLogging(signalR.LogLevel.Information)
-        .build();
+const markup = `<label>
+                    Username
+                <input type="text" id ='username'/>
+                </label>
 
-    connection.start().then(() => {
-        console.log("Connected Successfully");
-        login();
-    });
+                <label>
+                    Password
+                    <input type="password" id="password"/>
+                </label>
+        
+                <button onclick="login()">Log In</button>`;
+
+const container = document.getElementById("container");
+
+const promise = fetch('/login', {
+    method : "GET",
+    headers: {
+        "Content-Type" : 'Application/json'
+    },
 });
 
+promise.then((obj) => {
+    return obj.json();
+}).then((result) => {
+    if(result.sessionExists){
+        window.location.replace(`/lobby.html?sessionId=${result.id}`);
+    }else{
+        container.innerHTML = markup;
+    }
+});
+
+
+
 function login(){
-    const loginInfoModel = {
-        "SessionId" : sessionId,
-    };
-    const promise = connection.invoke("Login",loginInfoModel);
-    promise.then((response) => {
-        if(response.success){
-            loginSuccess();
-        }
-    });
-}
-
-function loginSuccess(){
-    const invokePromise = connection.invoke("GetTableInfoList");
-    invokePromise.then((resp) => handleTableList(resp));
-}
-
-
-function handleTableList(tableList){
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
     
-    const container = document.getElementById('container');
-    container.innerHTML = '';
-    //console.log(sessionId);
-    tableList.forEach((table,i) => {
-        container.innerHTML += `<div class ='tableInfo' onclick="joinTable()">Table name: '${table.name}' number of seats: '${table.seats.length}' </div>`; 
+    const data = {
+        "Username" : username.value
+    };
+    
+    const promise = fetch('/login',{
+        method : 'POST',
+        headers: {
+            "Content-Type" : 'Application/json'
+        },
+        body: JSON.stringify(data),
+    });
+    
+    promise.then((obj) => {
+        return obj.json();
+    }).then((sessionInfo) => {
+        if(sessionInfo.success){
+            window.location.replace(`/lobby.html?sessionId=${sessionInfo.id}`);
+        }else{
+            alert("Username or password is incorrect");
+            username.value = "";
+            password.value = "";
+        }
+        
     });
 }
-
-function joinTable(){
-    const win = window.open("./table.html?id=" + sessionId);
-}
-

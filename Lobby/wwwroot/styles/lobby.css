@@ -1,0 +1,24 @@
+﻿
+.tableInfo{
+    border: 1px solid black;
+    cursor: pointer;
+    
+    margin: 20px;
+    background-color: antiquewhite;
+}
+
+
+.container{
+    
+    background-color: #308040;
+    
+    width: 70vw;
+    height: 90vh;
+    border: 1px solid #af131d;
+    margin-left: 15vw;
+    margin-top: 5vh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}

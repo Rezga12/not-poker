@@ -7,7 +7,7 @@ namespace GameLogic
 {
     public class PlayerManager
     {
-        public Dictionary<int, Player> Players { get; }
+        private Dictionary<int, Player> Players { get; }
 
         public PlayerManager()
         {
@@ -24,9 +24,19 @@ namespace GameLogic
             Players.Remove(playerId);
         }
 
-        public List<Player> GetTableList()
+        public Player GetPlayer(int playerId)
+        {
+            return Players[playerId];
+        }
+
+        public List<Player> GetPlayerList()
         {
             return Players.Values.ToList();
+        }
+
+        public bool HasPlayer(int playerId)
+        {
+            return Players.ContainsKey(playerId);
         }
     }
 }

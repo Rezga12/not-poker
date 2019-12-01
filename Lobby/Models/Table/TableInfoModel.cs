@@ -2,6 +2,9 @@
 {
     public class TableInfoModel
     {
+
+        public int Id { get; set; }
+        
         public string Name { get; set; }
 
         public SeatInfoModel[] Seats { get; set; }
