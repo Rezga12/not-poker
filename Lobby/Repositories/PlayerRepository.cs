@@ -1,16 +1,17 @@
 ﻿using System.Collections.Generic;
 using GameLogic;
+using Lobby.Models;
 
 namespace Lobby.Repositories
 {
     public class PlayerRepository
     {
-        private Dictionary<string, int> Players;
+        private Dictionary<string, PlayerInfoModel> Players;
         private Dictionary<string, int> Usernames;
 
         public PlayerRepository()
         {
-            Players = new Dictionary<string, int>();
+            Players = new Dictionary<string, PlayerInfoModel>();
             Usernames = new Dictionary<string, int>();
             
             Usernames["rezga"] = 1;
@@ -18,15 +19,15 @@ namespace Lobby.Repositories
             Usernames["dato"] = 3;
         }
 
-        public int GetPlayerIdBySession(string sessionId)
+        public PlayerInfoModel GetPlayerInfoBySessionId(string sessionId)
         {
-            if (Players.TryGetValue(sessionId,out var playerId))
+            if (Players.TryGetValue(sessionId,out var playerInfo))
             {
-                return playerId;
+                return playerInfo;
             }
             else
             {
-                return -1;
+                return null;
             }
         }
 
@@ -36,7 +37,11 @@ namespace Lobby.Repositories
 
             if (result)
             {
-                Players[sessionId] = playerId;
+                Players[sessionId] = new PlayerInfoModel()
+                {
+                    Id = playerId,
+                    Name = username,
+                };
             }
 
             return result;

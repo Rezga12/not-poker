@@ -1,4 +1,12 @@
 ﻿
+const SeatStatus = {
+    None: 0,
+    Empty : 1,
+    Reserved : 2,
+    Occupied : 3,
+};
+
+
 let sessionId = findGetParameter('sessionId');
 let connection;
 
@@ -10,6 +18,10 @@ connection = new signalR.HubConnectionBuilder()
 connection.start().then(() => {
     console.log("Connected Successfully");
     login();
+    
+    connection.on("TableListUpdate",(tableList) => {
+        handleTableList(tableList);
+    });
 });
 
 function login(){
@@ -30,20 +42,25 @@ function loginSuccess(){
     invokePromise.then((resp) => handleTableList(resp));
 }
 
-
 function handleTableList(tableList){
-
+    console.log(tableList);
     const container = document.getElementById('container');
     container.innerHTML = '';
     //console.log(sessionId);
+   
     tableList.forEach((table,i) => {
-        container.innerHTML += `<div class ='tableInfo' onclick="joinTable(${table.id})">Table name: '${table.name}' number of seats: '${table.seats.length}' </div>`;
+        let takenSeatNum = 0;
+        table.seats.forEach(seat => {
+            if(!(seat.status === SeatStatus.Empty)){
+                takenSeatNum++;
+            }
+        });
+        container.innerHTML += `<div class ='tableInfo' onclick="joinTable(${table.id})">Table name: '${table.name}' seats: '${takenSeatNum}/${table.seats.length}' </div>`;
     });
 }
 
 function joinTable(tableId){
-    //const win = window.open("./table.html?id=" + sessionId,'dynamic popup');
-    window.open(`./table.html?sessionId=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=900,height=500,left=350,top=150,status'); 
+    window.open(`./table.html?sessionId=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=900,height=500,left=0,top=0,status'); 
 }
 
 function findGetParameter(parameterName) {

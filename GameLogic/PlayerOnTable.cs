@@ -7,13 +7,14 @@ namespace GameLogic
     public class PlayerOnTable
     {
         public Player Player { get; }
+        public Seat Seat { get; }
+        public int ChipAmount { get; set; }
 
-        public int ChipAmount { get; }
-
-        public PlayerOnTable(Player player, int chipAmount)
+        public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
             ChipAmount = chipAmount;
+            Seat = seat;
         }
     }
 }

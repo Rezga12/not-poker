@@ -15,59 +15,78 @@ namespace Lobby.Hubs
 {
     public class PokerHub : Hub
     {
-        public async Task<TableInfoModel> GetTableInfo(TableInfoRequestModel tableInfoRequest)
+        public async Task<TableInfoModel> JoinTable(TableInfoRequestModel tableInfoRequest)
         {
-            var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];    
+            var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
+            _ = Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString() + "spec");
+
             return await Task.Run(() => ResponseGenerator.GetTableInfoModel(table));
         }
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
         {
-            int playerId = RepositoryManager.PlayerRepository.GetPlayerIdBySession(loginRequest.SessionId);
-            
-            if (!GameManager.PlayerManager.HasPlayer(playerId))
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(loginRequest.SessionId);
+
+            if (!GameManager.PlayerManager.HasPlayer(playerInfo.Id))
             {
-                var player = new Player(playerId, loginRequest.SessionId,100000, new List<PlayerOnTable>());
-                GameManager.PlayerManager.AddPlayer(playerId, player);
+                var player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
+                GameManager.PlayerManager.AddPlayer(playerInfo.Id, player);
+
             }
 
-            return await Task.Run(() => new LoginResponseModel(){Success = true});
+            _ = Groups.AddToGroupAsync(Context.ConnectionId, "Lobby");
+
+            return await Task.Run(() => new LoginResponseModel() {Success = true});
         }
 
         public async Task SitOnTable(SitResponseModel sitResponseModel)
         {
             var table = GameManager.TableManager.Tables[sitResponseModel.TableId];
             var seat = table.Seats[sitResponseModel.SeatNumber - 1];
-            var playerId = RepositoryManager.PlayerRepository.GetPlayerIdBySession(sitResponseModel.SessionId);
-            var player = GameManager.PlayerManager.GetPlayer(playerId);
-            
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(sitResponseModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
             if (seat.Reserver.Id == player.Id)
             {
-                player.TakeSeat(seat, sitResponseModel.BuyInAmount);
-                await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
+                var playerOnTable = GameManager.CommunicationManager.Connections[Context.ConnectionId];
+
+                player.TakeSeat(seat, sitResponseModel.BuyInAmount, playerOnTable);
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id + "spec");
+                await Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
+
+                await UpdateInfoForTable(table.Id);
             }
             else
             {
                 // TODO something went wrong
             }
         }
-        
+
         public async Task<List<TableInfoModel>> GetTableInfoList()
         {
-            return await Task.Run(() => GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
+            return await Task.Run(() =>
+                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 
         public async Task CancelReservation(CancelSitModel cancelSitModel)
-        {    
+        {
             var table = GameManager.TableManager.Tables[cancelSitModel.TableId];
             var seat = table.Seats[cancelSitModel.SeatId - 1];
-            var playerId = RepositoryManager.PlayerRepository.GetPlayerIdBySession(cancelSitModel.SessionId);
-            var player = GameManager.PlayerManager.GetPlayer(playerId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(cancelSitModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
 
             if (seat.Reserver.Id == player.Id)
             {
                 seat.ChangeStatus(SeatStatus.IsEmpty);
-                await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id.ToString());
+                await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
+
+                await UpdateInfoForTable(table.Id);
+                var playerOnTable = new PlayerOnTable(player, 0, seat);
+                GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
             }
             else
             {
@@ -79,24 +98,61 @@ namespace Lobby.Hubs
         {
             var table = GameManager.TableManager.Tables[request.TableId];
             var seat = table.Seats[request.Number - 1];
-            var playerId = RepositoryManager.PlayerRepository.GetPlayerIdBySession(request.SessionId);
-            var player = GameManager.PlayerManager.GetPlayer(playerId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(request.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
 
             if (seat.ReserveSeat(player))
             {
-                await Clients.All.SendAsync("TableInfoUpdate", ResponseGenerator.GetTableInfoModel(table));
+                await UpdateInfoForTable(table.Id);
+                var playerOnTable = new PlayerOnTable(player, 0, seat);
+                GameManager.CommunicationManager.AddConnection(Context.ConnectionId, playerOnTable);
             }
             else
             {
                 // TODO something went wrong
             }
-            
+
             var response = new ReserveSeatResponseModel()
             {
                 SeatNumber = request.Number
             };
-            
-            return await Task.Run(() =>  response);
+
+            return await Task.Run(() => response);
+        }
+
+        private async Task UpdateInfoForTable(int tableId)
+        {
+            var table = GameManager.TableManager.Tables[tableId];
+
+            var result = ResponseGenerator.GetTableInfoModel(table);
+            await Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", result);
+            result.IsSitting = true;
+            await Clients.Group(table.Id.ToString()).SendAsync("TableInfoUpdate", result);
+
+            await Clients.Groups("Lobby").SendAsync("TableListUpdate",
+                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
+        }
+
+        public override Task OnDisconnectedAsync(Exception exception)
+        {
+            var connectionId = Context.ConnectionId;
+
+            if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var playerOnTable))
+            {
+                GameManager.CommunicationManager.RemoveConnection(connectionId);
+                // Console.WriteLine(connectionId);
+                if (playerOnTable.Seat != null)
+                {
+                    if (playerOnTable.Seat.Status == SeatStatus.IsReserved)
+                    {
+                        playerOnTable.Seat.ChangeStatus(SeatStatus.IsEmpty);
+                    }
+                }
+
+                return Task.Run(() => UpdateInfoForTable(playerOnTable.Seat.Table.Id));
+            }
+
+            return Task.Run(() => { });
         }
     }
 }

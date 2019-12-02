@@ -22,13 +22,14 @@ namespace GameLogic
             PlayerOnTables = playerOnTables;
         }
 
-        public void TakeSeat(Seat seat, int chipAmount)
+        public void TakeSeat(Seat seat, int chipAmount, PlayerOnTable playerOnTable)
         {
-            PlayerOnTable player = new PlayerOnTable(this, chipAmount);
-
-            if (seat.SitPlayer(player))
+            // PlayerOnTable player = new PlayerOnTable(this, chipAmount,seat);
+            playerOnTable.ChipAmount = chipAmount;
+            
+            if (seat.SitPlayer(playerOnTable))
             {
-                PlayerOnTables.Add(player);
+                PlayerOnTables.Add(playerOnTable);
                 SubstractAmount(chipAmount);
             }
         }

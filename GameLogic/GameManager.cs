@@ -10,11 +10,14 @@ namespace GameLogic
         public static TableManager TableManager { get; }
 
         public static PlayerManager PlayerManager { get; }
+        
+        public static CommunicationManager CommunicationManager { get; }
 
         static GameManager()
         {
             TableManager = new TableManager();
             PlayerManager = new PlayerManager();
+            CommunicationManager = new CommunicationManager();
         }
 
         public static void Run()

@@ -2,7 +2,8 @@
 {
     public class TableInfoModel
     {
-
+        public bool IsSitting { get; set; }
+        
         public int Id { get; set; }
         
         public string Name { get; set; }
@@ -16,5 +17,6 @@
         public bool IsFull { get; set; }
 
         public bool IsEmpty { get; set; }
+        
     }
 }

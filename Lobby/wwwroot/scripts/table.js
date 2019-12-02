@@ -40,7 +40,7 @@ function getTableInfo(){
         "TableId" : tableId,
     };
     
-    const connectedPromise = connection.invoke("GetTableInfo", tableInfoRequest);
+    const connectedPromise = connection.invoke("JoinTable", tableInfoRequest);
 
     connectedPromise.then((result) => {
         console.log(result);
@@ -59,7 +59,10 @@ function renderTable(tableInfo){
 
     container.innerHTML = `<div class = 'row' id = 'row0'></div>`;
     let row = document.getElementById('row0');
-
+    
+    let playerSitting = false;
+    
+    
     tableInfo.seats.forEach((seat,i) => {
         if(i % 2 === 0 && i/2 > 0){
             container.innerHTML += `<div class = 'row' id = 'row${i/2}'></div>`;
@@ -79,20 +82,26 @@ function renderTable(tableInfo){
                     "SessionId" : sessionId,
                 };
                 const str = JSON.stringify(request);
-                seatComponent.innerHTML += `<Button onclick='sitHandler(${str})'>Sit</Button>`;
+                if(tableInfo.isSitting){
+                    seatComponent.innerHTML += `<h5>Empty :(</h5>`;
+                }else{
+                    seatComponent.innerHTML += `<Button onclick='sitHandler(${str})'>Sit</Button>`;
+                }
+                
                 break;
             case SeatStatus.Reserved:
+                
                 seatComponent.innerHTML += `<h5>Reserved</h5>`;
                 break;
             case SeatStatus.Occupied:
-                seatComponent.innerHTML += `<h5>${seat.player.name} is sitting</h5>`;
+                seatComponent.innerHTML += `<div>
+                                                <h5>${seat.player.name} is sitting</h5>
+                                                <h6>Chips: ${seat.player.chipAmount}</h6>
+                                            </div>`;
         }
         
     });
 }
-
-
-
 
 function sitHandler(request){
     //console.log(request);

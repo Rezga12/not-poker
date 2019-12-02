@@ -32,6 +32,7 @@ namespace Lobby.Communication
             if (seat.Status == SeatStatus.IsOccupied)
             {
                 result.Player = GetPlayerInfoModel(seat.Player.Player);
+                result.Player.ChipAmount = seat.Player.ChipAmount;
             }
 
             return result;
