@@ -7,8 +7,8 @@ namespace GameLogic.Enums
     public enum PlayerOnTableState
     {
         None,
-        IsWaitingForNextHand,
-        IsWaitingForBigBlind,
+        IsWaitingForNextHandToStart,
+        IsWaitingForBigBlindToStart,
         IsPlaying,
         IsWaitingForNextHandToSitOut,
         IsWaitingForBigBlindToSitOut,

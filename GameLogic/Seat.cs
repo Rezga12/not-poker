@@ -32,7 +32,8 @@ namespace GameLogic
             if (Player is null)
             {
                 Player = player;
-                ChangeStatus(SeatState.IsOccupied);
+                ChangeState(SeatState.IsOccupied);
+                Player.ChangeState(PlayerOnTableState.IsWaitingForNextHandToStart);
                 PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
                 result = true;
             }
@@ -46,7 +47,7 @@ namespace GameLogic
 
             if (Status == SeatState.IsEmpty)
             {
-                ChangeStatus(SeatState.IsReserved);
+                ChangeState(SeatState.IsReserved);
                 Reserver = reserver;
                 result = true;
             }
@@ -54,7 +55,7 @@ namespace GameLogic
             return result;
         }
 
-        public void ChangeStatus(SeatState status)
+        public void ChangeState(SeatState status)
         {
             Status = status;
         }

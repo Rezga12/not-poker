@@ -83,7 +83,7 @@ namespace Lobby.Hubs
 
             if (seat.Reserver.Id == player.Id)
             {
-                seat.ChangeStatus(SeatState.IsEmpty);
+                seat.ChangeState(SeatState.IsEmpty);
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id.ToString());
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
                 await UpdateInfoForTable(table.Id);                
@@ -151,7 +151,7 @@ namespace Lobby.Hubs
                 {
                     if (playerOnTable.Seat.Status == SeatState.IsReserved)
                     {
-                        playerOnTable.Seat.ChangeStatus(SeatState.IsEmpty);
+                        playerOnTable.Seat.ChangeState(SeatState.IsEmpty);
                     }
                 }
 

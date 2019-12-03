@@ -13,13 +13,19 @@ namespace GameLogic
 
         public int ChipAmount { get; set; }
 
-        public PlayerOnTableState State { get; set; }
+        public PlayerOnTableState State { get; private set; }
 
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
             ChipAmount = chipAmount;
             Seat = seat;
+            State = PlayerOnTableState.None;
+        }
+
+        public void ChangeState(PlayerOnTableState state)
+        {
+            State = state;
         }
     }
 }
