@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Reflection.Metadata.Ecma335;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
+using GameLogic.Models;
 using Lobby.Communication;
 using Lobby.Models;
 using Lobby.Repositories;
@@ -15,15 +14,22 @@ namespace Lobby.Hubs
 {
     public class PokerHub : Hub
     {
-        public async Task<TableInfoModel> JoinTable(TableInfoRequestModel tableInfoRequest)
+        public async Task JoinTable(TableInfoRequestModel tableInfoRequest)
         {
             var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            if (player.SitsOnTable(table.Id))
+            {
+                await  Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
+            }
+            else
+            {
+                await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
+            }
 
-            _ = Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString() + "spec");
-
-            return await Task.Run(() => ResponseGenerator.GetTableInfoModel(table));
+            _ = UpdateInfoForTable(table.Id);
         }
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
@@ -34,7 +40,6 @@ namespace Lobby.Hubs
             {
                 var player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
                 GameManager.PlayerManager.AddPlayer(playerInfo.Id, player);
-
             }
 
             _ = Groups.AddToGroupAsync(Context.ConnectionId, "Lobby");
@@ -51,9 +56,7 @@ namespace Lobby.Hubs
 
             if (seat.Reserver.Id == player.Id)
             {
-                var playerOnTable = GameManager.CommunicationManager.Connections[Context.ConnectionId];
-
-                player.TakeSeat(seat, sitResponseModel.BuyInAmount, playerOnTable);
+                player.TakeSeat(seat, sitResponseModel.BuyInAmount);
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id + "spec");
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
 
@@ -103,8 +106,13 @@ namespace Lobby.Hubs
 
             if (seat.ReserveSeat(player))
             {
-                await UpdateInfoForTable(table.Id);
-                var playerOnTable = new PlayerOnTable(player, 0, seat);
+                _ = UpdateInfoForTable(table.Id);
+                var playerOnTable = new ConnectedPlayer()
+                {
+                    Player = player,
+                    Seat = seat,
+                };
+                
                 GameManager.CommunicationManager.AddConnection(Context.ConnectionId, playerOnTable);
             }
             else
@@ -140,7 +148,7 @@ namespace Lobby.Hubs
             if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var playerOnTable))
             {
                 GameManager.CommunicationManager.RemoveConnection(connectionId);
-                // Console.WriteLine(connectionId);
+                
                 if (playerOnTable.Seat != null)
                 {
                     if (playerOnTable.Seat.Status == SeatStatus.IsReserved)

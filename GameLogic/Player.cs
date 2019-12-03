@@ -22,19 +22,18 @@ namespace GameLogic
             PlayerOnTables = playerOnTables;
         }
 
-        public void TakeSeat(Seat seat, int chipAmount, PlayerOnTable playerOnTable)
+        public void TakeSeat(Seat seat, int chipAmount)
         {
-            // PlayerOnTable player = new PlayerOnTable(this, chipAmount,seat);
-            playerOnTable.ChipAmount = chipAmount;
+            var playerOnTable = new PlayerOnTable(this, chipAmount,seat);
             
             if (seat.SitPlayer(playerOnTable))
             {
                 PlayerOnTables.Add(playerOnTable);
-                SubstractAmount(chipAmount);
+                SubtractAmount(chipAmount);
             }
         }
 
-        private bool SubstractAmount(int amount)
+        private bool SubtractAmount(int amount)
         {
             bool result = false;
 
@@ -45,6 +44,19 @@ namespace GameLogic
             }
 
             return result;
+        }
+
+        public bool SitsOnTable(int tableId)
+        {
+            foreach (var playerOnTable in PlayerOnTables)
+            {
+                if (playerOnTable.Seat.Table.Id == tableId)
+                {
+                    return true;
+                }
+            }
+            
+            return false;
         }
 
         #region Temporary Methods

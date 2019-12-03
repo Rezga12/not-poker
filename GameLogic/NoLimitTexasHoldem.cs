@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GameLogic
 {
-    class NoLimitTexasHoldem : PokerGameType
+    class NoLimitTexasHoldem : PokerGame
     {
         public NoLimitTexasHoldem(Stakes stakes, bool hasAntes, bool hasCap) 
             : base(stakes, hasAntes, hasCap)

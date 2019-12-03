@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GameLogic
 {
-    public abstract class PokerGameType
+    public abstract class PokerGame
     {
         public Stakes Stakes { get; }
 
@@ -12,11 +12,18 @@ namespace GameLogic
 
         public bool HasCap { get; }
 
-        protected PokerGameType(Stakes stakes, bool hasAntes, bool hasCap)
+        protected PokerGame(Stakes stakes, bool hasAntes, bool hasCap)
         {
             Stakes = stakes;
             HasAntes = hasAntes;
             HasCap = hasCap;
+        }
+
+        public virtual bool AvailableToStart(Table table)
+        {
+            bool result = false;
+            
+            return result;
         }
     }
 }

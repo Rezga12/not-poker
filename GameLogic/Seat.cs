@@ -7,6 +7,7 @@ namespace GameLogic
 {
     public class Seat
     {
+        public event EventHandler PlayerOccupiedSeat;
         public int Number { get; }
 
         public Table Table { get; }
@@ -32,6 +33,7 @@ namespace GameLogic
             {
                 Player = player;
                 ChangeStatus(SeatStatus.IsOccupied);
+                PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
                 result = true;
             }
 

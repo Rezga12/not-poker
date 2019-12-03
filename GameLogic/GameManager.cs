@@ -24,7 +24,7 @@ namespace GameLogic
         {
             foreach (var table in TableManager.Tables.Values)
             {
-                table.Run();
+                //table.Run();
             }
         }
     }

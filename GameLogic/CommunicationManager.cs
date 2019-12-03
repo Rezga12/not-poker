@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using GameLogic.Models;
 
 namespace GameLogic
 {
@@ -7,14 +8,14 @@ namespace GameLogic
         
         
         // TODO Replace playerOnTable
-        public Dictionary<string,PlayerOnTable> Connections { get; set; }
+        public Dictionary<string,ConnectedPlayer> Connections { get; set; }
 
         public CommunicationManager()
         {
-            Connections = new Dictionary<string, PlayerOnTable>();
+            Connections = new Dictionary<string, ConnectedPlayer>();
         }
 
-        public void AddConnection(string connectionId, PlayerOnTable playerOnTable)
+        public void AddConnection(string connectionId, ConnectedPlayer playerOnTable)
         {
             Connections[connectionId] = playerOnTable;
         }
@@ -24,7 +25,7 @@ namespace GameLogic
             Connections.Remove(connectionId);
         }
 
-        public PlayerOnTable GetConnection(string connectionId)
+        public ConnectedPlayer GetConnection(string connectionId)
         {
             return Connections[connectionId];
         }
