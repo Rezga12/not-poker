@@ -29,7 +29,7 @@ namespace Lobby.Communication
                 Number = seat.Number,
             };
 
-            if (seat.Status == SeatStatus.IsOccupied)
+            if (seat.Status == SeatState.IsOccupied)
             {
                 result.Player = GetPlayerInfoModel(seat.Player.Player);
                 result.Player.ChipAmount = seat.Player.ChipAmount;

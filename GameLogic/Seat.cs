@@ -14,7 +14,7 @@ namespace GameLogic
 
         public PlayerOnTable Player { get; private set; }
 
-        public SeatStatus Status { get; private set; }    
+        public SeatState Status { get; private set; }    
         
         public Player Reserver { get; private set; }
 
@@ -22,7 +22,7 @@ namespace GameLogic
         {
             Number = number;
             Table = table;
-            Status = SeatStatus.IsEmpty;
+            Status = SeatState.IsEmpty;
         }
 
         public bool SitPlayer(PlayerOnTable player)
@@ -32,7 +32,7 @@ namespace GameLogic
             if (Player is null)
             {
                 Player = player;
-                ChangeStatus(SeatStatus.IsOccupied);
+                ChangeStatus(SeatState.IsOccupied);
                 PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
                 result = true;
             }
@@ -44,9 +44,9 @@ namespace GameLogic
         {
             bool result = false;
 
-            if (Status == SeatStatus.IsEmpty)
+            if (Status == SeatState.IsEmpty)
             {
-                ChangeStatus(SeatStatus.IsReserved);
+                ChangeStatus(SeatState.IsReserved);
                 Reserver = reserver;
                 result = true;
             }
@@ -54,7 +54,7 @@ namespace GameLogic
             return result;
         }
 
-        public void ChangeStatus(SeatStatus status)
+        public void ChangeStatus(SeatState status)
         {
             Status = status;
         }

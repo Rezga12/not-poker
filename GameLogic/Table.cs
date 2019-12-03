@@ -66,7 +66,7 @@ namespace GameLogic
 
             foreach (var seat in Seats)
             {
-                if (seat.Status == SeatStatus.IsOccupied)
+                if (seat.Status == SeatState.IsOccupied)
                 {
                     count++;
                 }

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GameLogic.Enums
 {
-    public enum SeatStatus
+    public enum SeatState
     {
         None,
         IsEmpty,
