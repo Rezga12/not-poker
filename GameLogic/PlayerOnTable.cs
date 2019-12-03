@@ -1,14 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using GameLogic.Enums;
 
 namespace GameLogic
 {
     public class PlayerOnTable
     {
         public Player Player { get; }
+
         public Seat Seat { get; }
+
         public int ChipAmount { get; set; }
+
+        public PlayerOnTableState State { get; set; }
 
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
