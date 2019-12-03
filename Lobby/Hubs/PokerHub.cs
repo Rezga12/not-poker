@@ -86,9 +86,7 @@ namespace Lobby.Hubs
                 seat.ChangeStatus(SeatState.IsEmpty);
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id.ToString());
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
-
-                await UpdateInfoForTable(table.Id);
-                var playerOnTable = new PlayerOnTable(player, 0, seat);
+                await UpdateInfoForTable(table.Id);                
                 GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
             }
             else
