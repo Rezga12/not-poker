@@ -83,12 +83,10 @@ namespace Lobby.Hubs
 
             if (seat.Reserver.Id == player.Id)
             {
-                seat.ChangeStatus(SeatStatus.IsEmpty);
+                seat.ChangeState(SeatState.IsEmpty);
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id.ToString());
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
-
-                await UpdateInfoForTable(table.Id);
-                var playerOnTable = new PlayerOnTable(player, 0, seat);
+                await UpdateInfoForTable(table.Id);                
                 GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
             }
             else
@@ -151,9 +149,9 @@ namespace Lobby.Hubs
                 
                 if (playerOnTable.Seat != null)
                 {
-                    if (playerOnTable.Seat.Status == SeatStatus.IsReserved)
+                    if (playerOnTable.Seat.Status == SeatState.IsReserved)
                     {
-                        playerOnTable.Seat.ChangeStatus(SeatStatus.IsEmpty);
+                        playerOnTable.Seat.ChangeState(SeatState.IsEmpty);
                     }
                 }
 

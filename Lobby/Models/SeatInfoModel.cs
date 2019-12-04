@@ -6,7 +6,7 @@ namespace Lobby.Models
 {
     public class SeatInfoModel
     {
-        public SeatStatus Status { get; set; }
+        public SeatState Status { get; set; }
 
         public PlayerInfoModel Player { get; set; }
 
