@@ -11,7 +11,7 @@ namespace GameLogic
         private int maxBigBlindsToSit;
 
         public int Id { get; }
-
+        
         public TableState TableState { get; set; }
         public string Name { get; }
 
@@ -29,6 +29,8 @@ namespace GameLogic
 
         public bool IsEmpty => GetPlayerCount() == 0;
 
+        public StartGameTimer MainTimer { get; set; }
+
         public Table(int id, string name, PokerGame gameType, int maxSeats, int minBigBlindsToSit, int maxBigBlindsToSit)
         {
             Id = id;
@@ -40,6 +42,8 @@ namespace GameLogic
             this.maxBigBlindsToSit = maxBigBlindsToSit;
 
             TableState = TableState.IsWaiting;
+            
+            MainTimer = new StartGameTimer(this);
         }
 
         private Seat[] GetInitializedSeats(int maxSeats)
@@ -49,7 +53,7 @@ namespace GameLogic
             for (int i = 0; i < seats.Length; i++)
             {
                 seats[i] = new Seat(i + 1, this);
-                seats[i].PlayerOccupiedSeat += (object o, EventArgs e) => {CheckStartGame();};
+                seats[i].PlayerOccupiedSeat += (object o, EventArgs e) => {StartGameTimer();};
             }
 
             return seats;
@@ -75,7 +79,12 @@ namespace GameLogic
             return count;
         }
 
-        private void CheckStartGame()
+        private void StartGameTimer()
+        {
+            MainTimer.Start();
+        }
+
+        public void CheckStartGame()
         {
             if (AvailableToStart())
             {
@@ -87,6 +96,7 @@ namespace GameLogic
         public void Run()
         {
             TableState = TableState.IsPlaying;
+            Console.WriteLine(123);
         }
 
         private bool AvailableToStart()
