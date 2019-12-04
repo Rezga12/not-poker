@@ -42,10 +42,7 @@ function getTableInfo(){
     
     const connectedPromise = connection.invoke("JoinTable", tableInfoRequest);
 
-    connectedPromise.then((result) => {
-        console.log(result);
-        renderTable(result);
-    });
+    
 }
 
 let table = null;
@@ -69,7 +66,7 @@ function renderTable(tableInfo){
             row = document.getElementById(`row${i/2}`);
         }
 
-        row.innerHTML += `<div class = 'seat' name = '${i}' id = 'seat_${i}'></div>`;
+        row.innerHTML += `<div class = 'seat' id = 'seat_${i}'></div>`;
         const seatComponent = document.getElementById(`seat_${i}`);
 
         seatComponent.innerHTML += `<h3>Seat ${seat.number}</h3>`;
@@ -104,7 +101,7 @@ function renderTable(tableInfo){
 }
 
 function sitHandler(request){
-    //console.log(request);
+    console.log(request);
     
     const promise = connection.invoke("ReserveSeat",request);
     

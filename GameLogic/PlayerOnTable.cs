@@ -11,7 +11,9 @@ namespace GameLogic
 
         public Seat Seat { get; }
 
-        public int ChipAmount { get; set; }
+        public int ChipAmount { get; }
+
+        public List<Card> HoleCards { get; }
 
         public PlayerOnTableState State { get; private set; }
 
@@ -21,11 +23,22 @@ namespace GameLogic
             ChipAmount = chipAmount;
             Seat = seat;
             State = PlayerOnTableState.None;
+            HoleCards = new List<Card>();
         }
 
         public void ChangeState(PlayerOnTableState state)
         {
             State = state;
+        }
+
+        public void SitOut()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SitOutNextBigBlind()
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -1,22 +1,26 @@
 ﻿using System;
 using System.Timers;
 
-namespace GameLogic
-{
-    public abstract class GameTimer
-    {
+namespace GameLogic.Timers
+{ 
+    public abstract class TableTimer
+    {   
         public DateTime StartDate { get; set; }
+        
         public int TimerDuration { get; set; }
+        
         public bool IsActive { get; set; }
-        public Table Table { get; set; }
-        public Timer BasicTimer { get; set; }
-
+        
+        public CashTable Table { get; }
+        
+        public Timer BasicTimer { get; }
+        
         public virtual void TimeOutExecutor()
         {
             IsActive = false;
         }
 
-        public GameTimer(Table table)
+        public TableTimer(CashTable table)
         {
             BasicTimer = new Timer();
             BasicTimer.Elapsed += (object o, ElapsedEventArgs e) => { TimeOutExecutor(); };
@@ -29,7 +33,5 @@ namespace GameLogic
         {
             BasicTimer.Start();
         }
-
-        
     }
 }

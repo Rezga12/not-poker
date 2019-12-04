@@ -20,12 +20,6 @@ namespace GameLogic
             CommunicationManager = new CommunicationManager();
         }
 
-        public static void Run()
-        {
-            foreach (var table in TableManager.Tables.Values)
-            {
-                //table.Run();
-            }
-        }
+        
     }
 }

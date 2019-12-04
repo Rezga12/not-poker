@@ -1,15 +1,18 @@
-﻿namespace GameLogic
+﻿using System;
+using GameLogic.Timers;
+
+namespace GameLogic
 {
-    public class StartGameTimer : GameTimer
+    public class StartGameTimer : TableTimer
     {
         private const int TimerDurationInMs = 5000;
 
         public override void TimeOutExecutor()
-        {
-            Table.CheckStartGame();
+        {    
+            Table.RunIfPossible();
         }
 
-        public StartGameTimer(Table table) : base(table)
+        public StartGameTimer(CashTable table) : base(table)
         {
             BasicTimer.Interval = TimerDurationInMs;
         }

@@ -10,15 +10,15 @@ namespace GameLogic
         public event EventHandler PlayerOccupiedSeat;
         public int Number { get; }
 
-        public Table Table { get; }
+        public CashTable Table { get; }
 
-        public PlayerOnTable Player { get; private set; }
+        public PlayerOnTable PlayerOnTable { get; private set; }
 
         public SeatState Status { get; private set; }    
         
         public Player Reserver { get; private set; }
 
-        public Seat(int number, Table table)
+        public Seat(int number, CashTable table)
         {
             Number = number;
             Table = table;
@@ -29,11 +29,12 @@ namespace GameLogic
         {
             bool result = false;
 
-            if (Player is null)
+            if (Reserver.Id == player.Player.Id && PlayerOnTable is null)
             {
-                Player = player;
+                PlayerOnTable = player;
                 ChangeState(SeatState.IsOccupied);
-                Player.ChangeState(PlayerOnTableState.IsWaitingForNextHandToStart);
+                // Must Get Status (WaitingNextHandToStart or WaitingBigBlindToStart) From Settings
+                PlayerOnTable.ChangeState(PlayerOnTableState.WaitingNextHandToStart); 
                 PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
                 result = true;
             }
@@ -41,14 +42,14 @@ namespace GameLogic
             return result;
         }
 
-        public bool ReserveSeat(Player reserver)
+        public bool ReserveSeat(Player player)
         {
             bool result = false;
 
             if (Status == SeatState.IsEmpty)
             {
                 ChangeState(SeatState.IsReserved);
-                Reserver = reserver;
+                Reserver = player;
                 result = true;
             }
             

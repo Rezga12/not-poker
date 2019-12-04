@@ -31,14 +31,14 @@ namespace Lobby.Communication
 
             if (seat.Status == SeatState.IsOccupied)
             {
-                result.Player = GetPlayerInfoModel(seat.Player.Player);
-                result.Player.ChipAmount = seat.Player.ChipAmount;
+                result.Player = GetPlayerInfoModel(seat.PlayerOnTable.Player);
+                result.Player.ChipAmount = seat.PlayerOnTable.ChipAmount;
             }
 
             return result;
         }
 
-        public static TableInfoModel GetTableInfoModel(Table table)
+        public static TableInfoModel GetTableInfoModel(CashTable table)
         {
             var result = new TableInfoModel()
             {    

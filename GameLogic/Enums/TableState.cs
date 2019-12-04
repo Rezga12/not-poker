@@ -3,7 +3,8 @@
     public enum TableState
     {    
         None,
-        IsWaiting,
-        IsPlaying,
+        WaitingGame,
+        GameInProgress,
+        GameStopped,
     }
 }

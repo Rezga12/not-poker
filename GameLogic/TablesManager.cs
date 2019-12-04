@@ -7,28 +7,42 @@ namespace GameLogic
 {
     public class TableManager
     {
-        public Dictionary<int, Table> Tables { get; }
+        public Dictionary<int, CashTable> Tables { get; private set; }
 
         public TableManager()
         {
-            Tables = new Dictionary<int, Table>();
-            Tables = GetDefaultTables();
-        }
-        //TOCHANGE (Must get from Database)
-        private Dictionary<int, Table> GetDefaultTables()
-        {
-            Dictionary<int, Table> defaultTables = new Dictionary<int, Table>();
-            
-            int newTableId = 1;
-            defaultTables.Add(newTableId, new Table(newTableId, "Minnesota II", new NoLimitTexasHoldem(new Stakes(5, 10), false, false), 6, 40, 100));
-            
-            newTableId = 2;
-            defaultTables.Add(newTableId, new Table(newTableId, "Charlotte III", new NoLimitTexasHoldem(new Stakes(10, 20), false, false), 4, 40, 100));
-            
-            return defaultTables;
+            Tables = new Dictionary<int, CashTable>();
+            CreateDefaultTables();
         }
 
-        public void AddTable(Table table)
+        //TOCHANGE (Must get from Database)
+        private void InitiateDefaultTables()
+        {
+            int newTableId = 1;
+            var cashTable = new CashTable(newTableId, 
+                "Minnesota II", 
+                new NoLimitTexasHoldem(new Stakes(5, 10), false, false), 
+                6, 
+                40, 
+                100);
+            Tables.Add(newTableId, cashTable);
+            
+            newTableId = 2;
+            cashTable = new CashTable(newTableId, 
+                "Charlotte III",
+                new NoLimitTexasHoldem(new Stakes(10, 20), false, false), 
+                4, 
+                40, 
+                100);
+            Tables.Add(newTableId,cashTable);
+        }
+
+        public void CreateDefaultTables()
+        {
+            InitiateDefaultTables();
+        }
+
+        public void AddTable(CashTable table)
         {
             Tables.Add(table.Id, table);
         }
@@ -38,7 +52,7 @@ namespace GameLogic
             Tables.Remove(id);
         }
 
-        public List<Table> GetTableList()
+        public List<CashTable> GetTableList()
         {
             return Tables.Values.ToList();
         }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using GameLogic.Enums;
 
 namespace GameLogic
@@ -22,15 +23,19 @@ namespace GameLogic
             PlayerOnTables = playerOnTables;
         }
 
-        public void TakeSeat(Seat seat, int chipAmount)
+        public bool TakeSeat(Seat seat, int chipAmount)
         {
+            var result = false;
             var playerOnTable = new PlayerOnTable(this, chipAmount,seat);
             
             if (seat.SitPlayer(playerOnTable))
             {
                 PlayerOnTables.Add(playerOnTable);
                 SubtractAmount(chipAmount);
+                result = true;
             }
+
+            return result;
         }
 
         private bool SubtractAmount(int amount)

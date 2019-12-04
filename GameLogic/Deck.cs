@@ -1,0 +1,52 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using GameLogic.Enums;
+
+namespace GameLogic
+{
+    public class Deck
+    {
+        public List<Card> Cards { get; set; }
+        
+        public Deck(PokerGame pokerGame)
+        {
+            Reset();
+        }
+
+        private void Reset()
+        {
+            foreach (Suit suit in Enum.GetValues(typeof(Suit)))
+            {   
+                foreach (Rank rank in Enum.GetValues(typeof(Rank)))
+                {
+                    var card = new Card(suit,rank);
+                    Cards.Add(card);
+                }
+            }
+        }
+
+        public void Shuffle()
+        {
+            Cards = Cards.OrderBy(card => Guid.NewGuid()).ToList();
+        }
+
+        public Card TakeCard()
+        {
+            var card = Cards.LastOrDefault();
+            Cards.Remove(card);
+
+            return card;
+        }
+
+        public IEnumerable<Card> TakeCards(int numberOfCards)
+        {
+            var cards = Cards.Take(numberOfCards);
+
+            var takeCards = cards as Card[] ?? cards.ToArray();
+            Cards.RemoveAll(takeCards.Contains);
+
+            return takeCards;
+        }
+    }
+}

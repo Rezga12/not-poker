@@ -66,8 +66,6 @@ namespace Lobby
                 endpoints.MapControllers();
                 endpoints.MapHub<PokerHub>("/PokerHub");
             });
-
-            GameManager.Run();
         }
     }
 }
