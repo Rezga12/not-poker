@@ -5,10 +5,12 @@ namespace GameLogic
 {
     public class StartGameTimer : TableTimer
     {
-        private const int TimerDurationInMs = 5000;
+        private const int TimerDurationInMs = 10000;
 
         public override void TimeOutExecutor()
         {    
+            IsActive = false;
+            BasicTimer.Stop();
             Table.RunIfPossible();
         }
 

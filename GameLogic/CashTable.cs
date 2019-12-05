@@ -71,19 +71,27 @@ namespace GameLogic
         
         private int GetReadyPlayerCount()
         {    
-            return Seats?.Count(seat => seat.PlayerOnTable != null && seat.PlayerOnTable.State == PlayerOnTableState.WaitingNextHandToStart) ?? 0;
+            return Seats?.Count(seat => seat.PlayerOnTable != null && (seat.PlayerOnTable.State == PlayerOnTableState.WaitingNextHandToStart || 
+                                                                       seat.PlayerOnTable.State == PlayerOnTableState.Playing)) ?? 0;
         }
 
         private void StartGameTimer()
         {
+            Console.WriteLine("StartGameTimer");
             MainTimer.Start();
         }
 
         public void RunIfPossible()
         {    
+            Console.WriteLine("Run IF Possible");
             if (AvailableToStart())
             {
+                Console.WriteLine("Available");
                 Run();
+            }
+            else
+            {
+                Console.WriteLine("Not available");
             }
         }
         
@@ -101,16 +109,23 @@ namespace GameLogic
         {
             return TableState == TableState.WaitingGame && GetReadyPlayerCount() > 1;
         }
-
+        
+        
+        /*
+         * Gets next clockwise seat
+         */
         public Seat GetNextSeat(Seat previousSeat)
         {
-            var nextSeatNumber = (previousSeat.Number + 1) % Seats.Length;
+            var nextSeatNumber = (previousSeat.Number) % Seats.Length;
             return Seats[nextSeatNumber];
         }
         
-        public PlayerOnTable GetNextPlayer(PlayerOnTable playerOnTable)
+        /*
+         * Finds First Player by Clockwise Direction
+         */
+        public PlayerOnTable GetFirstPlayer()
         {
-            var nextSeat = GetNextSeat(playerOnTable.Seat);
+            var nextSeat = Seats[0];
             while (nextSeat.Status != SeatState.IsOccupied)
             {
                 nextSeat = GetNextSeat(nextSeat);
@@ -118,13 +133,42 @@ namespace GameLogic
 
             return nextSeat.PlayerOnTable;
         }
-
-        public PlayerOnTable GetNextActivePlayer(PlayerOnTable previousActivePlayer)
+        
+        /*
+         * Finds next occupied seat relative to the parameter seat and gets it's player
+         */
+        public PlayerOnTable GetNextPlayer(Seat seat)
         {
-            var nextPlayer = GetNextPlayer(previousActivePlayer);
+            var nextSeat = GetNextSeat(seat);
+            while (nextSeat.Status != SeatState.IsOccupied)
+            {
+                nextSeat = GetNextSeat(nextSeat);
+            }
+
+            return nextSeat.PlayerOnTable;
+        }
+        
+        /*
+         * Finds next player who's going to play next hand.
+         * Relative to the current seat parameter
+         */
+        public PlayerOnTable GetNextActivePlayer(Seat seat)
+        {
+            var nextPlayer = GetNextPlayer(seat);
+            while (nextPlayer.State != PlayerOnTableState.Playing && nextPlayer.State != PlayerOnTableState.WaitingNextHandToStart)
+            {
+                nextPlayer = GetNextPlayer(seat);
+            }
+
+            return nextPlayer;
+        }
+
+        public PlayerOnTable GetNextReadyPlayer(Seat seat)
+        {
+            var nextPlayer = GetNextPlayer(seat);
             while (nextPlayer.State != PlayerOnTableState.Playing)
             {
-                nextPlayer = GetNextPlayer(nextPlayer);
+                nextPlayer = GetNextPlayer(seat);
             }
 
             return nextPlayer;

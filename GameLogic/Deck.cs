@@ -11,6 +11,7 @@ namespace GameLogic
         
         public Deck(PokerGame pokerGame)
         {
+            Cards = new List<Card>();
             Reset();
         }
 

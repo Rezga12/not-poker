@@ -25,13 +25,17 @@ namespace GameLogic.Timers
             BasicTimer = new Timer();
             BasicTimer.Elapsed += (object o, ElapsedEventArgs e) => { TimeOutExecutor(); };
             BasicTimer.AutoReset = false;
-            IsActive = true;
+            IsActive = false;
             Table = table;
         }
 
         public void Start()
         {
-            BasicTimer.Start();
+            if (!IsActive)
+            {
+                BasicTimer.Start();
+                IsActive = true;
+            }
         }
     }
 }

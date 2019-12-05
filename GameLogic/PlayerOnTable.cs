@@ -15,7 +15,7 @@ namespace GameLogic
 
         public List<Card> HoleCards { get; }
 
-        public PlayerOnTableState State { get; private set; }
+        public PlayerOnTableState State { get; set; }
 
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
