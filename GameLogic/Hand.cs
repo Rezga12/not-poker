@@ -8,8 +8,6 @@ namespace GameLogic
     {
         public event EventHandler OnHandFinished;
 
-        //public bool Is { get; set; }
-
         public PlayerOnTable Dealer { get; set; }
         
         public Seat DealerSeat { get; set; }
@@ -26,7 +24,11 @@ namespace GameLogic
 
         public Random Random { get; set; }
 
+        public int NumActivePlayers => ActivePlayers.Count;
+
         public List<PlayerOnTable> ActivePlayers { get; set; }
+
+        public int Pot { get; set; }
 
         public Hand(CashTable table, PokerGame pokerGame)
         {
@@ -39,7 +41,6 @@ namespace GameLogic
 
         public void Play()
         {
-
             SetActivePlayerStatuses();
             DefineDealer();
             
@@ -49,26 +50,36 @@ namespace GameLogic
             }
 
             DefineBlinds();
-            DefineActivePlayers();
             PostBlinds();
             DealHoleCards();
+            
+            Table.InvokeGameInitHandler();
         }
 
         private void SetActivePlayerStatuses()
         {
-            for (int i=0;i<Table.Seats.Length;i++)
+            var nextPlayer = Table.GetFirstPlayer();
+            var firstPlayerId = nextPlayer.Player.Id;
+            ActivePlayers.Clear();
+
+            do
             {
-                var playerOnTable = Table.Seats[i].PlayerOnTable;
-                if (playerOnTable.State == PlayerOnTableState.WaitingNextHandToSitOut)
+                nextPlayer = Table.GetNextPlayer(nextPlayer.Seat);
+                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut)
                 {
-                    playerOnTable.State = PlayerOnTableState.SittingOut;
+                    nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
 
-                if (playerOnTable.State == PlayerOnTableState.WaitingNextHandToStart)
+                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToStart)
                 {
-                    playerOnTable.State = PlayerOnTableState.Playing;
+                    nextPlayer.State = PlayerOnTableState.Playing;
                 }
-            }
+
+                if (nextPlayer.State == PlayerOnTableState.Playing)
+                {
+                    ActivePlayers.Add(nextPlayer);
+                }
+            } while (firstPlayerId != nextPlayer.Player.Id);
         }
 
         public void DefineDealer()
@@ -82,21 +93,6 @@ namespace GameLogic
                 Dealer = Table.GetNextReadyPlayer(DealerSeat);
                 DealerSeat = Dealer.Seat;
             }
-        }
-
-        public void DefineActivePlayers()
-        {
-            var activePlayer = Table.GetNextReadyPlayer(BigBlindPlayer.Seat);
-            var firstPlayerId = activePlayer.Player.Id;
-            Console.WriteLine("veguin");
-            do
-            {
-                Console.WriteLine(123);
-                ActivePlayers.Add(activePlayer);
-                activePlayer = Table.GetNextReadyPlayer(activePlayer.Seat);
-
-            } while (firstPlayerId != activePlayer.Player.Id);
-            Console.WriteLine("end");
         }
 
         public void DefineBlinds()
@@ -121,7 +117,7 @@ namespace GameLogic
 
         private void PostBlinds()
         {
-            if (ActivePlayers.Count == 2)
+            if (NumActivePlayers == 2)
             {
                 var tempPlayer = SmallBlindPlayer;
                 SmallBlindPlayer = BigBlindPlayer;
@@ -134,16 +130,12 @@ namespace GameLogic
 
         public void PostSmallBlind(PlayerOnTable player)
         {
-            // TODO player.posBlind();
-            Console.WriteLine($"Small blind: {SmallBlindPlayer.Player.Nickname}");
-            Console.WriteLine($"Big blind: {BigBlindPlayer.Player.Nickname}");
-            Console.WriteLine();
-            Console.WriteLine($"Dealer: {Dealer.Player.Nickname}");
+            player.Bet(PokerGame.Stakes.SmallBlind);
         }
 
         public void PostBigBlind(PlayerOnTable player)
         {
-            // TODO player.posBlind();
+            player.Bet(PokerGame.Stakes.SmallBlind);
         }
 
         public void DefineSmallBLind()
@@ -167,7 +159,7 @@ namespace GameLogic
             if (BigBlindPlayer.State == PlayerOnTableState.WaitingBigBlindToStart)
             {
                 BigBlindPlayer.State = PlayerOnTableState.Playing;
-                // TODO post big blind 
+                ActivePlayers.Add(BigBlindPlayer);
             }
         }
 

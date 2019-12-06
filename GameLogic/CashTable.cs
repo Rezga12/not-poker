@@ -12,6 +12,8 @@ namespace GameLogic
         private int minBigBlindsToSit;
         private int maxBigBlindsToSit;
 
+        public event EventHandler GameInitializedEvent;
+
         public int Id { get; }
         
         public TableState TableState { get; private set; }
@@ -31,6 +33,8 @@ namespace GameLogic
         public bool IsFull => GetPlayerCount() == MaxSeats;
 
         public bool IsEmpty => GetPlayerCount() == 0;
+
+        public int NumPlayers { get; set; }
 
         public StartGameTimer MainTimer { get; }
 
@@ -107,9 +111,8 @@ namespace GameLogic
 
         private bool AvailableToStart()
         {
-            return TableState == TableState.WaitingGame && GetReadyPlayerCount() > 1;
+            return GetReadyPlayerCount() > 1;
         }
-        
         
         /*
          * Gets next clockwise seat
@@ -129,6 +132,11 @@ namespace GameLogic
             while (nextSeat.Status != SeatState.IsOccupied)
             {
                 nextSeat = GetNextSeat(nextSeat);
+
+                if (nextSeat.Number == 1)
+                {
+                    break;
+                }
             }
 
             return nextSeat.PlayerOnTable;
@@ -172,6 +180,11 @@ namespace GameLogic
             }
 
             return nextPlayer;
+        }
+
+        public void InvokeGameInitHandler()
+        {
+            GameInitializedEvent?.Invoke(this,new EventArgs());
         }
     }
 }

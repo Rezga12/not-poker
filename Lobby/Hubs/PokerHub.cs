@@ -6,6 +6,7 @@ using GameLogic;
 using GameLogic.Enums;
 using GameLogic.Models;
 using Lobby.Communication;
+using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
@@ -95,7 +96,7 @@ namespace Lobby.Hubs
         }
 
         public async Task<ReserveSeatResponseModel> ReserveSeat(SitTableInfoModel request)
-        {
+        {    
             var table = GameManager.TableManager.Tables[request.TableId];
             var seat = table.Seats[request.Number - 1];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(request.SessionId);
@@ -159,5 +160,7 @@ namespace Lobby.Hubs
 
             return Task.Run(() => { });
         }
+        
+        
     }
 }

@@ -10,7 +10,7 @@ const url = new URL(url_string);
 const sessionId = url.searchParams.get("sessionId");
 const tableId = parseInt(url.searchParams.get("tableId"));
 
-
+seats = [];
 
 
 const connection = new signalR.HubConnectionBuilder()
@@ -27,11 +27,18 @@ connection.start().then(() => {
         renderTable(tableInfo);
     });
     
+    connection.on("GameStartInfo", (startGameInfo) => {
+        HandleGameStartInfo(startGameInfo);
+    });
 });
 
-
-
-
+function HandleGameStartInfo(startGameInfo){
+    
+    const dealerNumber = startGameInfo.dealerSeatNumber - 1;
+    const dealerSign = document.getElementById(`butt${dealerNumber}`);
+    dealerSign.classList.remove('dealer-invisible');
+    dealerSign.classList.add('dealer-visible');
+}
 
 function getTableInfo(){
     
@@ -41,8 +48,6 @@ function getTableInfo(){
     };
     
     const connectedPromise = connection.invoke("JoinTable", tableInfoRequest);
-
-    
 }
 
 let table = null;
@@ -70,7 +75,7 @@ function renderTable(tableInfo){
         const seatComponent = document.getElementById(`seat_${i}`);
 
         seatComponent.innerHTML += `<h3>Seat ${seat.number}</h3>`;
-        
+        seatComponent.innerHTML += `<h3 id = 'butt${i}' class ='dealer-invisible'>D</h3>`;
         switch (seat.status) {
             case SeatStatus.Empty:
                 const request = {
@@ -96,6 +101,7 @@ function renderTable(tableInfo){
                                                 <h6>Chips: ${seat.player.chipAmount}</h6>
                                             </div>`;
         }
+        
         
     });
 }

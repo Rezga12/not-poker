@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using GameLogic;
 
-namespace GameLogic
+namespace Lobby.Managers
 {
     public class PlayerManager
     {

@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
+﻿using GameLogic;
+using Lobby.Hubs;
+using Microsoft.AspNetCore.SignalR;
 
-namespace GameLogic
+namespace Lobby.Managers
 {
     public static class GameManager
     {
@@ -12,6 +11,8 @@ namespace GameLogic
         public static PlayerManager PlayerManager { get; }
         
         public static CommunicationManager CommunicationManager { get; }
+
+        public static IHubContext<PokerHub> HubContext { get; set; }
 
         static GameManager()
         {

@@ -20,6 +20,15 @@
     
 }
 
+.dealer-invisible{
+    visibility: hidden;
+}
+
+.dealer-visible{
+    visibility: visible;
+    color: #ce1621;
+}
+
 .seat{
     border: 1px solid black;
     
@@ -27,8 +36,8 @@
     width: 200px;
     
     display: flex;
-
-    flex-direction: column;
+    justify-content: center;
+    flex-direction: row;
 
     background-color: antiquewhite;
 

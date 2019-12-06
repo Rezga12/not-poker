@@ -22,6 +22,10 @@ connection.start().then(() => {
     connection.on("TableListUpdate",(tableList) => {
         handleTableList(tableList);
     });
+    
+    connection.on("ReceiveOne", (one) => {
+        console.log(one);
+    });
 });
 
 function login(){

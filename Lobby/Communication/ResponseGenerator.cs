@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
 using Lobby.Models;
+using Lobby.Models.Betting;
+using Lobby.Models.Game;
 
 namespace Lobby.Communication
 {
@@ -54,5 +56,26 @@ namespace Lobby.Communication
             return result;
         }
 
+        public static GameStartInfoModel GetGameStartInfoModel(Hand hand)
+        {
+            var result = new GameStartInfoModel()
+            {
+                DealerSeatNumber = hand.Dealer.Seat.Number,
+                Bets = new List<SeatBetModel>()
+            };
+
+            foreach (var player in hand.ActivePlayers)
+            {
+                var betModel = new SeatBetModel()
+                {
+                    BetAmount = player.BetAmount,
+                    SeatNumber = player.Seat.Number,
+                    AmountLeft = player.ChipAmount,
+                };
+                result.Bets.Add(betModel);
+            }
+
+            return result;
+        }
     }
 }

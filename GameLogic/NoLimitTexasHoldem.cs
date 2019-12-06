@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GameLogic
 {
-    class NoLimitTexasHoldem : PokerGame
+    public class NoLimitTexasHoldem : PokerGame
     {
         private new const int HoleCardCount = 2;
         private new const int DeckCardCount = 52;

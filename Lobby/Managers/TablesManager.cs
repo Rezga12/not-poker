@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using GameLogic;
+using Lobby.Communication;
+using Lobby.Hubs;
+using Microsoft.AspNetCore.SignalR;
 
-namespace GameLogic
+namespace Lobby.Managers
 {
     public class TableManager
     {
@@ -26,7 +29,9 @@ namespace GameLogic
                 40, 
                 100);
             Tables.Add(newTableId, cashTable);
-            
+            var table = cashTable;
+            cashTable.GameInitializedEvent += (sender, args) => GameInitializedEventHandler(table.CurrentHand);
+
             newTableId = 2;
             cashTable = new CashTable(newTableId, 
                 "Charlotte III",
@@ -35,6 +40,14 @@ namespace GameLogic
                 40, 
                 100);
             Tables.Add(newTableId,cashTable);
+            cashTable.GameInitializedEvent += (sender, e) => GameInitializedEventHandler(cashTable.CurrentHand);
+        }
+
+        private void GameInitializedEventHandler(Hand hand)
+        {
+            var gameStartInfoModel = ResponseGenerator.GetGameStartInfoModel(hand);
+            GameManager.HubContext.Clients.Group(hand.Table.Id.ToString()).SendAsync("GameStartInfo", gameStartInfoModel);
+            GameManager.HubContext.Clients.Group(hand.Table.Id + "spec").SendAsync("GameStartInfo", gameStartInfoModel);
         }
 
         public void CreateDefaultTables()

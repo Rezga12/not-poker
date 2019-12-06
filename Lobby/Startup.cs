@@ -4,10 +4,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using GameLogic;
 using Lobby.Hubs;
+using Lobby.Managers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,12 +32,11 @@ namespace Lobby
         {
             services.AddControllers();
             services.AddSignalR();
-            
+
             services.AddDistributedMemoryCache();  
             services.AddSession(options => {  
-                options.IdleTimeout = TimeSpan.FromMinutes(2);//You can set Time   
+                options.IdleTimeout = TimeSpan.FromMinutes(2); // You can set Time   
             });
-            
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -66,6 +68,8 @@ namespace Lobby
                 endpoints.MapControllers();
                 endpoints.MapHub<PokerHub>("/PokerHub");
             });
+
+            GameManager.HubContext = app.ApplicationServices.GetRequiredService<IHubContext<PokerHub>>();
         }
     }
 }

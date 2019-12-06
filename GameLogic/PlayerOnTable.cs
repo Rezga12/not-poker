@@ -11,7 +11,9 @@ namespace GameLogic
 
         public Seat Seat { get; }
 
-        public int ChipAmount { get; }
+        public int ChipAmount { get; private set; }
+
+        public int BetAmount { get; set; }
 
         public List<Card> HoleCards { get; }
 
@@ -29,6 +31,12 @@ namespace GameLogic
         public void ChangeState(PlayerOnTableState state)
         {
             State = state;
+        }
+
+        public void Bet(int amount)
+        {
+            ChipAmount -= amount;
+            BetAmount += amount;
         }
 
         public void SitOut()

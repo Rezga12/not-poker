@@ -1,13 +1,10 @@
 ﻿using System.Collections.Generic;
 using GameLogic.Models;
 
-namespace GameLogic
+namespace Lobby.Managers
 {
     public class CommunicationManager
-    {    
-        
-        
-        // TODO Replace playerOnTable
+    {
         public Dictionary<string,ConnectedPlayer> Connections { get; set; }
 
         public CommunicationManager()
