@@ -1,11 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
 using Lobby.Models;
 using Lobby.Repositories;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 
 namespace Lobby.Controllers
-{
+{    
+    [EnableCors("mypolicy")]
     [ApiController]
     [Route("/login")]
     public class LoginController : ControllerBase
@@ -26,6 +30,12 @@ namespace Lobby.Controllers
             if (!RepositoryManager.PlayerRepository.SavePlayerSession(HttpContext.Session.Id, model.Username))
             {
                 result.Success = false;
+            }
+            
+            var hasValues = Request.Headers.TryGetValue("Origin", out var value);
+            if (hasValues)
+            {
+                Console.WriteLine(value);
             }
 
             return result;

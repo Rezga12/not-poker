@@ -20,6 +20,8 @@ namespace Lobby
 {
     public class Startup
     {
+        private readonly string DefaultPolicyName = "mypolicy";
+        
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
@@ -30,12 +32,28 @@ namespace Lobby
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddCors(options =>
+            {
+                options.AddPolicy(DefaultPolicyName, builder =>
+                {
+                    builder.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .WithOrigins("http://localhost:3000")
+                        .AllowCredentials();
+                });
+            });
+            
             services.AddControllers();
             services.AddSignalR();
 
             services.AddDistributedMemoryCache();  
             services.AddSession(options => {  
                 options.IdleTimeout = TimeSpan.FromMinutes(2); // You can set Time   
+            });
+
+            services.Configure<MvcOptions>(options =>
+            {
+                //options.Filters.Add(new CorsAuthorizationFilterFactory("AllowMyOrigin"))
             });
         }
 
@@ -46,6 +64,8 @@ namespace Lobby
             {
                 app.UseDeveloperExceptionPage();
             }
+            
+            app.UseCors(DefaultPolicyName);
 
             app.UseHttpsRedirection();
 

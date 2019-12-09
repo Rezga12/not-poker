@@ -12,7 +12,6 @@ namespace Lobby.Communication
 {
     public class ResponseGenerator
     {
-
         public static PlayerInfoModel GetPlayerInfoModel(Player player)
         {
             var result = new PlayerInfoModel()
