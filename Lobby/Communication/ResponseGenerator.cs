@@ -12,11 +12,14 @@ namespace Lobby.Communication
 {
     public class ResponseGenerator
     {
-        public static PlayerInfoModel GetPlayerInfoModel(Player player)
+        public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable)
         {
             var result = new PlayerInfoModel()
-            {
-                Name = player.Nickname,
+            {    
+                Id = playerOnTable.Player.Id,
+                Name = playerOnTable.Player.Nickname,
+                BetAmount = playerOnTable.CurrentRoundBetAmount,
+                ChipAmount = playerOnTable.ChipAmount,
             };
 
             return result;
@@ -28,12 +31,13 @@ namespace Lobby.Communication
             {
                 Status = seat.Status,
                 Number = seat.Number,
+                Player = new PlayerInfoModel(),
+                IsDealer = seat.IsDealer
             };
 
             if (seat.Status == SeatState.IsOccupied)
             {
-                result.Player = GetPlayerInfoModel(seat.PlayerOnTable.Player);
-                result.Player.ChipAmount = seat.PlayerOnTable.ChipAmount;
+                result.Player = GetPlayerInfoModel(seat.PlayerOnTable);
             }
 
             return result;
@@ -45,7 +49,7 @@ namespace Lobby.Communication
             {    
                 Id = table.Id,
                 Name = table.Name,
-                Seats = table.Seats.ToList().Select(seat => GetSeatInfoModel(seat)).ToArray(),
+                Seats = table.Seats.ToList().Select(GetSeatInfoModel).ToArray(),
                 IsEmpty = table.IsEmpty,
                 IsFull = table.IsFull,
                 MaxBuyIn = table.MaxBuyIn,
@@ -67,14 +71,55 @@ namespace Lobby.Communication
             {
                 var betModel = new SeatBetModel()
                 {
-                    BetAmount = player.BetAmount,
+                    BetAmount = player.CurrentRoundBetAmount,
                     SeatNumber = player.Seat.Number,
-                    AmountLeft = player.ChipAmount,
                 };
                 result.Bets.Add(betModel);
             }
 
             return result;
         }
+        
+        public static List<HoleCardsModel> GetHiddenDeliveredCards(CashTable table)
+        {
+            var result = new List<HoleCardsModel>();
+            var nextPlayer = table.GetFirstPlayer();
+            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
+
+            do
+            {    
+                var cardsModel = new HoleCardsModel(table.PokerGame.HoleCardCount,nextPlayer.Seat.Number);
+                result.Add(cardsModel);
+            } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
+
+            return result;
+        }
+
+        public static List<HoleCardsModel> GetDeliveredCards(PlayerOnTable playerOnTable)
+        {    
+            var result = new List<HoleCardsModel>();
+            var table = playerOnTable.Seat.Table;
+
+            var nextPlayer = table.GetNextReadyPlayer(table.GetFirstPlayer().Seat);
+            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
+
+            do
+            {    
+                var cardsModel = new HoleCardsModel(table.PokerGame.HoleCardCount,nextPlayer.Seat.Number);
+
+                if (nextPlayer.Player.Id == playerOnTable.Player.Id)
+                {
+                    for (int i=0;i<nextPlayer.HoleCards.Count;i++)
+                    {
+                        cardsModel.Cards[i].Rank = nextPlayer.HoleCards[i].Rank;
+                        cardsModel.Cards[i].Suit = nextPlayer.HoleCards[i].Suit;
+                    }
+                }
+                
+                result.Add(cardsModel);
+            } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
+
+            return result;
+        }   
     }
 }

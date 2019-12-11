@@ -1,7 +1,8 @@
 ﻿namespace GameLogic.Enums
 {
     public enum Rank
-    {
+    {    
+        None,
         Two = 2,
         Three,
         Four,

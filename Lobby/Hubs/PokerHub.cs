@@ -23,6 +23,9 @@ namespace Lobby.Hubs
             
             if (player.SitsOnTable(table.Id))
             {
+                var seat = table.GetPlayerSeatById(player.Id);
+                seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
+                
                 await  Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
             }
             else
@@ -58,6 +61,8 @@ namespace Lobby.Hubs
 
             if (player.TakeSeat(seat, sitResponseModel.BuyInAmount))
             {
+                seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
+                
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, table.Id + "spec");
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
                 await UpdateInfoForTable(table.Id);
@@ -143,19 +148,20 @@ namespace Lobby.Hubs
         {
             var connectionId = Context.ConnectionId;
 
-            if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var playerOnTable))
+            if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer))
             {
                 GameManager.CommunicationManager.RemoveConnection(connectionId);
-                
-                if (playerOnTable.Seat != null)
+                connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
+
+                if (connectedPlayer.Seat != null)
                 {
-                    if (playerOnTable.Seat.Status == SeatState.IsReserved)
+                    if (connectedPlayer.Seat.Status == SeatState.IsReserved)
                     {
-                        playerOnTable.Seat.ChangeState(SeatState.IsEmpty);
+                        connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
                     }
                 }
 
-                return Task.Run(() => UpdateInfoForTable(playerOnTable.Seat.Table.Id));
+                return Task.Run(() => UpdateInfoForTable(connectedPlayer.Seat.Table.Id));
             }
 
             return Task.Run(() => { });

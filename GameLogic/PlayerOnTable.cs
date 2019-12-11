@@ -7,13 +7,17 @@ namespace GameLogic
 {
     public class PlayerOnTable
     {
+        public string ConnectionId { get; set; }
+        
         public Player Player { get; }
 
         public Seat Seat { get; }
 
         public int ChipAmount { get; private set; }
 
-        public int BetAmount { get; set; }
+        public int CurrentHandTotalBetAmount { get; set; }
+
+        public int CurrentRoundBetAmount { get; set; }
 
         public List<Card> HoleCards { get; }
 
@@ -36,7 +40,8 @@ namespace GameLogic
         public void Bet(int amount)
         {
             ChipAmount -= amount;
-            BetAmount += amount;
+            CurrentRoundBetAmount += amount;
+            CurrentHandTotalBetAmount += amount;
         }
 
         public void SitOut()
@@ -47,6 +52,11 @@ namespace GameLogic
         public void SitOutNextBigBlind()
         {
             throw new NotImplementedException();
+        }
+
+        public void ReceiveCard(Card card)
+        {
+            HoleCards.Add(card);
         }
     }
 }

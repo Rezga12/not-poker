@@ -11,5 +11,7 @@ namespace Lobby.Models
         public PlayerInfoModel Player { get; set; }
 
         public int Number { get; set; }
+
+        public bool IsDealer { get; set; }
     }
 }

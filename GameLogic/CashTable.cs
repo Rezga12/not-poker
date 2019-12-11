@@ -13,6 +13,7 @@ namespace GameLogic
         private int maxBigBlindsToSit;
 
         public event EventHandler GameInitializedEvent;
+        public event EventHandler CardsDealtEvent;
 
         public int Id { get; }
         
@@ -182,9 +183,37 @@ namespace GameLogic
             return nextPlayer;
         }
 
+        public Seat GetPlayerSeatById(int playerId)
+        {
+            var nextPlayer = GetFirstPlayer();
+            Seat result = null;
+            if (nextPlayer != null)
+            {
+                var firstPlayerSeatNumber = nextPlayer.Seat.Number;
+
+                do
+                {
+                    if (nextPlayer.Player.Id == playerId)
+                    {
+                        result = nextPlayer.Seat;
+                        break;
+                    }
+                    nextPlayer = GetNextPlayer(nextPlayer.Seat);
+                } while (nextPlayer.Seat.Number != firstPlayerSeatNumber);
+                
+            }
+
+            return result;
+        }
+
         public void InvokeGameInitHandler()
         {
             GameInitializedEvent?.Invoke(this,new EventArgs());
+        }
+
+        public void InvokeCardsDealtHandler()
+        {
+            CardsDealtEvent?.Invoke(this, new EventArgs());
         }
     }
 }

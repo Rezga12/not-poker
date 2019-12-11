@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using GameLogic;
 using Lobby.Models;
 
@@ -17,6 +18,7 @@ namespace Lobby.Repositories
             Usernames["rezga"] = 1;
             Usernames["gio"] = 2;
             Usernames["dato"] = 3;
+            Usernames["alex"] = 4;
         }
 
         public PlayerInfoModel GetPlayerInfoBySessionId(string sessionId)
@@ -32,8 +34,11 @@ namespace Lobby.Repositories
         }
 
         public bool SavePlayerSession(string sessionId, string username)
-        {
+        {    
+            Console.WriteLine(username);
             bool result = Usernames.TryGetValue(username.ToLower(), out var playerId);
+            Console.WriteLine(playerId);
+            Console.WriteLine(result);
 
             if (result)
             {

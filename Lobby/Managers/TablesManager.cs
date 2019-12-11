@@ -1,9 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using GameLogic;
+using GameLogic.Enums;
 using Lobby.Communication;
 using Lobby.Hubs;
+using Lobby.Models;
+using Lobby.Models.Game;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Lobby.Managers
@@ -30,7 +34,7 @@ namespace Lobby.Managers
                 100);
             Tables.Add(newTableId, cashTable);
             var table = cashTable;
-            cashTable.GameInitializedEvent += (sender, args) => GameInitializedEventHandler(table.CurrentHand);
+            cashTable.GameInitializedEvent += async (sender, args) => await GameInitializedEventHandler(table);
 
             newTableId = 2;
             cashTable = new CashTable(newTableId, 
@@ -40,14 +44,42 @@ namespace Lobby.Managers
                 40, 
                 100);
             Tables.Add(newTableId,cashTable);
-            cashTable.GameInitializedEvent += (sender, e) => GameInitializedEventHandler(cashTable.CurrentHand);
+            cashTable.GameInitializedEvent += async (sender, e) => await GameInitializedEventHandler(cashTable);
         }
 
-        private void GameInitializedEventHandler(Hand hand)
+        private async Task GameInitializedEventHandler(CashTable table)
         {
-            var gameStartInfoModel = ResponseGenerator.GetGameStartInfoModel(hand);
-            GameManager.HubContext.Clients.Group(hand.Table.Id.ToString()).SendAsync("GameStartInfo", gameStartInfoModel);
-            GameManager.HubContext.Clients.Group(hand.Table.Id + "spec").SendAsync("GameStartInfo", gameStartInfoModel);
+            var result = ResponseGenerator.GetTableInfoModel(table);
+
+            await  GameManager.HubContext.Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", result);
+            result.IsSitting = true;
+            _ = GameManager.HubContext.Clients.Group(table.Id.ToString()).SendAsync("TableInfoUpdate", result);
+
+            _ = GameManager.HubContext.Clients.Groups("Lobby").SendAsync("TableListUpdate",
+                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
+
+            var holeCardsModels = ResponseGenerator.GetHiddenDeliveredCards(table);
+            _ = GameManager.HubContext.Clients.Groups(table.Id + "spec").SendAsync("HoleCardsDelivered", holeCardsModels);
+
+            foreach (var holeCardModel in holeCardsModels)
+            {
+                var realHoleCards = table.Seats[holeCardModel.SeatNumber - 1].PlayerOnTable.HoleCards;
+                var connectionId = table.Seats[holeCardModel.SeatNumber - 1].PlayerOnTable.ConnectionId;
+
+                for (int i = 0; i < realHoleCards.Count; i++)
+                {
+                    holeCardModel.Cards[i].Rank = realHoleCards[i].Rank;
+                    holeCardModel.Cards[i].Suit = realHoleCards[i].Suit;
+                }
+
+                _ = GameManager.HubContext.Clients.Client(connectionId).SendAsync("HoleCardsDelivered", holeCardsModels);
+                
+                for (int i = 0; i < realHoleCards.Count; i++)
+                {
+                    holeCardModel.Cards[i].Rank = Rank.None;
+                    holeCardModel.Cards[i].Suit = Suit.None;
+                }
+            }
         }
 
         public void CreateDefaultTables()

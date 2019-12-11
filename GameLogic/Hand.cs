@@ -47,12 +47,12 @@ namespace GameLogic
             if (PokerGame.HasAntes)
             {
                 PostAntes();
-            }
-
+            } 
+            
             DefineBlinds();
             PostBlinds();
             DealHoleCards();
-            
+
             Table.InvokeGameInitHandler();
         }
 
@@ -63,8 +63,9 @@ namespace GameLogic
             ActivePlayers.Clear();
 
             do
-            {
+            {    
                 nextPlayer = Table.GetNextPlayer(nextPlayer.Seat);
+                nextPlayer.Seat.IsDealer = false;
                 if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut)
                 {
                     nextPlayer.State = PlayerOnTableState.SittingOut;
@@ -93,6 +94,8 @@ namespace GameLogic
                 Dealer = Table.GetNextReadyPlayer(DealerSeat);
                 DealerSeat = Dealer.Seat;
             }
+
+            Dealer.Seat.IsDealer = true;
         }
 
         public void DefineBlinds()
@@ -135,7 +138,7 @@ namespace GameLogic
 
         public void PostBigBlind(PlayerOnTable player)
         {
-            player.Bet(PokerGame.Stakes.SmallBlind);
+            player.Bet(PokerGame.Stakes.BigBlind);
         }
 
         public void DefineSmallBLind()
@@ -169,8 +172,21 @@ namespace GameLogic
         }
 
         public void DealHoleCards()
-        {
-            Console.WriteLine(PokerGame.HoleCardCount);
+        {    
+            Deck.Shuffle();
+
+            for (int i = 0; i < PokerGame.HoleCardCount; i++)
+            {
+                var playerOnTable = Table.GetNextActivePlayer(Dealer.Seat);
+                var firstPlayerSeatNumber = playerOnTable.Seat.Number;
+
+                do
+                {
+                    var card = Deck.TakeCard();
+                    playerOnTable.ReceiveCard(card);
+                    playerOnTable = Table.GetNextActivePlayer(playerOnTable.Seat);
+                } while (firstPlayerSeatNumber == playerOnTable.Seat.Number);
+            }
         }
     }
 }

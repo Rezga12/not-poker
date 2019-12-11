@@ -14,6 +14,8 @@ namespace GameLogic
 
         public PlayerOnTable PlayerOnTable { get; private set; }
 
+        public bool IsDealer { get; set; }
+
         public SeatState Status { get; private set; }    
         
         public Player Reserver { get; private set; }

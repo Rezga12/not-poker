@@ -5,7 +5,7 @@ namespace GameLogic
 {
     public class StartGameTimer : TableTimer
     {
-        private const int TimerDurationInMs = 10000;
+        private const int TimerDurationInMs = 3000;
 
         public override void TimeOutExecutor()
         {    
