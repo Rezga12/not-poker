@@ -3,7 +3,7 @@
     public enum Rank
     {    
         None,
-        Two = 2,
+        Two ,
         Three,
         Four,
         Five,

@@ -59,6 +59,7 @@ namespace Lobby.Managers
                 GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
 
             var holeCardsModels = ResponseGenerator.GetHiddenDeliveredCards(table);
+            Console.WriteLine(holeCardsModels.Count);
             _ = GameManager.HubContext.Clients.Groups(table.Id + "spec").SendAsync("HoleCardsDelivered", holeCardsModels);
 
             foreach (var holeCardModel in holeCardsModels)

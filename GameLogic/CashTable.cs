@@ -123,7 +123,13 @@ namespace GameLogic
             var nextSeatNumber = (previousSeat.Number) % Seats.Length;
             return Seats[nextSeatNumber];
         }
-        
+
+        public PlayerOnTable GetFirstReadyPlayer()
+        {
+            return GetNextReadyPlayer(GetFirstPlayer().Seat);
+
+        }
+
         /*
          * Finds First Player by Clockwise Direction
          */
@@ -175,9 +181,15 @@ namespace GameLogic
         public PlayerOnTable GetNextReadyPlayer(Seat seat)
         {
             var nextPlayer = GetNextPlayer(seat);
+            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
+            
             while (nextPlayer.State != PlayerOnTableState.Playing)
             {
                 nextPlayer = GetNextPlayer(seat);
+                if (firstPlayerSeatNumber == nextPlayer.Seat.Number)
+                {
+                    return null;
+                }
             }
 
             return nextPlayer;

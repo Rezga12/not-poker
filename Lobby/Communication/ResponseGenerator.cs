@@ -83,13 +83,14 @@ namespace Lobby.Communication
         public static List<HoleCardsModel> GetHiddenDeliveredCards(CashTable table)
         {
             var result = new List<HoleCardsModel>();
-            var nextPlayer = table.GetFirstPlayer();
+            var nextPlayer = table.GetFirstReadyPlayer();
             var firstPlayerSeatNumber = nextPlayer.Seat.Number;
 
             do
             {    
                 var cardsModel = new HoleCardsModel(table.PokerGame.HoleCardCount,nextPlayer.Seat.Number);
                 result.Add(cardsModel);
+                nextPlayer = table.GetNextPlayer(nextPlayer.Seat);
             } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
 
             return result;
