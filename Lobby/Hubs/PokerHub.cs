@@ -131,16 +131,26 @@ namespace Lobby.Hubs
             return await Task.Run(() => response);
         }
 
-        private async Task UpdateInfoForTable(int tableId)
+        public static async Task UpdateInfoForTable(int tableId)
         {
             var table = GameManager.TableManager.Tables[tableId];
+            
+            var resultForSpectators = ResponseGenerator.GetTableInfoModel(table);
+            await GameManager.HubContext.Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", resultForSpectators);
 
-            var result = ResponseGenerator.GetTableInfoModel(table);
-            await Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", result);
-            result.IsSitting = true;
-            await Clients.Group(table.Id.ToString()).SendAsync("TableInfoUpdate", result);
+            for (int i=0;i<table.Seats.Length;i++)
+            {
+                if (table.Seats[i].PlayerOnTable != null)
+                {
+                    var tableInfoForPlayer =
+                        ResponseGenerator.GetTableInfoModel(table, table.Seats[i].PlayerOnTable.Player.Id);
+                    
+                    _ = GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
+                        .SendAsync("TableInfoUpdate", tableInfoForPlayer);
+                }    
+            }
 
-            await Clients.Groups("Lobby").SendAsync("TableListUpdate",
+            await GameManager.HubContext.Clients.Groups("Lobby").SendAsync("TableListUpdate",
                 GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 

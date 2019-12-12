@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using GameLogic.Enums;
 
 namespace GameLogic
 {
@@ -9,6 +10,8 @@ namespace GameLogic
         public Stakes Stakes { get; }
         
         public bool HasAntes { get; }
+
+        public BettingRound CurrentBettingRound { get; set; }
 
         public bool HasCap { get; }
 
@@ -21,6 +24,12 @@ namespace GameLogic
             Stakes = stakes;
             HasAntes = hasAntes;
             HasCap = hasCap;
+            CurrentBettingRound = BettingRound.None;
+        }
+
+        public void StartNextRound()
+        {
+            CurrentBettingRound = CurrentBettingRound.Next();
         }
 
         public virtual bool AvailableToStart(CashTable table)

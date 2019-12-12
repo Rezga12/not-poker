@@ -21,8 +21,11 @@ namespace GameLogic
             {   
                 foreach (Rank rank in Enum.GetValues(typeof(Rank)))
                 {
-                    var card = new Card(suit,rank);
-                    Cards.Add(card);
+                    if (rank != Rank.None && suit != Suit.None)
+                    {
+                        var card = new Card(suit,rank);
+                        Cards.Add(card);
+                    }
                 }
             }
         }
@@ -30,6 +33,10 @@ namespace GameLogic
         public void Shuffle()
         {
             Cards = Cards.OrderBy(card => Guid.NewGuid()).ToList();
+            foreach (var c in Cards)
+            {
+                Console.WriteLine($"{c.Rank} {c.Suit}");
+            }
         }
 
         public Card TakeCard()

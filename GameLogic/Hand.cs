@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Timers;
 using GameLogic.Enums;
 
 namespace GameLogic
@@ -8,6 +9,8 @@ namespace GameLogic
     {
         public event EventHandler OnHandFinished;
 
+        public event EventHandler OnTurnFinished;
+
         public PlayerOnTable Dealer { get; set; }
         
         public Seat DealerSeat { get; set; }
@@ -15,6 +18,8 @@ namespace GameLogic
         public PlayerOnTable SmallBlindPlayer { get; set; }
         
         public PlayerOnTable BigBlindPlayer { get; set; }
+
+        public PlayerOnTable PlayerToAct { get; set; }
 
         public Deck Deck { get; set; }
         
@@ -54,6 +59,20 @@ namespace GameLogic
             DealHoleCards();
 
             Table.InvokeGameInitHandler();
+            PokerGame.StartNextRound();
+
+            NextPlayerTurn();
+        }
+
+        private PlayerOnTable GetNextPlayerToAct()
+        {
+            var result = Table.GetNextReadyPlayer(BigBlindPlayer.Seat);
+            if (PlayerToAct != null)
+            {
+                result = Table.GetNextReadyPlayer(PlayerToAct.Seat);
+            }
+
+            return result;
         }
 
         private void SetActivePlayerStatuses()
@@ -185,8 +204,14 @@ namespace GameLogic
                     var card = Deck.TakeCard();
                     playerOnTable.ReceiveCard(card);
                     playerOnTable = Table.GetNextActivePlayer(playerOnTable.Seat);
-                } while (firstPlayerSeatNumber == playerOnTable.Seat.Number);
+                } while (firstPlayerSeatNumber != playerOnTable.Seat.Number);
             }
+        }
+
+        public void NextPlayerTurn()
+        {
+            PlayerToAct = GetNextPlayerToAct();
+            PlayerToAct.WaitForPlayTurn();
         }
     }
 }

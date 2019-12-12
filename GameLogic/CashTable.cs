@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Timers;
 using GameLogic.Enums;
 
 namespace GameLogic
 {
     public class CashTable
-    {
+    { 
+        private Timer PlayerActionTimer;
+        
         private int minBigBlindsToSit;
         private int maxBigBlindsToSit;
 
@@ -18,6 +21,8 @@ namespace GameLogic
         public int Id { get; }
         
         public TableState TableState { get; private set; }
+
+        private readonly int TimeToAct;
         
         public string Name { get; }
 
@@ -47,6 +52,7 @@ namespace GameLogic
             Name = name;
             PokerGame = gameType;
             Seats = GetInitializedSeats(maxSeats);
+            TimeToAct = 15000;
 
             this.minBigBlindsToSit = minBigBlindsToSit;
             this.maxBigBlindsToSit = maxBigBlindsToSit;
@@ -54,6 +60,14 @@ namespace GameLogic
             TableState = TableState.WaitingGame;
             MainTimer = new StartGameTimer(this);
             TableState = TableState.WaitingGame;
+            PlayerActionTimer = new Timer
+            {
+                Interval = TimeToAct,
+                AutoReset = false,
+            };
+            
+            // TODO call default action
+            PlayerActionTimer.Elapsed += (obj, e) => {  };
         }
 
         private Seat[] GetInitializedSeats(int maxSeats)
@@ -226,6 +240,11 @@ namespace GameLogic
         public void InvokeCardsDealtHandler()
         {
             CardsDealtEvent?.Invoke(this, new EventArgs());
+        }
+
+        public void StartTimer()
+        {
+            PlayerActionTimer.Start();
         }
     }
 }

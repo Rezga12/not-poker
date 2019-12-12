@@ -7,6 +7,8 @@ namespace GameLogic
 {
     public class PlayerOnTable
     {
+        private event EventHandler PlayerTurnEventHandler;
+        
         public string ConnectionId { get; set; }
         
         public Player Player { get; }
@@ -57,6 +59,11 @@ namespace GameLogic
         public void ReceiveCard(Card card)
         {
             HoleCards.Add(card);
+        }
+
+        public void WaitForPlayTurn()
+        {
+            
         }
     }
 }

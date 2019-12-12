@@ -1,4 +1,7 @@
-﻿namespace Lobby.Models
+﻿using System.Collections.Generic;
+using Lobby.Models.Game;
+
+namespace Lobby.Models
 {
     public class PlayerInfoModel
     {
@@ -7,5 +10,7 @@
         public int ChipAmount { get; set; }
 
         public int BetAmount { get; set; }
+
+        public List<CardModel> HoleCards { get; set; } = new List<CardModel>();
     }
 }

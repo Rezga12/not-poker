@@ -12,7 +12,7 @@ namespace Lobby.Communication
 {
     public class ResponseGenerator
     {
-        public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable)
+        public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable, int playerId = -1)
         {
             var result = new PlayerInfoModel()
             {    
@@ -20,12 +20,29 @@ namespace Lobby.Communication
                 Name = playerOnTable.Player.Nickname,
                 BetAmount = playerOnTable.CurrentRoundBetAmount,
                 ChipAmount = playerOnTable.ChipAmount,
+                HoleCards = GetHoleCardsModel(playerOnTable.HoleCards,playerId != playerOnTable.Player.Id),
             };
 
             return result;
         }
 
-        public static SeatInfoModel GetSeatInfoModel(Seat seat)
+        private static List<CardModel> GetHoleCardsModel(List<Card> holeCards, bool closed)
+        {   
+            var result = new List<CardModel>();
+            foreach (var card in holeCards)
+            {
+                var cardModel = new CardModel()
+                {
+                    Rank = closed ?  Rank.None : card.Rank,
+                    Suit = closed ? Suit.None : card.Suit,
+                };
+                result.Add(cardModel);
+            }
+
+            return result;
+        }
+
+        public static SeatInfoModel GetSeatInfoModel(Seat seat, int playerId = -1)
         {
             var result = new SeatInfoModel()
             {
@@ -37,19 +54,19 @@ namespace Lobby.Communication
 
             if (seat.Status == SeatState.IsOccupied)
             {
-                result.Player = GetPlayerInfoModel(seat.PlayerOnTable);
+                result.Player = GetPlayerInfoModel(seat.PlayerOnTable, playerId);
             }
 
             return result;
         }
 
-        public static TableInfoModel GetTableInfoModel(CashTable table)
+        public static TableInfoModel GetTableInfoModel(CashTable table, int playerId = -1)
         {
             var result = new TableInfoModel()
             {    
                 Id = table.Id,
                 Name = table.Name,
-                Seats = table.Seats.ToList().Select(GetSeatInfoModel).ToArray(),
+                Seats = table.Seats.ToList().Select((seat) => GetSeatInfoModel(seat,playerId)).ToArray(),
                 IsEmpty = table.IsEmpty,
                 IsFull = table.IsFull,
                 MaxBuyIn = table.MaxBuyIn,

@@ -49,38 +49,7 @@ namespace Lobby.Managers
 
         private async Task GameInitializedEventHandler(CashTable table)
         {
-            var result = ResponseGenerator.GetTableInfoModel(table);
-
-            await  GameManager.HubContext.Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", result);
-            result.IsSitting = true;
-            _ = GameManager.HubContext.Clients.Group(table.Id.ToString()).SendAsync("TableInfoUpdate", result);
-
-            _ = GameManager.HubContext.Clients.Groups("Lobby").SendAsync("TableListUpdate",
-                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
-
-            var holeCardsModels = ResponseGenerator.GetHiddenDeliveredCards(table);
-            Console.WriteLine(holeCardsModels.Count);
-            _ = GameManager.HubContext.Clients.Groups(table.Id + "spec").SendAsync("HoleCardsDelivered", holeCardsModels);
-
-            foreach (var holeCardModel in holeCardsModels)
-            {
-                var realHoleCards = table.Seats[holeCardModel.SeatNumber - 1].PlayerOnTable.HoleCards;
-                var connectionId = table.Seats[holeCardModel.SeatNumber - 1].PlayerOnTable.ConnectionId;
-
-                for (int i = 0; i < realHoleCards.Count; i++)
-                {
-                    holeCardModel.Cards[i].Rank = realHoleCards[i].Rank;
-                    holeCardModel.Cards[i].Suit = realHoleCards[i].Suit;
-                }
-
-                _ = GameManager.HubContext.Clients.Client(connectionId).SendAsync("HoleCardsDelivered", holeCardsModels);
-                
-                for (int i = 0; i < realHoleCards.Count; i++)
-                {
-                    holeCardModel.Cards[i].Rank = Rank.None;
-                    holeCardModel.Cards[i].Suit = Suit.None;
-                }
-            }
+            _ = PokerHub.UpdateInfoForTable(table.Id);
         }
 
         public void CreateDefaultTables()
