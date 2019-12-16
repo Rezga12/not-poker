@@ -33,10 +33,6 @@ namespace GameLogic
         public void Shuffle()
         {
             Cards = Cards.OrderBy(card => Guid.NewGuid()).ToList();
-            foreach (var c in Cards)
-            {
-                Console.WriteLine($"{c.Rank} {c.Suit}");
-            }
         }
 
         public Card TakeCard()

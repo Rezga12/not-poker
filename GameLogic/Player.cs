@@ -64,6 +64,22 @@ namespace GameLogic
             return false;
         }
 
+        public PlayerOnTable GetPlayerOnTable(int tableId)
+        {
+            PlayerOnTable result = null;
+            
+            foreach (var playerOnTable in PlayerOnTables)
+            {
+                if (playerOnTable.Seat.Table.Id == tableId)
+                {
+                    result = playerOnTable;
+                    break;
+                }
+            }
+
+            return result;
+        }
+
         #region Temporary Methods
         private string GetNickname() => "AKapanadze"; // TOCHANGE (Must grab value from Database)
 

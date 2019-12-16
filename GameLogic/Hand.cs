@@ -29,6 +29,8 @@ namespace GameLogic
 
         public Random Random { get; set; }
 
+        public int CurrentBetAmount { get; set; }
+
         public int NumActivePlayers => ActivePlayers.Count;
 
         public List<PlayerOnTable> ActivePlayers { get; set; }
@@ -66,13 +68,27 @@ namespace GameLogic
 
         private PlayerOnTable GetNextPlayerToAct()
         {
-            var result = Table.GetNextReadyPlayer(BigBlindPlayer.Seat);
-            if (PlayerToAct != null)
+            PlayerOnTable playerToAct;
+
+            if (PokerGame.CurrentBettingRound == BettingRound.PreFlop)
             {
-                result = Table.GetNextReadyPlayer(PlayerToAct.Seat);
+                playerToAct = PlayerToAct is null ? Table.GetNextReadyPlayer(BigBlindPlayer.Seat) : Table.GetNextReadyPlayer(PlayerToAct.Seat);
+                
+                
+            }
+            else
+            {
+                playerToAct = PlayerToAct is null ? Table.GetNextReadyPlayer(DealerSeat) : Table.GetNextReadyPlayer(PlayerToAct.Seat);
+                
+            }
+            
+            if (IsRoundFinished())
+            {    
+                Console.WriteLine("123");
+                PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
             }
 
-            return result;
+            return playerToAct;
         }
 
         private void SetActivePlayerStatuses()
@@ -212,6 +228,54 @@ namespace GameLogic
         {
             PlayerToAct = GetNextPlayerToAct();
             PlayerToAct.WaitForPlayTurn();
+        }
+
+        public List<ActionType> GetAvailableActions(PlayerOnTable playerOnTable)
+        {
+            var actionList = new List<ActionType>();
+
+            if (PokerGame.CurrentBettingRound != BettingRound.Showdown)
+            {
+                actionList.Add(ActionType.Fold);
+                actionList.Add(ActionType.Raise);
+
+                if (playerOnTable.CurrentRoundBetAmount == CurrentBetAmount)
+                {
+                    actionList.Add(ActionType.Check);
+                }
+                else
+                {
+                    actionList.Add(ActionType.Call);
+                }
+            }
+
+            return actionList;
+        }
+
+        public bool IsRoundFinished()
+        {
+            var playerOnTable = Table.GetFirstReadyPlayer();
+            var firstPlayerId = playerOnTable.Player.Id;
+            var result = true;
+
+            do
+            {
+                if (playerOnTable.CurrentRoundBetAmount < Table.CurrentHand.CurrentBetAmount && !playerOnTable.IsAllin)
+                {
+                    result = false;
+                    break;
+                }
+                
+                playerOnTable = Table.GetNextReadyPlayer(playerOnTable.Seat);
+            } while (playerOnTable.Player.Id != firstPlayerId);
+            
+            return result;
+        }
+        
+
+        public int GetCallAmount(PlayerOnTable playerOnTable)
+        {
+            return Table.CurrentHand.CurrentBetAmount -  playerOnTable.CurrentRoundBetAmount;
         }
     }
 }

@@ -25,6 +25,8 @@ namespace GameLogic
 
         public PlayerOnTableState State { get; set; }
 
+        public bool IsAllin { get; set; }
+
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
@@ -44,6 +46,23 @@ namespace GameLogic
             ChipAmount -= amount;
             CurrentRoundBetAmount += amount;
             CurrentHandTotalBetAmount += amount;
+
+            Seat.Table.CurrentHand.CurrentBetAmount = amount;
+        }
+
+        public void Call()
+        {
+            var amountToCall = Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount;
+
+            if (ChipAmount <= amountToCall)
+            {
+                IsAllin = true;
+                amountToCall = ChipAmount;
+            }
+
+            ChipAmount -= amountToCall;
+            CurrentRoundBetAmount += amountToCall;
+            CurrentHandTotalBetAmount += amountToCall;
         }
 
         public void SitOut()
@@ -63,7 +82,22 @@ namespace GameLogic
 
         public void WaitForPlayTurn()
         {
-            
+            Seat.Table.NotifyPlayerAboutHisTurn(this);
+        }
+
+        public List<ActionType> GetActions()
+        {
+            return Seat.Table.CurrentHand.GetAvailableActions(this);
+        }
+
+        public int AmountToCall()
+        {
+            return Seat.Table.CurrentHand.GetCallAmount(this);
+        }
+
+        public void ResetPlayer()
+        {
+            IsAllin = true;
         }
     }
 }

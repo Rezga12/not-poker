@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices.ComTypes;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
@@ -8,6 +9,7 @@ using GameLogic.Models;
 using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
+using Lobby.Models.Game;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
 
@@ -154,6 +156,33 @@ namespace Lobby.Hubs
                 GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 
+        public async Task PlayerAction(PlayerActionResponseModel playerActionResult)
+        {
+            var canGetTable = GameManager.TableManager.Tables.TryGetValue(playerActionResult.TableId, out var table);
+            Console.WriteLine(playerActionResult.SessionId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(playerActionResult.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            var playerOnTable = player.GetPlayerOnTable(playerActionResult.TableId);
+
+            switch (playerActionResult.ActionType)
+            {
+                case ActionType.Call:
+                    playerOnTable.Call();
+                    break;
+                case ActionType.Check:
+                    break;
+                default:
+                    break;
+            }
+
+            await UpdateInfoForTable(playerActionResult.TableId);
+
+            if (canGetTable)
+            {
+                table.CurrentHand.NextPlayerTurn();
+            }
+        }
+        
         public override Task OnDisconnectedAsync(Exception exception)
         {
             var connectionId = Context.ConnectionId;
@@ -176,7 +205,5 @@ namespace Lobby.Hubs
 
             return Task.Run(() => { });
         }
-        
-        
     }
 }

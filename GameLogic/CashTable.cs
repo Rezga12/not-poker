@@ -14,7 +14,11 @@ namespace GameLogic
         
         private int minBigBlindsToSit;
         private int maxBigBlindsToSit;
+        
+        public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
 
+
+        public event TurnEventHandler PlayTurnEventHandler;
         public event EventHandler GameInitializedEvent;
         public event EventHandler CardsDealtEvent;
 
@@ -245,6 +249,11 @@ namespace GameLogic
         public void StartTimer()
         {
             PlayerActionTimer.Start();
+        }
+
+        public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
+        {
+            PlayTurnEventHandler?.Invoke(playerOnTable);
         }
     }
 }
