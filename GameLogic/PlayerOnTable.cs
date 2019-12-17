@@ -27,6 +27,8 @@ namespace GameLogic
 
         public bool IsAllin { get; set; }
 
+        public bool HasActedThisRound { get; set; }
+
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
@@ -34,11 +36,18 @@ namespace GameLogic
             Seat = seat;
             State = PlayerOnTableState.None;
             HoleCards = new List<Card>();
+            IsAllin = false;
         }
 
         public void ChangeState(PlayerOnTableState state)
         {
             State = state;
+        }
+
+        public void PostBlind(int amount)
+        {
+            Bet(amount);
+            HasActedThisRound = false;
         }
 
         public void Bet(int amount)
@@ -48,6 +57,9 @@ namespace GameLogic
             CurrentHandTotalBetAmount += amount;
 
             Seat.Table.CurrentHand.CurrentBetAmount = amount;
+            Seat.Table.CurrentHand.MinRaise = amount;
+
+            HasActedThisRound = true;
         }
 
         public void Call()
@@ -63,6 +75,25 @@ namespace GameLogic
             ChipAmount -= amountToCall;
             CurrentRoundBetAmount += amountToCall;
             CurrentHandTotalBetAmount += amountToCall;
+            
+            HasActedThisRound = true;
+        }
+
+        public void Check()
+        {
+            HasActedThisRound = true;
+        }
+
+        public void Raise(int amount)
+        {
+            Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
+            Seat.Table.CurrentHand.CurrentBetAmount = amount + CurrentRoundBetAmount;
+            
+            ChipAmount -= amount;
+            CurrentRoundBetAmount += amount;
+            CurrentHandTotalBetAmount += amount;
+
+            HasActedThisRound = true;
         }
 
         public void SitOut()
@@ -97,7 +128,23 @@ namespace GameLogic
 
         public void ResetPlayer()
         {
-            IsAllin = true;
+            IsAllin = false;
+        }
+
+        public void PrepareForNextRound()
+        {
+            CurrentRoundBetAmount = 0;
+            HasActedThisRound = false;
+        }
+
+        public int MinBetAmount()
+        {
+            return Seat.Table.PokerGame.Stakes.BigBlind;
+        }
+
+        public int MinRaiseAmount()
+        {
+            return Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise ;
         }
     }
 }

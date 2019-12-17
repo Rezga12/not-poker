@@ -7,6 +7,6 @@ namespace Lobby.Models.Game
         public int TableId { get; set; }
         public string SessionId { get; set; }
         public ActionType ActionType { get; set; }
-        public int Amount { get; set; } 
+        public int Amount { get; set; }
     }
 }

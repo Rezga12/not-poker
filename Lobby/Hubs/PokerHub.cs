@@ -170,17 +170,24 @@ namespace Lobby.Hubs
                     playerOnTable.Call();
                     break;
                 case ActionType.Check:
+                    playerOnTable.Check();
+                    break;
+                case ActionType.Raise:
+                    playerOnTable.Raise(playerActionResult.Amount);
+                    break;
+                case ActionType.Bet:
+                    playerOnTable.Bet(playerActionResult.Amount);
                     break;
                 default:
                     break;
             }
 
-            await UpdateInfoForTable(playerActionResult.TableId);
-
             if (canGetTable)
             {
                 table.CurrentHand.NextPlayerTurn();
             }
+            
+            await UpdateInfoForTable(playerActionResult.TableId);
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

@@ -7,6 +7,7 @@ using GameLogic.Enums;
 using Lobby.Models;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
+using Lobby.Models.Game.ActionTypes;
 
 namespace Lobby.Communication
 {
@@ -138,6 +139,46 @@ namespace Lobby.Communication
             } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
 
             return result;
-        }   
+        }
+
+        public static PlayerActionNotificationModel GetPlayerActionNotificationModel(PlayerOnTable playerOnTable)
+        {
+            var result = new PlayerActionNotificationModel();
+
+            foreach (var action in playerOnTable.GetActions())
+            {
+                switch (action)
+                {
+                    case ActionType.Fold:
+                        result.FoldActionModel = new FoldActionModel();
+                        break;
+                    case ActionType.Check:
+                        result.CheckActionModel = new CheckActionModel();
+                        break;
+                    case ActionType.Call:
+                        result.CallActionModel = new CallActionModel()
+                        {
+                            AmountToCall = playerOnTable.AmountToCall()
+                        };
+                        break;
+                    case ActionType.Bet:
+                        result.BetActionModel = new BetActionModel()
+                        {
+                            MinAmount = playerOnTable.MinBetAmount(),
+                            MaxAmount = playerOnTable.ChipAmount,
+                        };
+                        break;
+                    case ActionType.Raise:
+                        result.RaiseActionModel = new RaiseActionModel()
+                        {
+                            MinAmount = playerOnTable.MinRaiseAmount(),
+                            MaxAmount = playerOnTable.ChipAmount,
+                        };
+                        break;
+                }
+            }
+
+            return result;
+        }
     }
 }

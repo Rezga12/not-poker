@@ -37,6 +37,8 @@ namespace GameLogic
 
         public int Pot { get; set; }
 
+        public int MinRaise { get; set; }
+
         public Hand(CashTable table, PokerGame pokerGame)
         {
             Table = table;
@@ -73,19 +75,10 @@ namespace GameLogic
             if (PokerGame.CurrentBettingRound == BettingRound.PreFlop)
             {
                 playerToAct = PlayerToAct is null ? Table.GetNextReadyPlayer(BigBlindPlayer.Seat) : Table.GetNextReadyPlayer(PlayerToAct.Seat);
-                
-                
             }
             else
             {
                 playerToAct = PlayerToAct is null ? Table.GetNextReadyPlayer(DealerSeat) : Table.GetNextReadyPlayer(PlayerToAct.Seat);
-                
-            }
-            
-            if (IsRoundFinished())
-            {    
-                Console.WriteLine("123");
-                PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
             }
 
             return playerToAct;
@@ -168,12 +161,12 @@ namespace GameLogic
 
         public void PostSmallBlind(PlayerOnTable player)
         {
-            player.Bet(PokerGame.Stakes.SmallBlind);
+            player.PostBlind(PokerGame.Stakes.SmallBlind);
         }
 
         public void PostBigBlind(PlayerOnTable player)
         {
-            player.Bet(PokerGame.Stakes.BigBlind);
+            player.PostBlind(PokerGame.Stakes.BigBlind);
         }
 
         public void DefineSmallBLind()
@@ -226,27 +219,36 @@ namespace GameLogic
 
         public void NextPlayerTurn()
         {
+            if (IsRoundFinished())
+            {    
+                PrepareForNextRound();
+            }
+            
+            Console.WriteLine(PokerGame.CurrentBettingRound);
+            
             PlayerToAct = GetNextPlayerToAct();
             PlayerToAct.WaitForPlayTurn();
+        }
+
+        private void PrepareForNextRound()
+        {
+            PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
+            PlayerToAct = null;
+            CurrentBetAmount = 0;
+            Table.ActivePlayersMap((player) => player.PrepareForNextRound());
         }
 
         public List<ActionType> GetAvailableActions(PlayerOnTable playerOnTable)
         {
             var actionList = new List<ActionType>();
 
-            if (PokerGame.CurrentBettingRound != BettingRound.Showdown)
+            if (PokerGame.CurrentBettingRound != BettingRound.Showdown && !playerOnTable.IsAllin)
             {
                 actionList.Add(ActionType.Fold);
-                actionList.Add(ActionType.Raise);
 
-                if (playerOnTable.CurrentRoundBetAmount == CurrentBetAmount)
-                {
-                    actionList.Add(ActionType.Check);
-                }
-                else
-                {
-                    actionList.Add(ActionType.Call);
-                }
+                actionList.Add(CurrentBetAmount == 0 ? ActionType.Bet : ActionType.Raise);
+
+                actionList.Add(playerOnTable.CurrentRoundBetAmount == CurrentBetAmount ? ActionType.Check : ActionType.Call);
             }
 
             return actionList;
@@ -260,8 +262,11 @@ namespace GameLogic
 
             do
             {
-                if (playerOnTable.CurrentRoundBetAmount < Table.CurrentHand.CurrentBetAmount && !playerOnTable.IsAllin)
-                {
+                if (playerOnTable.CurrentRoundBetAmount < Table.CurrentHand.CurrentBetAmount && 
+                    !playerOnTable.IsAllin || 
+                    !playerOnTable.HasActedThisRound)
+                {    
+                    
                     result = false;
                     break;
                 }

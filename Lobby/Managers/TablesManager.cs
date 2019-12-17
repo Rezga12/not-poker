@@ -51,11 +51,7 @@ namespace Lobby.Managers
 
         private async Task NotifyTurn(PlayerOnTable playerOnTable)
         {
-            var result = new PlayerActionNotificationModel()
-            {
-                AvailableActions = playerOnTable.GetActions(),
-                AmountToCall = playerOnTable.AmountToCall(),
-            };
+            var result = ResponseGenerator.GetPlayerActionNotificationModel(playerOnTable);
             
             await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("YourTurn", result);
         }

@@ -17,6 +17,7 @@ namespace GameLogic
         
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
 
+        public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
 
         public event TurnEventHandler PlayTurnEventHandler;
         public event EventHandler GameInitializedEvent;
@@ -254,6 +255,18 @@ namespace GameLogic
         public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
         {
             PlayTurnEventHandler?.Invoke(playerOnTable);
+        }
+        
+        public void ActivePlayersMap(ApplyOnActivePlayer applyMethod)
+        {
+            var player = GetFirstReadyPlayer();
+            var playerId = player.Player.Id;
+
+            do
+            {
+                applyMethod(player);
+                player = GetNextPlayer(player.Seat);
+            } while (playerId != player.Player.Id);
         }
     }
 }
