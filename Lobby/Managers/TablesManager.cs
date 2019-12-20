@@ -58,7 +58,7 @@ namespace Lobby.Managers
 
         private async Task GameInitializedEventHandler(CashTable table)
         {
-            _ = PokerHub.UpdateInfoForTable(table.Id);
+            await PokerHub.UpdateInfoForTable(table.Id);
         }
 
         public void CreateDefaultTables()

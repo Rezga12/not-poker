@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using GameLogic.Models;
+using Lobby.Models;
 
 namespace Lobby.Managers
 {

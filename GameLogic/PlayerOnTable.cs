@@ -5,7 +5,7 @@ using GameLogic.Enums;
 
 namespace GameLogic
 {
-    public class PlayerOnTable
+    public class PlayerOnTable : IEqualityComparer<PlayerOnTable>
     {
         private event EventHandler PlayerTurnEventHandler;
         
@@ -25,7 +25,7 @@ namespace GameLogic
 
         public PlayerOnTableState State { get; set; }
 
-        public bool IsAllin { get; set; }
+        public PlayerGameState GameState { get; set; }
 
         public bool HasActedThisRound { get; set; }
 
@@ -36,7 +36,7 @@ namespace GameLogic
             Seat = seat;
             State = PlayerOnTableState.None;
             HoleCards = new List<Card>();
-            IsAllin = false;
+            GameState = PlayerGameState.None;
         }
 
         public void ChangeState(PlayerOnTableState state)
@@ -68,7 +68,7 @@ namespace GameLogic
 
             if (ChipAmount <= amountToCall)
             {
-                IsAllin = true;
+                GameState = PlayerGameState.Allin;
                 amountToCall = ChipAmount;
             }
 
@@ -86,14 +86,33 @@ namespace GameLogic
 
         public void Raise(int amount)
         {
+            if (amount < MinRaiseAmount())
+            {
+                Call();
+                return;
+            }
+            
             Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
             Seat.Table.CurrentHand.CurrentBetAmount = amount + CurrentRoundBetAmount;
             
             ChipAmount -= amount;
             CurrentRoundBetAmount += amount;
             CurrentHandTotalBetAmount += amount;
+            
+            
 
             HasActedThisRound = true;
+        }
+
+        public void Fold()
+        {
+            HasActedThisRound = true;
+            GameState = PlayerGameState.Folded;
+        }
+
+        public void GetWinningPot(int amount)
+        {
+            ChipAmount += amount;
         }
 
         public void SitOut()
@@ -111,11 +130,6 @@ namespace GameLogic
             HoleCards.Add(card);
         }
 
-        public void WaitForPlayTurn()
-        {
-            Seat.Table.NotifyPlayerAboutHisTurn(this);
-        }
-
         public List<ActionType> GetActions()
         {
             return Seat.Table.CurrentHand.GetAvailableActions(this);
@@ -123,18 +137,18 @@ namespace GameLogic
 
         public int AmountToCall()
         {
-            return Seat.Table.CurrentHand.GetCallAmount(this);
+            return Math.Min(ChipAmount, Seat.Table.CurrentHand.GetCallAmount(this));
         }
 
         public void ResetPlayer()
         {
-            IsAllin = false;
+            GameState = PlayerGameState.None;
         }
 
         public void PrepareForNextRound()
         {
-            CurrentRoundBetAmount = 0;
             HasActedThisRound = false;
+            Seat.Table.CurrentHand.MergeBetWithPot(this);
         }
 
         public int MinBetAmount()
@@ -144,7 +158,18 @@ namespace GameLogic
 
         public int MinRaiseAmount()
         {
-            return Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise ;
+            return Math.Min(ChipAmount, Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise);
+        }
+
+
+        public bool Equals(PlayerOnTable x, PlayerOnTable y)
+        {
+            return x?.Player.Id == y?.Player.Id;
+        }
+
+        public int GetHashCode(PlayerOnTable obj)
+        {
+            return obj.Player.Id.GetHashCode();
         }
     }
 }

@@ -16,12 +16,13 @@ namespace GameLogic
         private int maxBigBlindsToSit;
         
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
-
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
 
         public event TurnEventHandler PlayTurnEventHandler;
         public event EventHandler GameInitializedEvent;
         public event EventHandler CardsDealtEvent;
+        
+        
 
         public int Id { get; }
         
@@ -51,6 +52,8 @@ namespace GameLogic
 
         public Hand CurrentHand { get; private set; }
 
+        public Seat DealerSeat { get; set; }
+
         public CashTable(int id, string name, PokerGame gameType, int maxSeats, int minBigBlindsToSit, int maxBigBlindsToSit)
         {
             Id = id;
@@ -73,6 +76,8 @@ namespace GameLogic
             
             // TODO call default action
             PlayerActionTimer.Elapsed += (obj, e) => {  };
+
+            DealerSeat = null;
         }
 
         private Seat[] GetInitializedSeats(int maxSeats)
@@ -126,7 +131,7 @@ namespace GameLogic
             CurrentHand = new Hand(this, PokerGame);
             CurrentHand.OnHandFinished += (object sender, EventArgs e) => { Task.Run(RunIfPossible); };
             
-            CurrentHand.Play();
+            CurrentHand.Start();
         }
 
         private bool AvailableToStart()
@@ -265,7 +270,7 @@ namespace GameLogic
             do
             {
                 applyMethod(player);
-                player = GetNextPlayer(player.Seat);
+                player = GetNextReadyPlayer(player.Seat);
             } while (playerId != player.Player.Id);
         }
     }

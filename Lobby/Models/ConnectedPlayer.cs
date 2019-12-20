@@ -1,4 +1,6 @@
-﻿namespace GameLogic.Models
+﻿using GameLogic;
+
+namespace Lobby.Models
 {
     public class ConnectedPlayer
     {

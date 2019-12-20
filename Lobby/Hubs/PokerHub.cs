@@ -5,7 +5,6 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
-using GameLogic.Models;
 using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
@@ -146,6 +145,7 @@ namespace Lobby.Hubs
                 {
                     var tableInfoForPlayer =
                         ResponseGenerator.GetTableInfoModel(table, table.Seats[i].PlayerOnTable.Player.Id);
+                    tableInfoForPlayer.IsSitting = true;
                     
                     _ = GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
                         .SendAsync("TableInfoUpdate", tableInfoForPlayer);
@@ -177,6 +177,9 @@ namespace Lobby.Hubs
                     break;
                 case ActionType.Bet:
                     playerOnTable.Bet(playerActionResult.Amount);
+                    break;
+                case ActionType.Fold:
+                    playerOnTable.Fold();
                     break;
                 default:
                     break;

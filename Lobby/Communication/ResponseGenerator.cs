@@ -72,78 +72,26 @@ namespace Lobby.Communication
                 IsFull = table.IsFull,
                 MaxBuyIn = table.MaxBuyIn,
                 MinBuyIn = table.MinBuyIn,
+                Pots = new List<int>(),
             };
 
-            return result;
-        }
-
-        public static GameStartInfoModel GetGameStartInfoModel(Hand hand)
-        {
-            var result = new GameStartInfoModel()
+            if (table.CurrentHand != null)
             {
-                DealerSeatNumber = hand.Dealer.Seat.Number,
-                Bets = new List<SeatBetModel>()
-            };
-
-            foreach (var player in hand.ActivePlayers)
-            {
-                var betModel = new SeatBetModel()
+                foreach (var pot in table.CurrentHand.Pots)
                 {
-                    BetAmount = player.CurrentRoundBetAmount,
-                    SeatNumber = player.Seat.Number,
-                };
-                result.Bets.Add(betModel);
-            }
-
-            return result;
-        }
-        
-        public static List<HoleCardsModel> GetHiddenDeliveredCards(CashTable table)
-        {
-            var result = new List<HoleCardsModel>();
-            var nextPlayer = table.GetFirstReadyPlayer();
-            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
-
-            do
-            {    
-                var cardsModel = new HoleCardsModel(table.PokerGame.HoleCardCount,nextPlayer.Seat.Number);
-                result.Add(cardsModel);
-                nextPlayer = table.GetNextPlayer(nextPlayer.Seat);
-            } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
-
-            return result;
-        }
-
-        public static List<HoleCardsModel> GetDeliveredCards(PlayerOnTable playerOnTable)
-        {    
-            var result = new List<HoleCardsModel>();
-            var table = playerOnTable.Seat.Table;
-
-            var nextPlayer = table.GetNextReadyPlayer(table.GetFirstPlayer().Seat);
-            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
-
-            do
-            {    
-                var cardsModel = new HoleCardsModel(table.PokerGame.HoleCardCount,nextPlayer.Seat.Number);
-
-                if (nextPlayer.Player.Id == playerOnTable.Player.Id)
-                {
-                    for (int i=0;i<nextPlayer.HoleCards.Count;i++)
-                    {
-                        cardsModel.Cards[i].Rank = nextPlayer.HoleCards[i].Rank;
-                        cardsModel.Cards[i].Suit = nextPlayer.HoleCards[i].Suit;
-                    }
+                    result.Pots.Add(pot.Amount);
                 }
-                
-                result.Add(cardsModel);
-            } while (firstPlayerSeatNumber != nextPlayer.Seat.Number);
+            }
 
             return result;
         }
 
         public static PlayerActionNotificationModel GetPlayerActionNotificationModel(PlayerOnTable playerOnTable)
         {
-            var result = new PlayerActionNotificationModel();
+            var result = new PlayerActionNotificationModel()
+            {
+                ChipAmount = playerOnTable.ChipAmount,
+            };
 
             foreach (var action in playerOnTable.GetActions())
             {

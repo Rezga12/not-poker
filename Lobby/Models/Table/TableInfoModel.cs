@@ -1,4 +1,6 @@
-﻿namespace Lobby.Models
+﻿using System.Collections.Generic;
+
+namespace Lobby.Models
 {
     public class TableInfoModel
     {
@@ -17,6 +19,8 @@
         public bool IsFull { get; set; }
 
         public bool IsEmpty { get; set; }
+
+        public List<int> Pots { get; set; }
         
     }
 }
