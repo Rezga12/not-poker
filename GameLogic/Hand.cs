@@ -20,8 +20,6 @@ namespace GameLogic
 
         public PlayerOnTable PlayerToAct { get; set; }
 
-        public Deck Deck { get; set; }
-        
         public CashTable Table { get; }
         
         public PokerGame PokerGame { get; }
@@ -40,7 +38,6 @@ namespace GameLogic
         {
             Table = table;
             PokerGame = pokerGame;
-            Deck = new Deck(pokerGame);
             Random = new Random();
             Pots = new List<Pot> {new Pot()};
         }
@@ -60,6 +57,9 @@ namespace GameLogic
             
             DefineBlinds();
             PostBlinds();
+            
+            
+            PokerGame.ShuffleDeck();
             DealHoleCards();
 
             Table.InvokeGameInitHandler();
@@ -229,9 +229,7 @@ namespace GameLogic
         }
 
         public void DealHoleCards()
-        {    
-            Deck.Shuffle();
-
+        {
             for (int i = 0; i < PokerGame.HoleCardCount; i++)
             {
                 var playerOnTable = Table.GetNextReadyPlayer(Dealer.Seat);
@@ -239,9 +237,10 @@ namespace GameLogic
 
                 do
                 {
-                    var card = Deck.TakeCard();
+                    var card = PokerGame.GetNextCard();
                     playerOnTable.ReceiveCard(card);
                     playerOnTable = Table.GetNextReadyPlayer(playerOnTable.Seat);
+                    
                 } while (firstPlayerSeatNumber != playerOnTable.Seat.Number);
             }
         }
@@ -253,6 +252,7 @@ namespace GameLogic
             if (IsRoundFinished())
             {
                 PrepareForNextRound();
+                PokerGame.DealWindowCards();
                 Table.InvokeTableUpdateHandler();
 
                 if (EarlyShowdown())
@@ -304,7 +304,7 @@ namespace GameLogic
         private void DetermineWinnerForPot(Pot pot)
         {
             var activeContestantPlayers = pot.ContestantPlayers.Where(player => player.GameState != PlayerGameState.Folded).ToList();
-            
+            //activeContestantPlayers.Sort((player) => { player.Player.Id});
             // TODO IF
             //if (activeContestantPlayers.Count() == 1)
             //{

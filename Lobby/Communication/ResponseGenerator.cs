@@ -21,7 +21,7 @@ namespace Lobby.Communication
                 Name = playerOnTable.Player.Nickname,
                 BetAmount = playerOnTable.CurrentRoundBetAmount,
                 ChipAmount = playerOnTable.ChipAmount,
-                HoleCards = GetHoleCardsModel(playerOnTable.HoleCards,playerId != playerOnTable.Player.Id),
+                HoleCards = GetCardsModelList(playerOnTable.HoleCards,playerId != playerOnTable.Player.Id),
                 GameState = playerOnTable.GameState,
                 PlayerState = playerOnTable.State,
             };
@@ -29,7 +29,7 @@ namespace Lobby.Communication
             return result;
         }
 
-        private static List<CardModel> GetHoleCardsModel(List<Card> holeCards, bool closed)
+        private static List<CardModel> GetCardsModelList(List<Card> holeCards, bool closed)
         {   
             var result = new List<CardModel>();
             foreach (var card in holeCards)
@@ -76,7 +76,8 @@ namespace Lobby.Communication
                 MaxBuyIn = table.MaxBuyIn,
                 MinBuyIn = table.MinBuyIn,
                 Pots = new List<int>(),
-                BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0
+                BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
+                WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
             };
 
             if (table.CurrentHand != null)

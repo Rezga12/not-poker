@@ -9,7 +9,7 @@ namespace GameLogic
     {
         public List<Card> Cards { get; set; }
         
-        public Deck(PokerGame pokerGame)
+        public Deck()
         {
             Cards = new List<Card>();
             Reset();

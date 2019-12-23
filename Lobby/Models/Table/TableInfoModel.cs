@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using GameLogic.Enums;
+using Lobby.Models.Game;
 
 namespace Lobby.Models
 {
@@ -24,6 +25,8 @@ namespace Lobby.Models
         public List<int> Pots { get; set; }
 
         public BettingRound BettingRound { get; set; }
+
+        public List<CardModel> WindowCards { get; set; }
         
     }
 }
