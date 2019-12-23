@@ -22,6 +22,8 @@ namespace Lobby.Communication
                 BetAmount = playerOnTable.CurrentRoundBetAmount,
                 ChipAmount = playerOnTable.ChipAmount,
                 HoleCards = GetHoleCardsModel(playerOnTable.HoleCards,playerId != playerOnTable.Player.Id),
+                GameState = playerOnTable.GameState,
+                PlayerState = playerOnTable.State,
             };
 
             return result;
@@ -37,6 +39,7 @@ namespace Lobby.Communication
                     Rank = closed ?  Rank.None : card.Rank,
                     Suit = closed ? Suit.None : card.Suit,
                 };
+                
                 result.Add(cardModel);
             }
 
@@ -73,6 +76,7 @@ namespace Lobby.Communication
                 MaxBuyIn = table.MaxBuyIn,
                 MinBuyIn = table.MinBuyIn,
                 Pots = new List<int>(),
+                BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0
             };
 
             if (table.CurrentHand != null)

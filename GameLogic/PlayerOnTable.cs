@@ -52,6 +52,12 @@ namespace GameLogic
 
         public void Bet(int amount)
         {
+            if (amount >= ChipAmount)
+            {
+                amount = ChipAmount;
+                GameState = PlayerGameState.Allin;
+            }
+            
             ChipAmount -= amount;
             CurrentRoundBetAmount += amount;
             CurrentHandTotalBetAmount += amount;
@@ -91,15 +97,19 @@ namespace GameLogic
                 Call();
                 return;
             }
-            
+
             Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
             Seat.Table.CurrentHand.CurrentBetAmount = amount + CurrentRoundBetAmount;
+            
+            if (amount >= ChipAmount)
+            {
+                amount = ChipAmount;
+                GameState = PlayerGameState.Allin;
+            }
             
             ChipAmount -= amount;
             CurrentRoundBetAmount += amount;
             CurrentHandTotalBetAmount += amount;
-            
-            
 
             HasActedThisRound = true;
         }

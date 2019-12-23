@@ -187,7 +187,7 @@ namespace Lobby.Hubs
 
             if (canGetTable)
             {
-                table.CurrentHand.NextPlayerTurn();
+                table.CurrentHand.ProceedGameAfterAction();
             }
             
             await UpdateInfoForTable(playerActionResult.TableId);

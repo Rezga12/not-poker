@@ -36,6 +36,7 @@ namespace Lobby.Managers
             var table = cashTable;
             cashTable.GameInitializedEvent += async (sender, args) => await GameInitializedEventHandler(table);
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
+            cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(table);
 
             newTableId = 2;
             cashTable = new CashTable(newTableId, 
@@ -47,6 +48,7 @@ namespace Lobby.Managers
             Tables.Add(newTableId,cashTable);
             cashTable.GameInitializedEvent += async (sender, e) => await GameInitializedEventHandler(cashTable);
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
+            cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(table);
         }
 
         private async Task NotifyTurn(PlayerOnTable playerOnTable)

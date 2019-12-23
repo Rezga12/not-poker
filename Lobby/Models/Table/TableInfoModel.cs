@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using GameLogic.Enums;
 
 namespace Lobby.Models
 {
@@ -21,6 +22,8 @@ namespace Lobby.Models
         public bool IsEmpty { get; set; }
 
         public List<int> Pots { get; set; }
+
+        public BettingRound BettingRound { get; set; }
         
     }
 }

@@ -18,9 +18,13 @@ namespace GameLogic
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
 
+        public delegate void NextRoundHandler();
+
         public event TurnEventHandler PlayTurnEventHandler;
         public event EventHandler GameInitializedEvent;
         public event EventHandler CardsDealtEvent;
+
+        public event NextRoundHandler NextRoundEvent;
         
         
 
@@ -121,6 +125,7 @@ namespace GameLogic
             else
             {
                 Console.WriteLine("Not available");
+                TableState = TableState.WaitingGame;
             }
         }
         
@@ -178,11 +183,13 @@ namespace GameLogic
          */
         public PlayerOnTable GetNextPlayer(Seat seat)
         {
-            var nextSeat = GetNextSeat(seat);
-            while (nextSeat.Status != SeatState.IsOccupied)
+            var nextSeat = seat;
+            var firstSeatNumber = nextSeat.Number;
+            do
             {
                 nextSeat = GetNextSeat(nextSeat);
-            }
+                
+            } while (nextSeat.Status != SeatState.IsOccupied && nextSeat.Number != firstSeatNumber);
 
             return nextSeat.PlayerOnTable;
         }
@@ -204,19 +211,21 @@ namespace GameLogic
 
         public PlayerOnTable GetNextReadyPlayer(Seat seat)
         {
-            var nextPlayer = GetNextPlayer(seat);
-            var firstPlayerSeatNumber = nextPlayer.Seat.Number;
-            
-            while (nextPlayer.State != PlayerOnTableState.Playing)
+            var nextSeat = seat;
+            var firstPlayerSeatNumber = nextSeat.Number;
+
+            do
             {
-                nextPlayer = GetNextPlayer(seat);
-                if (firstPlayerSeatNumber == nextPlayer.Seat.Number)
+                nextSeat = GetNextPlayer(nextSeat).Seat;
+                
+                if (firstPlayerSeatNumber == nextSeat.Number)
                 {
                     return null;
                 }
-            }
+                
+            } while (nextSeat.PlayerOnTable.State != PlayerOnTableState.Playing);
 
-            return nextPlayer;
+            return nextSeat.PlayerOnTable;
         }
 
         public Seat GetPlayerSeatById(int playerId)
@@ -247,6 +256,11 @@ namespace GameLogic
             GameInitializedEvent?.Invoke(this,new EventArgs());
         }
 
+        public void InvokeTableUpdateHandler()
+        {
+            NextRoundEvent?.Invoke();    
+        }
+        
         public void InvokeCardsDealtHandler()
         {
             CardsDealtEvent?.Invoke(this, new EventArgs());

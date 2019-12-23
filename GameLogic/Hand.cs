@@ -13,7 +13,6 @@ namespace GameLogic
         public event EventHandler OnTurnFinished;
 
         public PlayerOnTable Dealer { get; set; }
-        
 
         public PlayerOnTable SmallBlindPlayer { get; set; }
         
@@ -43,13 +42,15 @@ namespace GameLogic
             PokerGame = pokerGame;
             Deck = new Deck(pokerGame);
             Random = new Random();
-            Pots = new List<Pot>();
-            Pots.Add(new Pot());
+            Pots = new List<Pot> {new Pot()};
         }
 
         public void Start()
-        {
+        {    
+            PokerGame.CurrentBettingRound = BettingRound.PreFlop;
+            
             SetActivePlayerStatuses();
+            Console.WriteLine("define Dealer");
             DefineDealer();
             
             if (PokerGame.HasAntes)
@@ -62,7 +63,6 @@ namespace GameLogic
             DealHoleCards();
 
             Table.InvokeGameInitHandler();
-            PokerGame.CurrentBettingRound = BettingRound.PreFlop;
 
             NextPlayerTurn();
         }
@@ -93,7 +93,7 @@ namespace GameLogic
 
             var playersLeft = Table.Seats.Count(seat => seat.PlayerOnTable != null &&
                                seat.PlayerOnTable.State == PlayerOnTableState.Playing &&
-                               seat.PlayerOnTable.GameState == PlayerGameState.Active);
+                               seat.PlayerOnTable.GameState != PlayerGameState.Folded);
             gameFinished = playersLeft == 1;
 
             return playerToAct;
@@ -109,7 +109,9 @@ namespace GameLogic
                 nextPlayer.Seat.IsDealer = false;
                 nextPlayer.HoleCards.Clear();
                 
-                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut)
+                
+                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || 
+                    nextPlayer.ChipAmount == 0)
                 {
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
@@ -167,7 +169,7 @@ namespace GameLogic
             
             for (var i=0; i<steps; i++)
             {
-                nextPlayer = Table.GetNextActivePlayer(nextPlayer.Seat);
+                nextPlayer = Table.GetNextReadyPlayer(nextPlayer.Seat);
             }
 
             Dealer = nextPlayer;
@@ -232,44 +234,63 @@ namespace GameLogic
 
             for (int i = 0; i < PokerGame.HoleCardCount; i++)
             {
-                var playerOnTable = Table.GetNextActivePlayer(Dealer.Seat);
+                var playerOnTable = Table.GetNextReadyPlayer(Dealer.Seat);
                 var firstPlayerSeatNumber = playerOnTable.Seat.Number;
 
                 do
                 {
                     var card = Deck.TakeCard();
                     playerOnTable.ReceiveCard(card);
-                    playerOnTable = Table.GetNextActivePlayer(playerOnTable.Seat);
+                    playerOnTable = Table.GetNextReadyPlayer(playerOnTable.Seat);
                 } while (firstPlayerSeatNumber != playerOnTable.Seat.Number);
             }
+        }
+        
+        public void ProceedGameAfterAction()
+        {
+            Table.InvokeTableUpdateHandler();
+
+            if (IsRoundFinished())
+            {
+                PrepareForNextRound();
+                Table.InvokeTableUpdateHandler();
+
+                if (EarlyShowdown())
+                {
+                    while (PokerGame.CurrentBettingRound != BettingRound.Showdown)
+                    {
+                        Console.WriteLine(PokerGame.CurrentBettingRound);
+                        PrepareForNextRound();
+                        Table.InvokeTableUpdateHandler();
+                    }
+                }
+
+                if (IsHandFinished())
+                {
+                    DetermineWinners();
+                    Finish(); 
+                    OnHandFinished?.Invoke(this,new EventArgs());
+                    return;
+                }
+            }
+            
+            NextPlayerTurn();
+        }
+
+        private bool EarlyShowdown()
+        {
+            return GetUnfoldedPlayerCount() > 1 && GetActivePlayerCount() <= 1;
         }
 
         public void NextPlayerTurn()
         {
-            if (IsRoundFinished())
-            {    
-                PrepareForNextRound();
-            }
-            
-            Console.WriteLine(PokerGame.CurrentBettingRound);
-            
             PlayerToAct = GetNextPlayerToAct(out var handFinished);
-
-            if (handFinished)
-            {
-                DetermineWinners();
-                Finish();
-                OnHandFinished?.Invoke(this,new EventArgs());
-            }
-            else
-            {
-                Table.NotifyPlayerAboutHisTurn(PlayerToAct);
-            }
+            Table.NotifyPlayerAboutHisTurn(PlayerToAct);
         }
 
         private void Finish()
         {
-            
+            SetActivePlayerStatuses();
         }
 
         private void DetermineWinners()
@@ -283,23 +304,26 @@ namespace GameLogic
         private void DetermineWinnerForPot(Pot pot)
         {
             var activeContestantPlayers = pot.ContestantPlayers.Where(player => player.GameState != PlayerGameState.Folded).ToList();
-
-            if (activeContestantPlayers.Count() == 1)
-            {
+            
+            // TODO IF
+            //if (activeContestantPlayers.Count() == 1)
+            //{
                 var winner = activeContestantPlayers.First();
                 Console.WriteLine("winner: " + winner.Player.Nickname);
                 winner.GetWinningPot(pot.Amount);
                 Console.WriteLine(winner.ChipAmount);
-            }
-            else
-            {
-                
-            }
+                pot.Amount = 0;
+           // }
+           
         }
 
         private void PrepareForNextRound()
         {
-            PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
+            if (PokerGame.CurrentBettingRound != BettingRound.Showdown)
+            {
+                PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
+            }
+            
             PlayerToAct = null;
             CurrentBetAmount = 0;
             Table.ActivePlayersMap((player) => player.PrepareForNextRound());
@@ -313,7 +337,10 @@ namespace GameLogic
             {
                 actionList.Add(ActionType.Fold);
 
-                actionList.Add(CurrentBetAmount == 0 ? ActionType.Bet : ActionType.Raise);
+                if (CurrentBetAmount < playerOnTable.ChipAmount + playerOnTable.CurrentRoundBetAmount)
+                {
+                    actionList.Add(CurrentBetAmount == 0 ? ActionType.Bet : ActionType.Raise);
+                }
 
                 actionList.Add(playerOnTable.CurrentRoundBetAmount == CurrentBetAmount ? ActionType.Check : ActionType.Call);
             }
@@ -321,9 +348,36 @@ namespace GameLogic
             return actionList;
         }
 
-        public bool IsRoundFinished()
+        private int GetUnfoldedPlayerCount()
         {
-            var activePlayerCount = Table.Seats.Count(seat =>
+            return Table.Seats.Count(seat =>
+            {
+                var player = seat.PlayerOnTable;
+                return player != null &&
+                       player.State == PlayerOnTableState.Playing &&
+                       player.GameState != PlayerGameState.Folded;
+            });
+        }
+
+        private int GetActivePlayerCount()
+        {
+            return Table.Seats.Count(seat =>
+            {
+                var player = seat.PlayerOnTable;
+                return player != null &&
+                       player.State == PlayerOnTableState.Playing &&
+                       player.GameState == PlayerGameState.Active;
+            });
+        }
+
+        private bool IsHandFinished()
+        {
+            return PokerGame.CurrentBettingRound == BettingRound.Showdown || GetUnfoldedPlayerCount() == 1;
+        }
+
+        public bool IsRoundFinished() 
+        {
+            var playersToActCount = Table.Seats.Count(seat =>
             {
                 var player = seat.PlayerOnTable;
                 return player != null && 
@@ -332,18 +386,12 @@ namespace GameLogic
                        player.GameState == PlayerGameState.Active ||
                        !player.HasActedThisRound);
             });
-            
-            var unfoldedPlayerCount = Table.Seats.Count(seat =>
-            {
-                var player = seat.PlayerOnTable;
-                return player != null &&
-                       player.State == PlayerOnTableState.Playing &&
-                       player.GameState != PlayerGameState.Folded;
-            });
+
+            var unfoldedPlayerCount = GetUnfoldedPlayerCount();
             
             Console.WriteLine("unfolded player count: " + unfoldedPlayerCount);
 
-            return unfoldedPlayerCount == 1 || activePlayerCount == 0;
+            return unfoldedPlayerCount == 1 || playersToActCount == 0;
         }
         
 
@@ -351,5 +399,7 @@ namespace GameLogic
         {
             return Table.CurrentHand.CurrentBetAmount -  playerOnTable.CurrentRoundBetAmount;
         }
+
+
     }
 }
