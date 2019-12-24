@@ -118,6 +118,9 @@ namespace GameLogic
         {
             HasActedThisRound = true;
             GameState = PlayerGameState.Folded;
+            HoleCards.Clear();
+            
+            Seat.Table.CurrentHand.RemoveFromAllPots(this);
         }
 
         public void GetWinningPot(int amount)

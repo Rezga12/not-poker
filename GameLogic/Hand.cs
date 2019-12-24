@@ -291,6 +291,7 @@ namespace GameLogic
         private void Finish()
         {
             SetActivePlayerStatuses();
+            PokerGame.WindowCards.Clear();
         }
 
         private void DetermineWinners()
@@ -304,17 +305,22 @@ namespace GameLogic
         private void DetermineWinnerForPot(Pot pot)
         {
             var activeContestantPlayers = pot.ContestantPlayers.Where(player => player.GameState != PlayerGameState.Folded).ToList();
-            //activeContestantPlayers.Sort((player) => { player.Player.Id});
-            // TODO IF
-            //if (activeContestantPlayers.Count() == 1)
-            //{
-                var winner = activeContestantPlayers.First();
-                Console.WriteLine("winner: " + winner.Player.Nickname);
-                winner.GetWinningPot(pot.Amount);
-                Console.WriteLine(winner.ChipAmount);
-                pot.Amount = 0;
-           // }
-           
+
+            PlayerOnTable winner;
+            
+            if (activeContestantPlayers.Count == 1)
+            {
+                winner = activeContestantPlayers.First();
+            }
+            else
+            {
+                winner = activeContestantPlayers.OrderBy(player => new CombinationContainer(PokerGame.WindowCards, player.HoleCards)).Last();
+            }
+            
+            Console.WriteLine("this is winner: " + winner.Player.Nickname);
+                
+            winner.GetWinningPot(pot.Amount);
+            pot.Amount = 0;
         }
 
         private void PrepareForNextRound()
@@ -373,6 +379,14 @@ namespace GameLogic
         private bool IsHandFinished()
         {
             return PokerGame.CurrentBettingRound == BettingRound.Showdown || GetUnfoldedPlayerCount() == 1;
+        }
+
+        public void RemoveFromAllPots(PlayerOnTable playerOnTable)
+        {
+            foreach (var pot in Pots)
+            {
+                pot.ContestantPlayers.Remove(playerOnTable);
+            }
         }
 
         public bool IsRoundFinished() 

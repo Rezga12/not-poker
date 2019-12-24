@@ -20,5 +20,6 @@ namespace GameLogic
                 ContestantPlayers.Add(player);
             }
         }
+        
     }
 }

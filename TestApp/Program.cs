@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GameLogic;
 using GameLogic.Enums;
 
@@ -7,33 +9,112 @@ namespace TestApp
 {
     class Program
     {
+
+        private static Dictionary<char, Rank> _ranks = new Dictionary<char, Rank>()
+        {
+            {'2', Rank.Two},
+            {'3', Rank.Three},
+            {'4', Rank.Four},
+            {'5', Rank.Five},
+            {'6', Rank.Six},
+            {'7', Rank.Seven},
+            {'8', Rank.Eight},
+            {'9', Rank.Nine},
+            {'T', Rank.Ten},
+            {'J', Rank.Jack},
+            {'Q', Rank.Queen},
+            {'K', Rank.King},
+            {'A', Rank.Ace},
+        };
+        
+        private static Dictionary<char,Suit> _suits = new Dictionary<char, Suit>()
+        {
+            {'p', Suit.Diamonds},
+            {'c', Suit.Hearts},
+            {'o', Suit.Clubs},
+            {'e', Suit.Spades},
+        };
+
         static void Main(string[] args)
         {
-            Deck deck = new Deck();
+            string[] lines = System.IO.File.ReadAllLines(@"C:\Users\BS-Dev\Desktop\not-poker\TestApp\Tests\in1");
+            var queue = new Queue<string>(lines);
             
-            deck.Shuffle();
+            var myAnswers = new List<int>();
             
-            deck.Cards.Sort();
+            List<int> answerLines = System.IO.File.ReadAllLines(@"C:\Users\BS-Dev\Desktop\not-poker\TestApp\Tests\out1")
+                .Select(str => Int32.TryParse(str,out var i) ? i : -1)
+                .ToList();
 
-            var cards = new List<Card>()
+            int i = 0;
+            int errorNum = 0;
+            
+            var watch = new System.Diagnostics.Stopwatch();
+            watch.Start();
+            
+            while (queue.Count > 0)
             {
-                new Card(Suit.Clubs,Rank.Eight),
-                new Card(Suit.Clubs,Rank.Five),
-                new Card(Suit.Clubs,Rank.Nine),
-                new Card(Suit.Clubs,Rank.Ace),
-                new Card(Suit.Clubs,Rank.Six),
-                new Card(Suit.Clubs,Rank.Queen),
-                new Card(Suit.Clubs,Rank.Seven),
-            };
-            
-            var comb = new CombinationContainer(cards, new List<Card>());
-            
-            Console.WriteLine(comb.IsStraight(out var list));
+                var firstPlayerLine = queue.Dequeue();
+                var secondPlayerLine = queue.Dequeue();
+                var windowCardsLine = queue.Dequeue();
+                
+                var firstPlayerCards = GetCardListFromLine(firstPlayerLine);
+                var secondPlayerCards = GetCardListFromLine(secondPlayerLine);
+                var windowCards = GetCardListFromLine(windowCardsLine);
+                
+                var first = new CombinationContainer(windowCards,firstPlayerCards);
+                var second = new CombinationContainer(windowCards,secondPlayerCards);
 
-            foreach (var l in list)
-            {
-                Console.WriteLine(l.Rank);
+                var ans = 0;
+                
+                if (first > second)
+                {
+                    ans = 1;
+                }else if (first == second)
+                {
+                    ans = 0;
+                }
+                else
+                {
+                    ans = 2;
+                }
+
+                if (ans != answerLines[i])
+                {    
+                    Console.WriteLine($"Error on line: {i}:");
+                    
+                    Console.WriteLine(firstPlayerLine);
+                    Console.WriteLine(secondPlayerLine);
+                    Console.WriteLine(windowCardsLine);
+
+                    Console.WriteLine("tie breaker first: " + first.TieBreaker);
+                    Console.WriteLine("tie breaker second: " + second.TieBreaker);
+                    
+                    Console.WriteLine($"-----------------------");
+                    errorNum++;
+                }
+
+                i++;
             }
+            
+            watch.Stop();
+            
+            
+            Console.WriteLine($"total error number: {errorNum} of {myAnswers.Count}");
+            Console.WriteLine($"Elapsed Time: {(double) watch.ElapsedMilliseconds / 1000 }");
+        }
+
+        private static List<Card> GetCardListFromLine(string line)
+        {
+            var result = new List<Card>();
+            var stringCardList = line.Split();
+
+            foreach (var stringCard in stringCardList)
+            {
+                result.Add(new Card(_suits[stringCard[1]],_ranks[stringCard[0]]));
+            }
+
+            return result;
         }
     }
 }
