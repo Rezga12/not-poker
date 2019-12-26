@@ -9,9 +9,10 @@ namespace GameLogic
     public class Hand
     {
         public event EventHandler OnHandFinished;
-
         public event EventHandler OnTurnFinished;
 
+        public Timer HandFinishedTimer;
+        
         public PlayerOnTable Dealer { get; set; }
 
         public PlayerOnTable SmallBlindPlayer { get; set; }
@@ -40,6 +41,12 @@ namespace GameLogic
             PokerGame = pokerGame;
             Random = new Random();
             Pots = new List<Pot> {new Pot()};
+            
+            HandFinishedTimer = new Timer()
+            {
+                Interval = 3000,
+                AutoReset = false,
+            };
         }
 
         public void Start()
@@ -252,29 +259,47 @@ namespace GameLogic
             if (IsRoundFinished())
             {
                 PrepareForNextRound();
-                PokerGame.DealWindowCards();
+                var allPlayersFolded = AllPlayersFolded();
+
+                if (!allPlayersFolded)
+                {
+                    PokerGame.DealWindowCards();
+                }
+                
                 Table.InvokeTableUpdateHandler();
 
                 if (EarlyShowdown())
                 {
                     while (PokerGame.CurrentBettingRound != BettingRound.Showdown)
                     {
-                        Console.WriteLine(PokerGame.CurrentBettingRound);
                         PrepareForNextRound();
+                        PokerGame.DealWindowCards();
                         Table.InvokeTableUpdateHandler();
                     }
                 }
 
-                if (IsHandFinished())
+                if (allPlayersFolded || PokerGame.CurrentBettingRound == BettingRound.Showdown)
                 {
                     DetermineWinners();
-                    Finish(); 
-                    OnHandFinished?.Invoke(this,new EventArgs());
+                    
+                    if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
+                    {
+                        OpenCards();
+                    }
+
+                    Table.InvokeTableUpdateHandler();
+                    Table.StartHandTimer();
+                    
                     return;
                 }
             }
             
             NextPlayerTurn();
+        }
+
+        private void OpenCards()
+        {
+            
         }
 
         private bool EarlyShowdown()
@@ -288,7 +313,7 @@ namespace GameLogic
             Table.NotifyPlayerAboutHisTurn(PlayerToAct);
         }
 
-        private void Finish()
+        public void Finish()
         {
             SetActivePlayerStatuses();
             PokerGame.WindowCards.Clear();
@@ -376,9 +401,9 @@ namespace GameLogic
             });
         }
 
-        private bool IsHandFinished()
+        private bool AllPlayersFolded()
         {
-            return PokerGame.CurrentBettingRound == BettingRound.Showdown || GetUnfoldedPlayerCount() == 1;
+            return GetUnfoldedPlayerCount() == 1;
         }
 
         public void RemoveFromAllPots(PlayerOnTable playerOnTable)

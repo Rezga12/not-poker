@@ -27,6 +27,8 @@ namespace Lobby.Models
         public BettingRound BettingRound { get; set; }
 
         public List<CardModel> WindowCards { get; set; }
+
+        public int PlayerToActSeatNumber { get; set; }
         
     }
 }

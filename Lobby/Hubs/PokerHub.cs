@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
+using System.Threading;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
@@ -135,7 +136,6 @@ namespace Lobby.Hubs
         public static async Task UpdateInfoForTable(int tableId)
         {
             var table = GameManager.TableManager.Tables[tableId];
-            
             var resultForSpectators = ResponseGenerator.GetTableInfoModel(table);
             await GameManager.HubContext.Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", resultForSpectators);
 
@@ -147,7 +147,7 @@ namespace Lobby.Hubs
                         ResponseGenerator.GetTableInfoModel(table, table.Seats[i].PlayerOnTable.Player.Id);
                     tableInfoForPlayer.IsSitting = true;
                     
-                    _ = GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
+                    await GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
                         .SendAsync("TableInfoUpdate", tableInfoForPlayer);
                 }    
             }
@@ -156,10 +156,9 @@ namespace Lobby.Hubs
                 GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 
-        public async Task PlayerAction(PlayerActionResponseModel playerActionResult)
+        public void PlayerAction(PlayerActionResponseModel playerActionResult)
         {
             var canGetTable = GameManager.TableManager.Tables.TryGetValue(playerActionResult.TableId, out var table);
-            Console.WriteLine(playerActionResult.SessionId);
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(playerActionResult.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
             var playerOnTable = player.GetPlayerOnTable(playerActionResult.TableId);
@@ -189,8 +188,6 @@ namespace Lobby.Hubs
             {
                 table.CurrentHand.ProceedGameAfterAction();
             }
-            
-            await UpdateInfoForTable(playerActionResult.TableId);
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

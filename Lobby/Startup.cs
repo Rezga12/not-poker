@@ -38,7 +38,7 @@ namespace Lobby
                 {
                     builder.AllowAnyHeader()
                         .AllowAnyMethod()
-                        .WithOrigins("http://localhost:3000")
+                        .WithOrigins("http://localhost:3000","http://192.168.1.78:3000")
                         .AllowCredentials();
                 });
             });

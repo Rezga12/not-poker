@@ -5,7 +5,8 @@ namespace GameLogic
 {
     public class StartGameTimer : TableTimer
     {
-        private const int TimerDurationInMs = 3000;
+        public const int StartTableTimerDuration = 3000;
+        public const int StartHandTimerDuration = 3000;
 
         public override void TimeOutExecutor()
         {    
@@ -16,7 +17,7 @@ namespace GameLogic
 
         public StartGameTimer(CashTable table) : base(table)
         {
-            BasicTimer.Interval = TimerDurationInMs;
+            BasicTimer.Interval = StartTableTimerDuration;
         }
     }
 }

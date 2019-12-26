@@ -15,13 +15,16 @@ namespace Lobby.Communication
     {
         public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable, int playerId = -1)
         {
+            bool closed = playerId != playerOnTable.Player.Id &&
+                          playerOnTable.Seat.Table.PokerGame.CurrentBettingRound != BettingRound.Showdown;
+            
             var result = new PlayerInfoModel()
             {    
                 Id = playerOnTable.Player.Id,
                 Name = playerOnTable.Player.Nickname,
                 BetAmount = playerOnTable.CurrentRoundBetAmount,
                 ChipAmount = playerOnTable.ChipAmount,
-                HoleCards = GetCardsModelList(playerOnTable.HoleCards,playerId != playerOnTable.Player.Id),
+                HoleCards = GetCardsModelList(playerOnTable.HoleCards, closed),
                 GameState = playerOnTable.GameState,
                 PlayerState = playerOnTable.State,
             };
@@ -30,8 +33,9 @@ namespace Lobby.Communication
         }
 
         private static List<CardModel> GetCardsModelList(List<Card> holeCards, bool closed)
-        {   
+        {      
             var result = new List<CardModel>();
+
             foreach (var card in holeCards)
             {
                 var cardModel = new CardModel()
@@ -66,6 +70,13 @@ namespace Lobby.Communication
 
         public static TableInfoModel GetTableInfoModel(CashTable table, int playerId = -1)
         {
+            var activePlayerSeat = 0;
+                
+            if (table.CurrentHand != null)
+            {
+                activePlayerSeat = table.CurrentHand.PlayerToAct?.Seat.Number ?? 0;
+            }
+            
             var result = new TableInfoModel()
             {    
                 Id = table.Id,
@@ -78,6 +89,7 @@ namespace Lobby.Communication
                 Pots = new List<int>(),
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
+                PlayerToActSeatNumber = activePlayerSeat,
             };
 
             if (table.CurrentHand != null)

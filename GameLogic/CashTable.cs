@@ -11,7 +11,7 @@ namespace GameLogic
     public class CashTable
     { 
         private Timer PlayerActionTimer;
-        
+
         private int minBigBlindsToSit;
         private int maxBigBlindsToSit;
         
@@ -110,12 +110,17 @@ namespace GameLogic
 
         private void StartGameTimer()
         {
-            Console.WriteLine("StartGameTimer");
-            MainTimer.Start();
+            MainTimer.Start(GameLogic.StartGameTimer.StartTableTimerDuration);
+        }
+
+        public void StartHandTimer()
+        {
+            MainTimer.Start(GameLogic.StartGameTimer.StartHandTimerDuration);
         }
 
         public void RunIfPossible()
         {    
+            CurrentHand?.Finish();
             Console.WriteLine("Run IF Possible");
             if (AvailableToStart())
             {
@@ -134,7 +139,11 @@ namespace GameLogic
         {
             TableState = TableState.GameInProgress;
             CurrentHand = new Hand(this, PokerGame);
-            CurrentHand.OnHandFinished += (object sender, EventArgs e) => { Task.Run(RunIfPossible); };
+            CurrentHand.HandFinishedTimer.Elapsed += (sender, args) =>
+            {
+                CurrentHand.Finish();
+                //Task.Run(() =>)
+            };
             
             CurrentHand.Start();
         }
@@ -266,10 +275,7 @@ namespace GameLogic
             CardsDealtEvent?.Invoke(this, new EventArgs());
         }
 
-        public void StartTimer()
-        {
-            PlayerActionTimer.Start();
-        }
+        
 
         public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
         {

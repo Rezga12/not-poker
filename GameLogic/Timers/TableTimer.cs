@@ -4,7 +4,9 @@ using System.Timers;
 namespace GameLogic.Timers
 { 
     public abstract class TableTimer
-    {   
+    {
+        public static int a;
+        
         public DateTime StartDate { get; set; }
         
         public int TimerDuration { get; set; }
@@ -29,10 +31,11 @@ namespace GameLogic.Timers
             Table = table;
         }
 
-        public void Start()
+        public void Start(int interval)
         {
             if (!IsActive)
             {
+                BasicTimer.Interval = interval;
                 BasicTimer.Start();
                 IsActive = true;
             }
