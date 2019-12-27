@@ -90,6 +90,8 @@ namespace Lobby.Communication
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
                 PlayerToActSeatNumber = activePlayerSeat,
+                BigBlindAMount = table.PokerGame.Stakes.BigBlind,
+                SmallBlindAmount = table.PokerGame.Stakes.SmallBlind,
             };
 
             if (table.CurrentHand != null)

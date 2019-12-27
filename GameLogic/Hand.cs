@@ -64,14 +64,13 @@ namespace GameLogic
             
             DefineBlinds();
             PostBlinds();
-            
-            
+
             PokerGame.ShuffleDeck();
             DealHoleCards();
 
-            Table.InvokeGameInitHandler();
-
             NextPlayerTurn();
+            
+            Table.InvokeGameInitHandler();
         }
        
 
@@ -282,12 +281,7 @@ namespace GameLogic
                 {
                     DetermineWinners();
                     
-                    if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
-                    {
-                        OpenCards();
-                    }
-
-                    Table.InvokeTableUpdateHandler();
+                    // Table.InvokeTableUpdateHandler();
                     Table.StartHandTimer();
                     
                     return;
@@ -295,11 +289,7 @@ namespace GameLogic
             }
             
             NextPlayerTurn();
-        }
-
-        private void OpenCards()
-        {
-            
+            // Table.InvokeTableUpdateHandler();
         }
 
         private bool EarlyShowdown()
@@ -350,7 +340,7 @@ namespace GameLogic
 
         private void PrepareForNextRound()
         {
-            if (PokerGame.CurrentBettingRound != BettingRound.Showdown)
+            if (PokerGame.CurrentBettingRound != BettingRound.Showdown && GetUnfoldedPlayerCount() > 1)
             {
                 PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
             }
@@ -423,8 +413,11 @@ namespace GameLogic
                        player.State == PlayerOnTableState.Playing &&
                        (player.CurrentRoundBetAmount < Table.CurrentHand.CurrentBetAmount &&
                        player.GameState == PlayerGameState.Active ||
-                       !player.HasActedThisRound);
+                       !player.HasActedThisRound) && 
+                       player.GameState != PlayerGameState.Folded;
             });
+            
+            Console.WriteLine("count : " + playersToActCount);
 
             var unfoldedPlayerCount = GetUnfoldedPlayerCount();
             

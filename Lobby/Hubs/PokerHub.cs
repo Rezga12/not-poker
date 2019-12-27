@@ -17,7 +17,7 @@ namespace Lobby.Hubs
 {
     public class PokerHub : Hub
     {
-        public async Task JoinTable(TableInfoRequestModel tableInfoRequest)
+        public async Task<TableInfoModel> JoinTable(TableInfoRequestModel tableInfoRequest)
         {
             var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
@@ -35,7 +35,13 @@ namespace Lobby.Hubs
                 await Groups.AddToGroupAsync(Context.ConnectionId, table.Id + "spec");
             }
 
-            _ = UpdateInfoForTable(table.Id);
+            if (table.CurrentHand?.PlayerToAct != null && table.CurrentHand.PlayerToAct.Player.Id == playerInfo.Id)
+            {
+                var result = ResponseGenerator.GetPlayerActionNotificationModel(table.CurrentHand.PlayerToAct);
+                await Clients.Client(Context.ConnectionId).SendAsync("YourTurn", result);
+            }
+
+            return ResponseGenerator.GetTableInfoModel(table, playerInfo.Id);
         }
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
@@ -56,7 +62,6 @@ namespace Lobby.Hubs
         public async Task SitOnTable(SitResponseModel sitResponseModel)
         {
             var table = GameManager.TableManager.Tables[sitResponseModel.TableId];
-            //Console.WriteLine(sitResponseModel.SeatNumber);
             var seat = table.Seats[sitResponseModel.SeatNumber - 1];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(sitResponseModel.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
@@ -187,6 +192,7 @@ namespace Lobby.Hubs
             if (canGetTable)
             {
                 table.CurrentHand.ProceedGameAfterAction();
+                table.InvokeTableUpdateHandler();
             }
         }
         

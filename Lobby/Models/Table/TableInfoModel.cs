@@ -29,6 +29,10 @@ namespace Lobby.Models
         public List<CardModel> WindowCards { get; set; }
 
         public int PlayerToActSeatNumber { get; set; }
+
+        public int BigBlindAMount { get; set; }
+
+        public int SmallBlindAmount { get; set; }
         
     }
 }

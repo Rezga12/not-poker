@@ -162,6 +162,7 @@ namespace GameLogic
         {
             HasActedThisRound = false;
             Seat.Table.CurrentHand.MergeBetWithPot(this);
+            CurrentRoundBetAmount = 0;
         }
 
         public int MinBetAmount()
