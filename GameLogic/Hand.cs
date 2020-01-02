@@ -31,6 +31,8 @@ namespace GameLogic
 
         public List<Pot> Pots { get; set; }
 
+        public List<PlayerOnTable> ActivePlayers { get; set; }
+
         public int MinRaise { get; set; }
 
         public int NumActivePlayers { get; set; }
@@ -47,11 +49,13 @@ namespace GameLogic
                 Interval = 3000,
                 AutoReset = false,
             };
+            ActivePlayers = new List<PlayerOnTable>();
         }
 
         public void Start()
         {    
             PokerGame.CurrentBettingRound = BettingRound.PreFlop;
+            PokerGame.Deck.Reset();
             
             SetActivePlayerStatuses();
             Console.WriteLine("define Dealer");
@@ -158,14 +162,6 @@ namespace GameLogic
         {
             DefineSmallBLind();
             DefineBigBlind();
-        }
-
-        public void MergeBetWithPot(PlayerOnTable player)
-        {    
-            // TODO 
-            Pots[0].Amount += player.CurrentRoundBetAmount;
-            Pots[0].AddContestantPlayer(player);
-            player.CurrentRoundBetAmount = 0;
         }
 
         private void ChooseDealerRandomly()
@@ -348,6 +344,49 @@ namespace GameLogic
             PlayerToAct = null;
             CurrentBetAmount = 0;
             Table.ActivePlayersMap((player) => player.PrepareForNextRound());
+
+            PopulatePots();
+        }
+
+        private void PopulatePots()
+        {
+            ActivePlayers = ActivePlayers.OrderBy(player => player.CurrentRoundBetAmount).ToList();
+            Console.WriteLine(ActivePlayers.Count);
+            
+            // Return Change To Player With Biggest Bet
+            if (ActivePlayers[^1].CurrentRoundBetAmount > ActivePlayers[^2].CurrentRoundBetAmount)
+            {
+                var change = ActivePlayers[^1].CurrentRoundBetAmount - ActivePlayers[^2].CurrentRoundBetAmount;
+                ActivePlayers[^1].CurrentRoundBetAmount -= change;
+                ActivePlayers[^1].ChipAmount += change;
+            }
+            
+            //While Someone has different bet create new pots
+            while (ActivePlayers.First().CurrentRoundBetAmount != ActivePlayers.Last().CurrentRoundBetAmount) {
+                var minimalBet = ActivePlayers.First().CurrentRoundBetAmount;
+                foreach (var playerOnTable in ActivePlayers)
+                {
+                    Pots.Last().Amount += minimalBet;
+                    playerOnTable.CurrentRoundBetAmount -= minimalBet;
+                    Pots.Last().AddContestantPlayer(playerOnTable);
+                }
+
+                ActivePlayers = ActivePlayers.Where(player => player.CurrentRoundBetAmount != 0).ToList();
+                Pots.Add(new Pot());
+            }
+            
+            // add all bet amounts to last pot
+            foreach (var playerOnTable in ActivePlayers)
+            {
+                Pots.Last().Amount += playerOnTable.CurrentRoundBetAmount;
+                playerOnTable.CurrentRoundBetAmount = 0;
+                Pots.Last().AddContestantPlayer(playerOnTable);
+            }
+            Console.WriteLine("amount: " + Pots.Last().Amount);
+            
+            // clear active players list to be populated on the next round
+            ActivePlayers.Clear();
+            
         }
 
         public List<ActionType> GetAvailableActions(PlayerOnTable playerOnTable)
@@ -413,7 +452,7 @@ namespace GameLogic
                        player.State == PlayerOnTableState.Playing &&
                        (player.CurrentRoundBetAmount < Table.CurrentHand.CurrentBetAmount &&
                        player.GameState == PlayerGameState.Active ||
-                       !player.HasActedThisRound) && 
+                       !player.HasActedThisRound && player.GameState != PlayerGameState.Allin) && 
                        player.GameState != PlayerGameState.Folded;
             });
             

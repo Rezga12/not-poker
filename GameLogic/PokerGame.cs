@@ -32,7 +32,7 @@ namespace GameLogic
             Stakes = stakes;
             HasAntes = hasAntes;
             HasCap = hasCap;
-            CurrentBettingRound = BettingRound.None;
+            CurrentBettingRound = BettingRound.None; 
             WindowCards = new List<Card>();
             Deck = new Deck();
         }

@@ -12,11 +12,12 @@ namespace GameLogic
         public Deck()
         {
             Cards = new List<Card>();
-            Reset();
         }
 
-        private void Reset()
+        public void Reset()
         {
+            Cards.Clear();
+            
             foreach (Suit suit in Enum.GetValues(typeof(Suit)))
             {   
                 foreach (Rank rank in Enum.GetValues(typeof(Rank)))

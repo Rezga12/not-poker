@@ -40,10 +40,10 @@ namespace Lobby.Communication
             {
                 var cardModel = new CardModel()
                 {
-                    Rank = closed ?  Rank.None : card.Rank,
+                    Rank = closed ? Rank.None : card.Rank,
                     Suit = closed ? Suit.None : card.Suit,
                 };
-                
+
                 result.Add(cardModel);
             }
 

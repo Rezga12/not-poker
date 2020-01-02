@@ -15,7 +15,7 @@ namespace GameLogic
 
         public Seat Seat { get; }
 
-        public int ChipAmount { get; private set; }
+        public int ChipAmount { get; set; }
 
         public int CurrentHandTotalBetAmount { get; set; }
 
@@ -161,8 +161,7 @@ namespace GameLogic
         public void PrepareForNextRound()
         {
             HasActedThisRound = false;
-            Seat.Table.CurrentHand.MergeBetWithPot(this);
-            CurrentRoundBetAmount = 0;
+            Seat.Table.CurrentHand.ActivePlayers.Add(this);
         }
 
         public int MinBetAmount()
