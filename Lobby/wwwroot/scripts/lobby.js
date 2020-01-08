@@ -64,7 +64,7 @@ function handleTableList(tableList){
 }
 
 function joinTable(tableId){
-    window.open(`http://192.168.1.239:3000?sessionId=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=900,height=700,left=0,top=0,status'); 
+    window.open(`http://192.168.16.103:3000?sessionId=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=600,height=400,left=0,top=0,status'); 
 }
 
 function findGetParameter(parameterName) {

@@ -33,12 +33,19 @@ namespace GameLogic.Timers
 
         public void Start(int interval)
         {
+            Stop();
             if (!IsActive)
             {
                 BasicTimer.Interval = interval;
                 BasicTimer.Start();
                 IsActive = true;
             }
+        }
+
+        public void Stop()
+        {
+            IsActive = false;
+            BasicTimer.Stop();
         }
     }
 }

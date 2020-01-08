@@ -33,6 +33,12 @@ namespace Lobby.Models
         public int BigBlindAMount { get; set; }
 
         public int SmallBlindAmount { get; set; }
-        
+
+        public bool IsEarlyShowdown { get; set; }
+        public bool IsUserTurn { get; set; }
+
+        public long TimeToAct { get; set; }
+
+        public long MaxTimeToAct { get; set; }
     }
 }

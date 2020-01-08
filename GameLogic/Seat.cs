@@ -12,13 +12,13 @@ namespace GameLogic
 
         public CashTable Table { get; }
 
-        public PlayerOnTable PlayerOnTable { get; private set; }
+        public PlayerOnTable PlayerOnTable { get; set; }
 
         public bool IsDealer { get; set; }
 
-        public SeatState Status { get; private set; }    
+        public SeatState Status { get; set; }    
         
-        public Player Reserver { get; private set; }
+        public Player Reserver { get; set; }
 
         public Seat(int number, CashTable table)
         {
@@ -39,9 +39,12 @@ namespace GameLogic
                 // Must Get Status (WaitingNextHandToStart or WaitingBigBlindToStart) From Settings
                 PlayerOnTable.ChangeState(PlayerOnTableState.WaitingNextHandToStart);
                 
+                Console.WriteLine("players: " + Table.NumPlayers);
+                Console.WriteLine("game: " + Table.TableState);
                 if (Table.NumPlayers > 1 && Table.TableState == TableState.WaitingGame)
-                {
-                    PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
+                {    
+                    Console.WriteLine("invokeStartimer");
+                    Table.StartGameTimer();
                 }
                 
                 result = true;
@@ -62,6 +65,22 @@ namespace GameLogic
                 result = true;
             }
             
+            return result;
+        }
+
+        public bool EmptySeat()
+        {
+            bool result = false;
+
+            if (Status != SeatState.IsEmpty)
+            {
+                Status = SeatState.IsEmpty;
+                result = true;
+                PlayerOnTable.Player.RemoveFromList(PlayerOnTable);
+                PlayerOnTable = null;
+                Table.NumPlayers--;
+            }
+
             return result;
         }
 

@@ -17,7 +17,7 @@ namespace Lobby.Communication
         {
             bool closed = playerId != playerOnTable.Player.Id &&
                           playerOnTable.Seat.Table.PokerGame.CurrentBettingRound != BettingRound.Showdown;
-            
+
             var result = new PlayerInfoModel()
             {    
                 Id = playerOnTable.Player.Id,
@@ -27,6 +27,7 @@ namespace Lobby.Communication
                 HoleCards = GetCardsModelList(playerOnTable.HoleCards, closed),
                 GameState = playerOnTable.GameState,
                 PlayerState = playerOnTable.State,
+                Combination = closed ? Combination.None : playerOnTable.Combination,
             };
 
             return result;
@@ -92,6 +93,11 @@ namespace Lobby.Communication
                 PlayerToActSeatNumber = activePlayerSeat,
                 BigBlindAMount = table.PokerGame.Stakes.BigBlind,
                 SmallBlindAmount = table.PokerGame.Stakes.SmallBlind,
+                IsEarlyShowdown = table.CurrentHand?.IsEarlyShowdown ?? false,
+                IsUserTurn = table.CurrentHand?.PlayerToAct != null && 
+                             table.CurrentHand?.PlayerToAct.Player.Id == playerId,
+                TimeToAct = table.CurrentHand?.TimeToAct() ?? 0,
+                MaxTimeToAct = Hand.TimeForTurn,
             };
 
             if (table.CurrentHand != null)
@@ -110,6 +116,7 @@ namespace Lobby.Communication
             var result = new PlayerActionNotificationModel()
             {
                 ChipAmount = playerOnTable.ChipAmount,
+                TimeToAct = playerOnTable.GetTimeToAct(),
             };
 
             foreach (var action in playerOnTable.GetActions())

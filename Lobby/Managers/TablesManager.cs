@@ -37,6 +37,7 @@ namespace Lobby.Managers
             cashTable.GameInitializedEvent += async (sender, args) => await GameInitializedEventHandler(table);
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(table);
+            cashTable.ZeroChipsEvent += async (playerOnTable) => await NotifyAboutReservation(playerOnTable);
 
             newTableId = 2;
             cashTable = new CashTable(newTableId, 
@@ -49,6 +50,30 @@ namespace Lobby.Managers
             cashTable.GameInitializedEvent += async (sender, e) => await GameInitializedEventHandler(cashTable);
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(cashTable);
+            cashTable.ZeroChipsEvent += async (playerOnTable) => await NotifyAboutReservation(playerOnTable);
+        }
+
+        private async Task NotifyAboutReservation(PlayerOnTable playerOnTable)
+        {
+            Console.WriteLine(playerOnTable.ConnectionId);
+            var table = playerOnTable.Seat.Table;
+            var seat = playerOnTable.Seat;
+
+            var player = playerOnTable.Player;
+
+            await GameManager.HubContext.Groups.AddToGroupAsync(playerOnTable.ConnectionId, table.Id + "spec");
+            
+            
+            await PokerHub.UpdateInfoForTable(table.Id);
+            Console.WriteLine("info for table updated");
+
+            var response = new ReserveSeatResponseModel()
+            {
+                SeatNumber = seat.Number,
+            };
+
+            await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("ReserveSeatNotification",response);
+            Console.WriteLine("return from invoke");
         }
 
         private async Task NotifyTurn(PlayerOnTable playerOnTable)
@@ -56,11 +81,6 @@ namespace Lobby.Managers
             var result = ResponseGenerator.GetPlayerActionNotificationModel(playerOnTable);
             
             await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("YourTurn", result);
-        }
-
-        private void f(int tableId)
-        {
-            Console.WriteLine(tableId);
         }
 
         private async Task GameInitializedEventHandler(CashTable table)

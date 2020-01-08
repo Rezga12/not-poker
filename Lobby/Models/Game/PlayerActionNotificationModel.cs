@@ -7,6 +7,7 @@ namespace Lobby.Models.Game
     public class PlayerActionNotificationModel
     {
         public int ChipAmount { get; set; }
+        public long TimeToAct { get; set; }
         public FoldActionModel FoldActionModel { get; set; }
         public CheckActionModel CheckActionModel { get; set; }
         public CallActionModel CallActionModel { get; set; }

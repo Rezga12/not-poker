@@ -13,5 +13,6 @@ namespace Lobby.Models
         public List<CardModel> HoleCards { get; set; } = new List<CardModel>();
         public PlayerOnTableState PlayerState { get; set; }
         public PlayerGameState GameState { get; set; }
+        public Combination Combination { get; set; }
     }
 }

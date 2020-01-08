@@ -27,6 +27,7 @@ namespace Lobby.Hubs
             {
                 var seat = table.GetPlayerSeatById(player.Id);
                 seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
+                seat.PlayerOnTable.Disconnected = false;
                 
                 await  Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
             }
@@ -124,6 +125,8 @@ namespace Lobby.Hubs
                 };
                 
                 GameManager.CommunicationManager.AddConnection(Context.ConnectionId, playerOnTable);
+                
+                Console.WriteLine(Context.ConnectionId);
             }
             else
             {
@@ -148,10 +151,11 @@ namespace Lobby.Hubs
             {
                 if (table.Seats[i].PlayerOnTable != null)
                 {
+                    //Console.WriteLine(table.Seats[i].PlayerOnTable.Player.Nickname);
                     var tableInfoForPlayer =
                         ResponseGenerator.GetTableInfoModel(table, table.Seats[i].PlayerOnTable.Player.Id);
                     tableInfoForPlayer.IsSitting = true;
-                    
+
                     await GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
                         .SendAsync("TableInfoUpdate", tableInfoForPlayer);
                 }    
@@ -167,6 +171,8 @@ namespace Lobby.Hubs
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(playerActionResult.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
             var playerOnTable = player.GetPlayerOnTable(playerActionResult.TableId);
+
+            playerOnTable.StopTurnTimer();
 
             switch (playerActionResult.ActionType)
             {
@@ -198,19 +204,23 @@ namespace Lobby.Hubs
         
         public override Task OnDisconnectedAsync(Exception exception)
         {
+            Console.WriteLine("something1");
             var connectionId = Context.ConnectionId;
 
             if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer))
             {
+                Console.WriteLine(connectedPlayer.Player.Nickname);
+                Console.WriteLine(connectedPlayer.Seat.Number);
+                
                 GameManager.CommunicationManager.RemoveConnection(connectionId);
-                connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
-
-                if (connectedPlayer.Seat != null)
+                if (connectedPlayer.Seat.Status == SeatState.IsReserved)
                 {
-                    if (connectedPlayer.Seat.Status == SeatState.IsReserved)
-                    {
-                        connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
-                    }
+                    connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
+                }
+                else
+                {
+                    connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
+                    connectedPlayer.Seat.PlayerOnTable.Disconnected = true;
                 }
 
                 return Task.Run(() => UpdateInfoForTable(connectedPlayer.Seat.Table.Id));

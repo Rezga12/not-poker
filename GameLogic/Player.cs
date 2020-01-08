@@ -64,6 +64,18 @@ namespace GameLogic
             return false;
         }
 
+        public void RemoveFromList(PlayerOnTable playerOnTable)
+        {
+            for (int i=0;i<PlayerOnTables.Count;i++)
+            {
+                if (PlayerOnTables[i].Seat.Table.Id == playerOnTable.Seat.Table.Id && PlayerOnTables[i].Seat.Number == playerOnTable.Seat.Number)
+                {
+                    PlayerOnTables.RemoveAt(i);
+                    return;
+                }
+            }
+        }
+
         public PlayerOnTable GetPlayerOnTable(int tableId)
         {
             PlayerOnTable result = null;

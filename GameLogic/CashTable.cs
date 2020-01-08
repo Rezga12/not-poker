@@ -18,6 +18,8 @@ namespace GameLogic
         
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
+        
+        
 
         public delegate void NextRoundHandler();
 
@@ -26,6 +28,7 @@ namespace GameLogic
         public event EventHandler CardsDealtEvent;
 
         public event NextRoundHandler NextRoundEvent;
+        public event ApplyOnActivePlayer ZeroChipsEvent;
         
         
 
@@ -52,6 +55,7 @@ namespace GameLogic
         public bool IsEmpty => GetPlayerCount() == 0;
 
         public int NumPlayers { get; set; }
+
 
         public StartGameTimer MainTimer { get; }
 
@@ -104,13 +108,28 @@ namespace GameLogic
         }
         
         private int GetReadyPlayerCount()
-        {    
-            return Seats?.Count(seat => seat.PlayerOnTable != null && (seat.PlayerOnTable.State == PlayerOnTableState.WaitingNextHandToStart || 
-                                                                       seat.PlayerOnTable.State == PlayerOnTableState.Playing)) ?? 0;
+        {
+            Console.WriteLine("start itterating");
+            var count = 0;
+            foreach (var seat in Seats)
+            {
+                if (seat.PlayerOnTable != null)
+                {
+                    if (seat.PlayerOnTable.State == PlayerOnTableState.WaitingNextHandToStart || seat.PlayerOnTable.State == PlayerOnTableState.Playing)
+                    {
+                        count++;
+                    }
+                    Console.WriteLine(count);
+                }
+            }
+            Console.WriteLine("end iterating");
+
+            return count;
         }
 
-        private void StartGameTimer()
+        public void StartGameTimer()
         {
+            Console.WriteLine(" Game Timer Started!");
             MainTimer.Start(GameLogic.StartGameTimer.StartTableTimerDuration);
         }
 
@@ -118,11 +137,39 @@ namespace GameLogic
         {
             MainTimer.Start(GameLogic.StartGameTimer.StartHandTimerDuration);
         }
+        
+        public void StopHandTimer()
+        {
+            MainTimer.Stop();
+        }
 
         public void RunIfPossible()
-        {    
-            CurrentHand?.Finish();
+        {
             Console.WriteLine("Run IF Possible");
+            CurrentHand?.Finish();
+            CurrentHand = null;
+            SitOutPlayersMap((playerOnTable) =>
+            {
+                if (playerOnTable.Disconnected)
+                {
+                    var seat = playerOnTable.Seat;
+                    seat.EmptySeat();
+                    return;
+                }
+                else if (playerOnTable.ChipAmount == 0)
+                {
+                    var seat = playerOnTable.Seat;
+                    seat.EmptySeat();
+                    seat.ReserveSeat(playerOnTable.Player);
+                    NotifyPlayerAboutReservation(playerOnTable);
+                }
+                else
+                {
+                    playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+                }
+            });
+
+            
             if (AvailableToStart())
             {
                 Console.WriteLine("Available");
@@ -133,6 +180,7 @@ namespace GameLogic
                 Console.WriteLine("Not available");
                 TableState = TableState.WaitingGame;
                 InvokeTableUpdateHandler();
+                
             }
         }
         
@@ -151,7 +199,10 @@ namespace GameLogic
         }
 
         private bool AvailableToStart()
-        {
+        {    
+            Console.WriteLine("0");
+            var a = GetReadyPlayerCount();
+            Console.WriteLine(a + " --- ");
             return GetReadyPlayerCount() > 1;
         }
         
@@ -277,10 +328,9 @@ namespace GameLogic
             CardsDealtEvent?.Invoke(this, new EventArgs());
         }
 
-        
-
         public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
         {
+            playerOnTable.StartTurnTimer();
             PlayTurnEventHandler?.Invoke(playerOnTable);
         }
         
@@ -294,6 +344,25 @@ namespace GameLogic
                 applyMethod(player);
                 player = GetNextReadyPlayer(player.Seat);
             } while (playerId != player.Player.Id);
+        }
+
+        public void SitOutPlayersMap(ApplyOnActivePlayer applyMethod)
+        {
+            foreach (var seat in Seats)
+            {
+                if (seat.PlayerOnTable != null)
+                {
+                    if (seat.PlayerOnTable.State == PlayerOnTableState.SittingOut)
+                    {
+                        applyMethod(seat.PlayerOnTable);
+                    }
+                }
+            }
+        }
+
+        public void NotifyPlayerAboutReservation(PlayerOnTable nextPlayer)
+        {
+            ZeroChipsEvent?.Invoke(nextPlayer);
         }
     }
 }

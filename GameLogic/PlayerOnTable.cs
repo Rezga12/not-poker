@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
+using System.Timers;
 using GameLogic.Enums;
 
 namespace GameLogic
@@ -27,7 +29,22 @@ namespace GameLogic
 
         public PlayerGameState GameState { get; set; }
 
+        public Combination Combination { get; set; }
+
         public bool HasActedThisRound { get; set; }
+
+        private int _turnStartTime;
+        private Stopwatch _stopwatch;
+
+        public bool Disconnected { get; set; }
+
+        
+
+        private Timer TurnTimer;
+
+        public delegate void PlayTurn();
+
+        public PlayTurn DefaultPlay;
 
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
@@ -37,6 +54,24 @@ namespace GameLogic
             State = PlayerOnTableState.None;
             HoleCards = new List<Card>();
             GameState = PlayerGameState.None;
+            Combination = Combination.None;
+            
+            TurnTimer = new Timer()
+            {
+                Interval = Hand.TimeForTurn,
+                AutoReset = false,
+            };
+            
+            _stopwatch = new Stopwatch();
+
+            TurnTimer.Elapsed += (sender, args) =>
+            {
+                Console.WriteLine("Default Play");
+                DefaultPlay();
+                _stopwatch.Reset();
+                Seat.Table.CurrentHand.ProceedGameAfterAction();
+                Seat.Table.InvokeTableUpdateHandler();
+            };
         }
 
         public void ChangeState(PlayerOnTableState state)
@@ -48,6 +83,7 @@ namespace GameLogic
         {
             Bet(amount);
             HasActedThisRound = false;
+            Seat.Table.CurrentHand.LastRaiser = null;
         }
 
         public void Bet(int amount)
@@ -66,6 +102,7 @@ namespace GameLogic
             Seat.Table.CurrentHand.MinRaise = amount;
 
             HasActedThisRound = true;
+            Seat.Table.CurrentHand.LastRaiser = this;
         }
 
         public void Call()
@@ -92,13 +129,13 @@ namespace GameLogic
 
         public void Raise(int amount)
         {
-            if (amount < MinRaiseAmount())
+            Console.WriteLine($"amount to call: {amount} minraise: {MinRaiseAmount()}");
+            if (amount >= MinRaiseAmount())
             {
-                Call();
-                return;
+                Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
+                Seat.Table.CurrentHand.LastRaiser = this;
             }
-
-            Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
+            
             Seat.Table.CurrentHand.CurrentBetAmount = amount + CurrentRoundBetAmount;
             
             if (amount >= ChipAmount)
@@ -162,6 +199,7 @@ namespace GameLogic
         {
             HasActedThisRound = false;
             Seat.Table.CurrentHand.ActivePlayers.Add(this);
+            //Console.WriteLine(Player.Nickname);
         }
 
         public int MinBetAmount()
@@ -171,7 +209,7 @@ namespace GameLogic
 
         public int MinRaiseAmount()
         {
-            return Math.Min(ChipAmount, Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise);
+            return Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise;
         }
 
 
@@ -183,6 +221,24 @@ namespace GameLogic
         public int GetHashCode(PlayerOnTable obj)
         {
             return obj.Player.Id.GetHashCode();
+        }
+
+        public void StartTurnTimer()
+        {
+            _stopwatch.Start();
+            TurnTimer.Start();
+        }
+
+        public void StopTurnTimer()
+        {
+            _stopwatch.Reset();
+            TurnTimer.Stop();
+        }
+
+        public long GetTimeToAct()
+        {
+            var result = Hand.TimeForTurn - _stopwatch.ElapsedMilliseconds;
+            return result < 0 ? 0 : result;
         }
     }
 }
