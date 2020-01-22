@@ -32,7 +32,6 @@ promise.then((obj) => {
 });
 
 
-
 function login(){
     const username = document.getElementById('username');
     const password = document.getElementById('password');

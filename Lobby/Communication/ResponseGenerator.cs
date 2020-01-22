@@ -16,7 +16,7 @@ namespace Lobby.Communication
         public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable, int playerId = -1)
         {
             bool closed = playerId != playerOnTable.Player.Id &&
-                          playerOnTable.Seat.Table.PokerGame.CurrentBettingRound != BettingRound.Showdown;
+                          playerOnTable.CardsClosed;
 
             var result = new PlayerInfoModel()
             {    
@@ -148,6 +148,9 @@ namespace Lobby.Communication
                             MinAmount = playerOnTable.MinRaiseAmount(),
                             MaxAmount = playerOnTable.ChipAmount,
                         };
+                        break;
+                    case ActionType.Muck:
+                        result.MuckQuestion = true;
                         break;
                 }
             }

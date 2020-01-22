@@ -191,13 +191,18 @@ namespace Lobby.Hubs
                 case ActionType.Fold:
                     playerOnTable.Fold();
                     break;
+                case ActionType.Muck:
+                    break;
+                case ActionType.ShowCards:
+                    playerOnTable.OpenCards();
+                    break;
                 default:
                     break;
             }
 
             if (canGetTable)
             {
-                table.CurrentHand.ProceedGameAfterAction();
+                table.CurrentHand.ContinueGame();
                 table.InvokeTableUpdateHandler();
             }
         }

@@ -42,6 +42,10 @@ namespace GameLogic
         public int NumActivePlayers { get; set; }
 
         public PlayerOnTable LastRaiser { get; set; }
+        
+        public PlayerOnTable LastAggressivePlayer { get; set; }
+
+        public bool AggressiveActionOccured { get; set; }
 
         public Hand(CashTable table, PokerGame pokerGame)
         {
@@ -83,7 +87,23 @@ namespace GameLogic
             
             Table.InvokeGameInitHandler();
         }
-       
+
+        private PlayerOnTable GetNextPlayerToOpenCards()
+        {
+            var nextPlayer = PlayerToAct;
+            var firstNumber = nextPlayer.Seat.Number;
+
+            do
+            {    
+                nextPlayer = Table.GetNextPlayer(nextPlayer.Seat);
+                if (nextPlayer.State == PlayerOnTableState.Playing && (nextPlayer.GameState == PlayerGameState.Active || nextPlayer.GameState == PlayerGameState.Allin))
+                {
+                    return nextPlayer;
+                }
+            } while (firstNumber != nextPlayer.Seat.Number);
+
+            return null;
+        }
 
         private PlayerOnTable GetNextPlayerToAct(out bool gameFinished)
         {
@@ -125,7 +145,8 @@ namespace GameLogic
             {
                 nextPlayer.Seat.IsDealer = false;
                 nextPlayer.HoleCards.Clear();
-                
+                nextPlayer.IsWinner = false;
+                nextPlayer.CardsClosed = true;
                 
                 if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || nextPlayer.ChipAmount == 0 || nextPlayer.Disconnected)
                 {
@@ -241,7 +262,7 @@ namespace GameLogic
 
         public void PostAntes()
         {
-            //Console.WriteLine("Antes Posted");
+            //TODO 
         }
 
         public void DealHoleCards()
@@ -272,6 +293,37 @@ namespace GameLogic
                 }
             });
         }
+
+        public void ContinueGame()
+        {
+            if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
+            {
+                PlayerToAct = GetNextPlayerToOpenCards();
+                if (!PlayerToAct.CardsClosed)
+                {
+                    PlayerToAct = null;
+                    Table.StartHandTimer();
+                    CashOutWinners();
+                }
+                else
+                {
+                    if (PlayerToAct.IsWinner)
+                    {
+                        PlayerToAct.OpenCards();
+                        ContinueGame();
+                        
+                    }
+                    else
+                    {
+                        Table.NotifyPlayerAboutHisTurn(PlayerToAct);
+                    }
+                }
+            }
+            else
+            {
+                ProceedGameAfterAction();
+            }
+        }
         
         public void ProceedGameAfterAction()
         {
@@ -286,13 +338,13 @@ namespace GameLogic
                 {
                     PokerGame.DealWindowCards();
                     CalculateCombinationsForPlayers();
-
                 }
                 
                 Table.InvokeTableUpdateHandler();
 
                 if (EarlyShowdown())
                 {
+                    var lastAggressivePlayer = LastAggressivePlayer;
                     IsEarlyShowdown = true;
                     while (PokerGame.CurrentBettingRound != BettingRound.Showdown)
                     {
@@ -301,19 +353,43 @@ namespace GameLogic
                         CalculateCombinationsForPlayers();
                         Table.InvokeTableUpdateHandler();
                     }
+
+                    LastAggressivePlayer = lastAggressivePlayer;
                 }
 
-                if (allPlayersFolded || PokerGame.CurrentBettingRound == BettingRound.Showdown)
+                if (allPlayersFolded)
                 {
                     DetermineWinners();
-                    Console.WriteLine("Start Hand TImer");
+                    CashOutWinners();
                     Table.StartHandTimer();
-                    Console.WriteLine("return");
+                    return;
+                }
+
+                if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
+                {
+                    DetermineWinners();
+                    DetermineFirstCardOpenerPlayer();
+                    PlayerToAct.OpenCards();
+                    Table.InvokeTableUpdateHandler();
+                    ContinueGame();
                     return;
                 }
             }
             
             NextPlayerTurn();
+        }
+
+        private void DetermineFirstCardOpenerPlayer()
+        {
+            if (LastAggressivePlayer == null)
+            {
+                PlayerToAct = Dealer;
+                PlayerToAct = GetNextPlayerToOpenCards();
+            }
+            else
+            {
+                PlayerToAct = LastAggressivePlayer;
+            }
         }
 
         private bool EarlyShowdown()
@@ -345,8 +421,6 @@ namespace GameLogic
         {
             var activeContestantPlayers = pot.ContestantPlayers.Where(player => player.GameState != PlayerGameState.Folded).ToList();
 
-            List<PlayerOnTable> winners = new List<PlayerOnTable>();
-
             if (pot.Amount == 0)
             {
                 return;
@@ -354,22 +428,35 @@ namespace GameLogic
             
             if (activeContestantPlayers.Count == 1)
             {
-                winners.Add(activeContestantPlayers.First());
+                pot.Winners.Add(activeContestantPlayers.First());
             }
             else
             {
                 var maxPlayer = activeContestantPlayers.OrderBy(player => new CombinationContainer(PokerGame.WindowCards, player.HoleCards)).Last();
-                winners = activeContestantPlayers.Where(player =>
+                pot.Winners = activeContestantPlayers.Where(player =>
                     new CombinationContainer(PokerGame.WindowCards, player.HoleCards) ==
                     new CombinationContainer(PokerGame.WindowCards, maxPlayer.HoleCards)).ToList();
+
+                foreach (var winner in pot.Winners)
+                {
+                    winner.IsWinner = true;
+                }
             }
 
-            foreach (var winner in winners)
+            
+        }
+
+        private void CashOutWinners()
+        {
+            foreach (var pot in Pots)
             {
-                winner.GetWinningPot(pot.Amount / winners.Count);
-                //Console.WriteLine("this is winner: " + winner.Player.Nickname);
+                foreach (var winner in pot.Winners)
+                {
+                    winner.GetWinningPot(pot.Amount / pot.Winners.Count);
+                    winner.IsWinner = true;
+                }
+                pot.Amount = 0;
             }
-            pot.Amount = 0;
         }
 
         private void PrepareForNextRound()
@@ -378,7 +465,13 @@ namespace GameLogic
             {
                 PokerGame.CurrentBettingRound = PokerGame.CurrentBettingRound.Next();
             }
+
+            if (!AggressiveActionOccured)
+            {
+                LastAggressivePlayer = null;
+            }
             
+            AggressiveActionOccured = false;
             PlayerToAct = null;
             LastRaiser = null;
             CurrentBetAmount = 0;
@@ -416,7 +509,7 @@ namespace GameLogic
                 ActivePlayers[^1].ChipAmount += change;
             }
             
-            //While Someone has different bet create new pots
+            // While Someone has different bet create new pots
             while (ActivePlayers.First().CurrentRoundBetAmount != ActivePlayers.Last().CurrentRoundBetAmount) {
                 var minimalBet = ActivePlayers.First().CurrentRoundBetAmount;
                 foreach (var playerOnTable in ActivePlayers)
@@ -442,7 +535,7 @@ namespace GameLogic
             {
                 Pots.Add(new Pot());
             }
-            //Console.WriteLine("amount: " + Pots.Last().Amount);
+            // Console.WriteLine("amount: " + Pots.Last().Amount);
             
             // clear active players list to be populated on the next round
             ActivePlayers.Clear();
@@ -473,6 +566,10 @@ namespace GameLogic
                 {
                     playerOnTable.DefaultPlay = playerOnTable.Fold;
                 }
+            }
+            else
+            {
+                actionList.Add(ActionType.Muck);
             }
 
             return actionList;

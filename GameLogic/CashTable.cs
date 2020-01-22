@@ -109,7 +109,6 @@ namespace GameLogic
         
         private int GetReadyPlayerCount()
         {
-            Console.WriteLine("start itterating");
             var count = 0;
             foreach (var seat in Seats)
             {
@@ -122,7 +121,6 @@ namespace GameLogic
                     Console.WriteLine(count);
                 }
             }
-            Console.WriteLine("end iterating");
 
             return count;
         }
@@ -200,9 +198,6 @@ namespace GameLogic
 
         private bool AvailableToStart()
         {    
-            Console.WriteLine("0");
-            var a = GetReadyPlayerCount();
-            Console.WriteLine(a + " --- ");
             return GetReadyPlayerCount() > 1;
         }
         

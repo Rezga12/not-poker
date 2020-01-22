@@ -13,5 +13,7 @@ namespace Lobby.Models.Game
         public CallActionModel CallActionModel { get; set; }
         public BetActionModel BetActionModel { get; set; }
         public RaiseActionModel RaiseActionModel { get; set; }
+
+        public bool MuckQuestion { get; set; }
     }
 }

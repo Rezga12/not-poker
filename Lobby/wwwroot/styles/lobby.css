@@ -10,7 +10,9 @@
 
 .container{
     
-    background-color: #308040;
+    background: linear-gradient(45deg, #1b885b, #126c36);
+    
+    border-radius: 5px;
     
     width: 70vw;
     height: 90vh;

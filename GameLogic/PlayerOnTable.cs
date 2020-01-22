@@ -38,13 +38,15 @@ namespace GameLogic
 
         public bool Disconnected { get; set; }
 
-        
+        public bool IsWinner { get; set; }
 
         private Timer TurnTimer;
 
         public delegate void PlayTurn();
 
         public PlayTurn DefaultPlay;
+
+        public bool CardsClosed { get; set; }
 
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
@@ -55,6 +57,8 @@ namespace GameLogic
             HoleCards = new List<Card>();
             GameState = PlayerGameState.None;
             Combination = Combination.None;
+
+            DefaultPlay = () => { };
             
             TurnTimer = new Timer()
             {
@@ -69,7 +73,7 @@ namespace GameLogic
                 Console.WriteLine("Default Play");
                 DefaultPlay();
                 _stopwatch.Reset();
-                Seat.Table.CurrentHand.ProceedGameAfterAction();
+                Seat.Table.CurrentHand.ContinueGame();
                 Seat.Table.InvokeTableUpdateHandler();
             };
         }
@@ -103,6 +107,9 @@ namespace GameLogic
 
             HasActedThisRound = true;
             Seat.Table.CurrentHand.LastRaiser = this;
+            
+            Seat.Table.CurrentHand.LastAggressivePlayer = this;
+            Seat.Table.CurrentHand.AggressiveActionOccured = true;
         }
 
         public void Call()
@@ -149,6 +156,9 @@ namespace GameLogic
             CurrentHandTotalBetAmount += amount;
 
             HasActedThisRound = true;
+
+            Seat.Table.CurrentHand.LastAggressivePlayer = this;
+            Seat.Table.CurrentHand.AggressiveActionOccured = true;
         }
 
         public void Fold()
@@ -239,6 +249,11 @@ namespace GameLogic
         {
             var result = Hand.TimeForTurn - _stopwatch.ElapsedMilliseconds;
             return result < 0 ? 0 : result;
+        }
+
+        public void OpenCards()
+        {
+            CardsClosed = false;
         }
     }
 }

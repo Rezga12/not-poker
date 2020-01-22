@@ -8,5 +8,7 @@
         Call,
         Bet,
         Raise,
+        Muck,
+        ShowCards,
     }
 }
