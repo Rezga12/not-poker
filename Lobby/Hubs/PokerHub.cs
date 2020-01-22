@@ -206,6 +206,33 @@ namespace Lobby.Hubs
                 table.InvokeTableUpdateHandler();
             }
         }
+
+        public async Task SittingStateChange(SittingStateChangeModel sittingStateChangeModel)
+        {    
+            Console.WriteLine(sittingStateChangeModel.SittingOut);
+            
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(sittingStateChangeModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            var playerOnTable = player.GetPlayerOnTable(sittingStateChangeModel.TableId);
+
+            if (playerOnTable is null)
+            {
+                return;
+            }
+
+            if (sittingStateChangeModel.SittingOut)
+            {
+                playerOnTable.SitOut();
+            }
+            else
+            {
+                playerOnTable.SitIn();
+            }
+            
+            
+
+            await UpdateInfoForTable(sittingStateChangeModel.TableId);
+        }
         
         public override Task OnDisconnectedAsync(Exception exception)
         {

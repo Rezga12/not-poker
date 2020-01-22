@@ -147,6 +147,12 @@ namespace GameLogic
                 nextPlayer.HoleCards.Clear();
                 nextPlayer.IsWinner = false;
                 nextPlayer.CardsClosed = true;
+
+                if (nextPlayer.SitOutNextHand || nextPlayer.AwayFromKeyboard)
+                {
+                    nextPlayer.SitOutNextHand = false;
+                    nextPlayer.State = PlayerOnTableState.SittingOut;
+                }
                 
                 if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || nextPlayer.ChipAmount == 0 || nextPlayer.Disconnected)
                 {

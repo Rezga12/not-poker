@@ -56,7 +56,6 @@ namespace GameLogic
 
         public int NumPlayers { get; set; }
 
-
         public StartGameTimer MainTimer { get; }
 
         public Hand CurrentHand { get; private set; }
@@ -69,7 +68,7 @@ namespace GameLogic
             Name = name;
             PokerGame = gameType;
             Seats = GetInitializedSeats(maxSeats);
-            TimeToAct = 15000;
+            TimeToAct = 30000;
 
             this.minBigBlindsToSit = minBigBlindsToSit;
             this.maxBigBlindsToSit = maxBigBlindsToSit;
@@ -163,7 +162,7 @@ namespace GameLogic
                 }
                 else
                 {
-                    playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+                    // playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
                 }
             });
 

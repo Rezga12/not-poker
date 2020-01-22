@@ -48,6 +48,10 @@ namespace GameLogic
 
         public bool CardsClosed { get; set; }
 
+        public bool SitOutNextHand { get; set; }
+
+        public bool AwayFromKeyboard { get; set; }
+
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
@@ -72,6 +76,7 @@ namespace GameLogic
             {
                 Console.WriteLine("Default Play");
                 DefaultPlay();
+                AwayFromKeyboard = true;
                 _stopwatch.Reset();
                 Seat.Table.CurrentHand.ContinueGame();
                 Seat.Table.InvokeTableUpdateHandler();
@@ -92,6 +97,7 @@ namespace GameLogic
 
         public void Bet(int amount)
         {
+            AwayFromKeyboard = false;
             if (amount >= ChipAmount)
             {
                 amount = ChipAmount;
@@ -111,9 +117,12 @@ namespace GameLogic
             Seat.Table.CurrentHand.LastAggressivePlayer = this;
             Seat.Table.CurrentHand.AggressiveActionOccured = true;
         }
+        
+        
 
         public void Call()
         {
+            AwayFromKeyboard = false;
             var amountToCall = Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount;
 
             if (ChipAmount <= amountToCall)
@@ -137,6 +146,7 @@ namespace GameLogic
         public void Raise(int amount)
         {
             Console.WriteLine($"amount to call: {amount} minraise: {MinRaiseAmount()}");
+            AwayFromKeyboard = false;
             if (amount >= MinRaiseAmount())
             {
                 Seat.Table.CurrentHand.MinRaise = amount + CurrentRoundBetAmount - Seat.Table.CurrentHand.CurrentBetAmount;
@@ -162,7 +172,8 @@ namespace GameLogic
         }
 
         public void Fold()
-        {
+        {    
+            AwayFromKeyboard = false;
             HasActedThisRound = true;
             GameState = PlayerGameState.Folded;
             HoleCards.Clear();
@@ -177,7 +188,26 @@ namespace GameLogic
 
         public void SitOut()
         {
-            throw new NotImplementedException();
+            AwayFromKeyboard = false;
+            if (State == PlayerOnTableState.Playing)
+            {
+                SitOutNextHand = true;
+            }
+            else
+            {
+                State = PlayerOnTableState.SittingOut;
+            }
+        }
+
+        public void SitIn()
+        {
+            AwayFromKeyboard = false;
+            State = PlayerOnTableState.WaitingNextHandToStart;
+            
+            if (Seat.Table.TableState == TableState.WaitingGame)
+            {
+                Seat.Table.MainTimer.Start(2000);
+            }
         }
 
         public void SitOutNextBigBlind()
