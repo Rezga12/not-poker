@@ -18,7 +18,7 @@ namespace Lobby.Controllers
         [HttpPost]
         public SessionInfoModel Post([FromBody]LoginModel model)
         {
-            HttpContext.Session.SetString("username",model.Username);
+            HttpContext.Session.SetString("username", model.Username);
             
             var result = new SessionInfoModel()
             {

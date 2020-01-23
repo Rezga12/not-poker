@@ -22,13 +22,23 @@ namespace Lobby.Hubs
             var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
-            
-            if (player.SitsOnTable(table.Id))
+            var isSitting = player.SitsOnTable(table.Id);
+            if (isSitting)
             {
+                Console.WriteLine("sits on table true");
                 var seat = table.GetPlayerSeatById(player.Id);
                 seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
                 seat.PlayerOnTable.Disconnected = false;
                 seat.PlayerOnTable.LeaveTableNextHand = false;
+                //GameManager.CommunicationManager.AddConnection(Context.ConnectionId, seat.Pl);
+                
+                var connectedPlayer = new ConnectedPlayer()
+                {
+                    Player = player,
+                    Seat = seat,
+                };
+                
+                GameManager.CommunicationManager.AddConnection(Context.ConnectionId, connectedPlayer);
                 
                 await  Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
             }
@@ -42,8 +52,12 @@ namespace Lobby.Hubs
                 var result = ResponseGenerator.GetPlayerActionNotificationModel(table.CurrentHand.PlayerToAct);
                 await Clients.Client(Context.ConnectionId).SendAsync("YourTurn", result);
             }
-
-            return ResponseGenerator.GetTableInfoModel(table, playerInfo.Id);
+            
+            // Console.WriteLine(pl);
+            
+            var response = ResponseGenerator.GetTableInfoModel(table, playerInfo.Id);
+            response.IsSitting = isSitting;
+            return response;
         }
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)

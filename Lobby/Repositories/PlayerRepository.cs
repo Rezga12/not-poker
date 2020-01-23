@@ -36,7 +36,9 @@ namespace Lobby.Repositories
         public bool SavePlayerSession(string sessionId, string username)
         {    
             Console.WriteLine(username);
-            bool result = Usernames.TryGetValue(username.ToLower(), out var playerId);
+            // var result = Usernames.TryGetValue(username.ToLower(), out var playerId);
+            var result = true;
+            var playerId = username.GetHashCode();
             Console.WriteLine(playerId);
             Console.WriteLine(result);
 
