@@ -147,7 +147,7 @@ namespace GameLogic
             CurrentHand = null;
             SitOutPlayersMap((playerOnTable) =>
             {
-                if (playerOnTable.Disconnected)
+                if (playerOnTable.LeaveTableNextHand)
                 {
                     var seat = playerOnTable.Seat;
                     seat.EmptySeat();

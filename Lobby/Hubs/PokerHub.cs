@@ -28,6 +28,7 @@ namespace Lobby.Hubs
                 var seat = table.GetPlayerSeatById(player.Id);
                 seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
                 seat.PlayerOnTable.Disconnected = false;
+                seat.PlayerOnTable.LeaveTableNextHand = false;
                 
                 await  Groups.AddToGroupAsync(Context.ConnectionId, table.Id.ToString());
             }
@@ -233,6 +234,17 @@ namespace Lobby.Hubs
 
             await UpdateInfoForTable(sittingStateChangeModel.TableId);
         }
+
+        public async Task LeaveTable(LeaveTableModel leaveTableModel)
+        {
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(leaveTableModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            var playerOnTable = player.GetPlayerOnTable(leaveTableModel.TableId);
+
+            playerOnTable.LeaveTableNextHand = true;
+            
+            Console.WriteLine("leave Table");
+        }
         
         public override Task OnDisconnectedAsync(Exception exception)
         {
@@ -244,10 +256,16 @@ namespace Lobby.Hubs
                 Console.WriteLine(connectedPlayer.Player.Nickname);
                 Console.WriteLine(connectedPlayer.Seat.Number);
                 
+                Console.WriteLine("connected player status: " + connectedPlayer.Seat.PlayerOnTable.State);
+                
                 GameManager.CommunicationManager.RemoveConnection(connectionId);
                 if (connectedPlayer.Seat.Status == SeatState.IsReserved)
                 {
                     connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
+                }
+                else if (connectedPlayer.Seat.PlayerOnTable.State == PlayerOnTableState.SittingOut || connectedPlayer.Seat.Table.TableState == TableState.WaitingGame)
+                {
+                    connectedPlayer.Seat.EmptySeat();
                 }
                 else
                 {
