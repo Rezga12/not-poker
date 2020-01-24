@@ -27,7 +27,7 @@ namespace GameLogic
 
         public Random Random { get; set; }
         
-        public const int TimeForTurn = 10000;
+        public const int TimeForTurn = 30000;
         
         public bool IsEarlyShowdown { get; set; }
 

@@ -31,7 +31,7 @@ namespace GameLogic
         {
             bool result = false;
 
-            if (Reserver.Id == player.Player.Id && PlayerOnTable is null)
+            if (Reserver.Id == player.Player.Id && Status == SeatState.IsReserved)
             {
                 PlayerOnTable = player;
                 ChangeState(SeatState.IsOccupied);

@@ -22,12 +22,12 @@ namespace Lobby.Controllers
             
             var result = new SessionInfoModel()
             {
-                Id = HttpContext.Session.Id,
+                Id = model.Username+model.Username,//HttpContext.Session.Id,
                 SessionExists = true,
                 Success = true,
             };
             
-            if (!RepositoryManager.PlayerRepository.SavePlayerSession(HttpContext.Session.Id, model.Username))
+            if (!RepositoryManager.PlayerRepository.SavePlayerSession(result.Id, model.Username))
             {
                 result.Success = false;
             }
@@ -37,6 +37,8 @@ namespace Lobby.Controllers
             {
                 Console.WriteLine(value);
             }
+            
+            Console.WriteLine(result.Id);
 
             return result;
         }

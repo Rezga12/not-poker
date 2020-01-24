@@ -97,7 +97,7 @@ namespace Lobby.Communication
                 IsUserTurn = table.CurrentHand?.PlayerToAct != null && 
                              table.CurrentHand?.PlayerToAct.Player.Id == playerId,
                 TimeToAct = table.CurrentHand?.TimeToAct() ?? 0,
-                MaxTimeToAct = Hand.TimeForTurn,
+                MaxTimeToAct = table.TimeToAct,
             };
 
             if (table.CurrentHand != null)

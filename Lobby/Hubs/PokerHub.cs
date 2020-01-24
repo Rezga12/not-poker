@@ -75,12 +75,23 @@ namespace Lobby.Hubs
             return await Task.Run(() => new LoginResponseModel() {Success = true});
         }
 
-        public async Task SitOnTable(SitResponseModel sitResponseModel)
+        public async Task<SitTableResponseModel> SitOnTable(SitResponseModel sitResponseModel)
         {
             var table = GameManager.TableManager.Tables[sitResponseModel.TableId];
             var seat = table.Seats[sitResponseModel.SeatNumber - 1];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(sitResponseModel.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
+            var result = new SitTableResponseModel()
+            {
+                Success = false
+            };
+
+            if (player.SitsOnTable(table.Id))
+            {
+                Console.WriteLine(player.PlayerOnTables.Count);
+                return result;
+            }
 
             if (player.TakeSeat(seat, sitResponseModel.BuyInAmount))
             {
@@ -92,8 +103,11 @@ namespace Lobby.Hubs
             }
             else
             {
-                // TODO something went wrong
+                return result;
             }
+
+            result.Success = true;
+            return result;
         }
 
         public async Task<List<TableInfoModel>> GetTableInfoList()
@@ -125,10 +139,25 @@ namespace Lobby.Hubs
 
         public async Task<ReserveSeatResponseModel> ReserveSeat(SitTableInfoModel request)
         {    
+            Console.WriteLine("sessionId: " + request.SessionId);
+            
             var table = GameManager.TableManager.Tables[request.TableId];
             var seat = table.Seats[request.Number - 1];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(request.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            var response = new ReserveSeatResponseModel()
+            {
+                SeatNumber = request.Number,
+                Success = true,
+            };
+            
+            if (player.SitsOnTable(table.Id))
+            {
+                Console.WriteLine("Sits On Table");
+                response.Success = false;
+                return await Task.Run(() => response);
+            }
 
             if (seat.ReserveSeat(player))
             {
@@ -148,10 +177,7 @@ namespace Lobby.Hubs
                 // TODO something went wrong
             }
 
-            var response = new ReserveSeatResponseModel()
-            {
-                SeatNumber = request.Number,
-            };
+            
 
             return await Task.Run(() => response);
         }
@@ -270,21 +296,27 @@ namespace Lobby.Hubs
                 Console.WriteLine(connectedPlayer.Player.Nickname);
                 Console.WriteLine(connectedPlayer.Seat.Number);
                 
-                Console.WriteLine("connected player status: " + connectedPlayer.Seat.PlayerOnTable.State);
+                Console.WriteLine("connected player status: " + connectedPlayer.Seat.PlayerOnTable?.State);
                 
                 GameManager.CommunicationManager.RemoveConnection(connectionId);
                 if (connectedPlayer.Seat.Status == SeatState.IsReserved)
                 {
+                    Console.WriteLine("change state");
                     connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
                 }
-                else if (connectedPlayer.Seat.PlayerOnTable.State == PlayerOnTableState.SittingOut || connectedPlayer.Seat.Table.TableState == TableState.WaitingGame)
+                else if (connectedPlayer.Seat.Table.TableState == TableState.WaitingGame && (connectedPlayer.Seat.PlayerOnTable?.LeaveTableNextHand ?? false))
                 {
                     connectedPlayer.Seat.EmptySeat();
                 }
                 else
                 {
-                    connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
-                    connectedPlayer.Seat.PlayerOnTable.Disconnected = true;
+                    
+                    if (connectedPlayer.Seat.PlayerOnTable != null)
+                    {
+                        connectedPlayer.Seat.PlayerOnTable.State = PlayerOnTableState.SittingOut;
+                        connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
+                        connectedPlayer.Seat.PlayerOnTable.Disconnected = true;
+                    }
                 }
 
                 return Task.Run(() => UpdateInfoForTable(connectedPlayer.Seat.Table.Id));

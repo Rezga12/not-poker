@@ -36,7 +36,7 @@ namespace GameLogic
         
         public TableState TableState { get; private set; }
 
-        private readonly int TimeToAct;
+        public int TimeToAct { get; set; }
         
         public string Name { get; }
 
