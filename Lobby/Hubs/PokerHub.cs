@@ -119,9 +119,23 @@ namespace Lobby.Hubs
         public async Task CancelReservation(CancelSitModel cancelSitModel)
         {
             var table = GameManager.TableManager.Tables[cancelSitModel.TableId];
-            var seat = table.Seats[cancelSitModel.SeatId - 1];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(cancelSitModel.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
+            Seat seat = null;
+            
+            foreach (var st in table.Seats)
+            {
+                if (st.Reserver != null && st.Reserver.Id == player.Id)
+                {
+                    seat = st;
+                }
+            }
+
+            if (seat is null)
+            {
+                return;
+            }
 
             if (seat.Reserver.Id == player.Id)
             {
@@ -261,28 +275,44 @@ namespace Lobby.Hubs
                 return;
             }
 
-            if (sittingStateChangeModel.SittingOut)
+            if (sittingStateChangeModel.NextBigBlind)
             {
-                playerOnTable.SitOut();
+                Console.WriteLine("sit out net big blind: " + sittingStateChangeModel.SittingOut);
+                playerOnTable.SitOutNextBigBlind(sittingStateChangeModel.SittingOut);
             }
             else
             {
-                playerOnTable.SitIn();
+                if (sittingStateChangeModel.SittingOut)
+                {
+                    playerOnTable.SitOut();
+                }
+                else
+                {
+                    playerOnTable.SitIn();
+                }
             }
-            
-            
 
             await UpdateInfoForTable(sittingStateChangeModel.TableId);
         }
 
         public async Task LeaveTable(LeaveTableModel leaveTableModel)
-        {
+        {    
+            Console.WriteLine("123");
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(leaveTableModel.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
             var playerOnTable = player.GetPlayerOnTable(leaveTableModel.TableId);
 
             playerOnTable.LeaveTableNextHand = true;
             
+            if (playerOnTable.Seat.Table.TableState == TableState.WaitingGame)
+            {
+                playerOnTable.Seat.EmptySeat();
+                await Groups.AddToGroupAsync(Context.ConnectionId, playerOnTable.Seat.Table.Id + "spec");
+                await UpdateInfoForTable(playerOnTable.Seat.Table.Id);
+                
+                Console.WriteLine("player on tables count: " + player.PlayerOnTables.Count);
+            }
+
             Console.WriteLine("leave Table");
         }
         

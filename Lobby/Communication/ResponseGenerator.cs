@@ -88,6 +88,7 @@ namespace Lobby.Communication
                 MaxBuyIn = table.MaxBuyIn,
                 MinBuyIn = table.MinBuyIn,
                 Pots = new List<int>(),
+                Rake = table.CurrentHand?.Rake ?? 0,
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
                 PlayerToActSeatNumber = activePlayerSeat,

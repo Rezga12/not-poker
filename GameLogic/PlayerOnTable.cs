@@ -50,6 +50,8 @@ namespace GameLogic
 
         public bool SitOutNextHand { get; set; }
 
+        public bool SitOutNextBB { get; set; }
+        
         public bool AwayFromKeyboard { get; set; }
 
         public bool LeaveTableNextHand { get; set; }
@@ -147,7 +149,7 @@ namespace GameLogic
 
         public void Raise(int amount)
         {
-            Console.WriteLine($"amount to call: {amount} minraise: {MinRaiseAmount()}");
+            // Console.WriteLine($"amount to call: {amount} minraise: {MinRaiseAmount()}");
             AwayFromKeyboard = false;
             if (amount >= MinRaiseAmount())
             {
@@ -212,9 +214,10 @@ namespace GameLogic
             }
         }
 
-        public void SitOutNextBigBlind()
+        public void SitOutNextBigBlind(bool sitOut)
         {
-            throw new NotImplementedException();
+            AwayFromKeyboard = false;
+            SitOutNextBB = sitOut;
         }
 
         public void ReceiveCard(Card card)

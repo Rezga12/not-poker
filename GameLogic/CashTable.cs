@@ -117,7 +117,7 @@ namespace GameLogic
                     {
                         count++;
                     }
-                    Console.WriteLine(count);
+                    //Console.WriteLine(count);
                 }
             }
 
@@ -126,7 +126,7 @@ namespace GameLogic
 
         public void StartGameTimer()
         {
-            Console.WriteLine(" Game Timer Started!");
+            //Console.WriteLine(" Game Timer Started!");
             MainTimer.Start(GameLogic.StartGameTimer.StartTableTimerDuration);
         }
 

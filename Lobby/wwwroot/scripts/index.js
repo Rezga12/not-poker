@@ -21,16 +21,8 @@ const promise = fetch('/login', {
     },
 });
 
-promise.then((obj) => {
-    return obj.json();
-}).then((result) => {
-    if(result.sessionExists){
-        window.location.replace(`/lobby.html?sessionId=${result.id}`);
-    }else{
-        container.innerHTML = markup;
-    }
-});
-
+container.innerHTML = markup;
+    
 
 function login(){
     const username = document.getElementById('username');

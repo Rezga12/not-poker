@@ -52,7 +52,8 @@ namespace GameLogic
         }
 
         public bool SitsOnTable(int tableId)
-        {
+        {    
+            Console.WriteLine("player list size: " + PlayerOnTables.Count);
             foreach (var playerOnTable in PlayerOnTables)
             {
                 if (playerOnTable.Seat.Table.Id == tableId)
@@ -65,9 +66,12 @@ namespace GameLogic
         }
 
         public void RemoveFromList(PlayerOnTable playerOnTable)
-        {
+        {    
+            
             for (int i=0;i<PlayerOnTables.Count;i++)
-            {
+            {    
+                Console.WriteLine("first Expression" + (PlayerOnTables[i].Seat.Table.Id == playerOnTable.Seat.Table.Id));
+                Console.WriteLine("second Expression" + (PlayerOnTables[i].Seat.Number == playerOnTable.Seat.Number));
                 if (PlayerOnTables[i].Seat.Table.Id == playerOnTable.Seat.Table.Id && PlayerOnTables[i].Seat.Number == playerOnTable.Seat.Number)
                 {
                     PlayerOnTables.RemoveAt(i);

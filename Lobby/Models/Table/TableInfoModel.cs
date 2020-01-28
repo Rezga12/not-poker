@@ -24,6 +24,8 @@ namespace Lobby.Models
 
         public List<int> Pots { get; set; }
 
+        public int Rake { get; set; }
+
         public BettingRound BettingRound { get; set; }
 
         public List<CardModel> WindowCards { get; set; }
@@ -40,5 +42,6 @@ namespace Lobby.Models
         public long TimeToAct { get; set; }
 
         public long MaxTimeToAct { get; set; }
+        
     }
 }
