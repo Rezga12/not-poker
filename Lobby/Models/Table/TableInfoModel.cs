@@ -42,6 +42,5 @@ namespace Lobby.Models
         public long TimeToAct { get; set; }
 
         public long MaxTimeToAct { get; set; }
-        
     }
 }

@@ -19,6 +19,7 @@ namespace Lobby.Controllers
         public SessionInfoModel Post([FromBody]LoginModel model)
         {
             HttpContext.Session.SetString("username", model.Username);
+            Console.WriteLine(123);
             
             var result = new SessionInfoModel()
             {
@@ -46,7 +47,7 @@ namespace Lobby.Controllers
         // GET
         [HttpGet]
         public SessionInfoModel Get()
-        {
+        {    
             var result = new SessionInfoModel();
             var username = HttpContext.Session.GetString("username");
             

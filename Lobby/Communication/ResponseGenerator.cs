@@ -144,11 +144,15 @@ namespace Lobby.Communication
                         };
                         break;
                     case ActionType.Raise:
-                        result.RaiseActionModel = new RaiseActionModel()
+                        if (playerOnTable.AmountToCall() < playerOnTable.ChipAmount)
                         {
-                            MinAmount = playerOnTable.MinRaiseAmount(),
-                            MaxAmount = playerOnTable.ChipAmount,
-                        };
+                            result.RaiseActionModel = new RaiseActionModel()
+                            {
+                                MinAmount = playerOnTable.MinRaiseAmount(),
+                                MaxAmount = playerOnTable.ChipAmount,
+                            };
+                        }
+                        
                         break;
                     case ActionType.Muck:
                         result.MuckQuestion = true;
