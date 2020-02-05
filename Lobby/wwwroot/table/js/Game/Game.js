@@ -1,0 +1,138 @@
+import { GameEvent, ServerEvent, PlayerEvent, ButtonEvent } from "../Constants/Events.js?v=rezo";
+import { Players } from "./Player/Players.js?v=rezo";
+import { Connector } from "../Connector/Connector.js?v=rezo";
+import { Keypad } from "./Keypad/Keypad.js?v=rezo";
+import { Resources } from "./Resources.js?v=rezo";
+import { Community } from "./Cards/CommunityCards.js?v=rezo";
+import { Dealer } from "./Chips/Dealer.js?v=rezo";
+import { PlayerChips } from "./Chips/PlayerChips.js?v=rezo";
+import { Modal } from "./User/Modal.js?v=rezo";
+export class Game extends PIXI.Container {
+    constructor() {
+        super();
+        this.connector = new Connector();
+        this.players = new Players();
+        this.communityCards = new Community();
+        this.keypad = new Keypad();
+        this.dealer = new Dealer();
+        this.playerChips = new PlayerChips();
+        this.onKeypadEvent = (event, data) => {
+            switch (event) {
+                case ButtonEvent.Fold:
+                    this.onFold();
+                    break;
+                case ButtonEvent.Call:
+                    this.onCall();
+                    break;
+                case ButtonEvent.Check:
+                    this.onCheck();
+                    break;
+                case ButtonEvent.Raise:
+                    this.onRaise(data);
+                    break;
+                case ButtonEvent.Bet:
+                    this.onBet(data);
+                    break;
+                case ButtonEvent.Muck:
+                    this.onMuck();
+                    break;
+                case ButtonEvent.Show:
+                    this.onShow();
+                    break;
+                case ButtonEvent.LeaveTable:
+                    this.onLeaveTable();
+                    break;
+            }
+        };
+        this.onConnect = (e) => {
+            this.emit(GameEvent.GameStart);
+            this.updateTable(e);
+            Modal.setParams(e);
+        };
+        this.onTableInfoUpdate = (e) => {
+            this.updateTable(e);
+        };
+        this.onUserTurn = (e) => {
+            console.log("onUserTurn", e);
+            this.keypad.onUserTurn(e);
+        };
+        this.onTableListpdate = (e) => {
+            //debugger
+        };
+        this.onPlayerSeatRequest = (seatID) => {
+            this.connector.send(PlayerEvent.ReserveSeat, { Number: seatID }, this.onPlayerSeatReserve);
+        };
+        this.onPlayerSeatReserve = (e) => {
+            this.selectedSeatNumber = e.seatNumber;
+            Modal.show(this.onSeatConfirm, this.onSeatCancel);
+        };
+        this.onSeatConfirm = (buyInAmount) => {
+            this.connector.send(PlayerEvent.SitOnTable, { Result: true, BuyInAmount: buyInAmount, SeatNumber: this.selectedSeatNumber }, this.onUserSeatComplete);
+        };
+        this.onSeatCancel = () => {
+            this.connector.send(PlayerEvent.CancelReservation, { SeatNumber: this.selectedSeatNumber }, this.onUserSeatComplete);
+        };
+        this.onUserSeatComplete = (e) => {
+            console.log("onUserSeatComplete", e);
+            if (e && e.success) {
+                this.players.onUserSit();
+            }
+        };
+        this.onUserLeaveComplete = (e) => {
+            this.players.onUserLeave();
+        };
+    }
+    init() {
+        var table = new PIXI.Sprite(Resources.images.table.texture).setTransform(291, 177);
+        this.players.setTransform(61, 123);
+        this.players.on(PlayerEvent.RequestSit, this.onPlayerSeatRequest);
+        this.keypad.on(GameEvent.Keypad, this.onKeypadEvent);
+        this.connector.on(ServerEvent.Connect, this.onConnect);
+        this.connector.on(ServerEvent.TableInfoUpdate, this.onTableInfoUpdate);
+        this.connector.on(ServerEvent.TableListUpdate, this.onTableListpdate);
+        this.connector.on(ServerEvent.UserTurn, this.onUserTurn);
+        this.connector.login();
+        this.addChild(table, this.dealer, this.playerChips, this.players, this.communityCards, this.keypad);
+    }
+    onFold() {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 1 }, this.onUserFold);
+    }
+    onCheck() {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 2 }, this.onUserCall);
+    }
+    onCall() {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 3 }, this.onUserCall);
+    }
+    onBet(data) {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 4, Amount: data, }, this.onUserRaise);
+    }
+    onRaise(data) {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 5, Amount: data, }, this.onUserRaise);
+    }
+    onMuck() {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 6 }, this.onUserRaise);
+    }
+    onShow() {
+        this.connector.send(PlayerEvent.PlayerAction, { ActionType: 7 }, this.onUserRaise);
+    }
+    onLeaveTable() {
+        this.connector.send(PlayerEvent.LeaveTable, {}, this.onUserLeaveComplete);
+        window.close();
+    }
+    onUserFold() {
+    }
+    onUserCall() {
+    }
+    onUserRaise() {
+    }
+    updateTable(e) {
+        console.log("onTableUpdate", e);
+        this.players.update(e);
+        this.dealer.update(e.seats);
+        this.playerChips.update(e.seats);
+        this.communityCards.update(e);
+        this.keypad.update(e.isUserTurn);
+    }
+    setGameState(state) {
+    }
+}

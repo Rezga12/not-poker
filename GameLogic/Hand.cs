@@ -27,8 +27,6 @@ namespace GameLogic
 
         public Random Random { get; set; }
         
-        public const int TimeForTurn = 30000;
-        
         public bool IsEarlyShowdown { get; set; }
 
         public int CurrentBetAmount { get; set; }
@@ -155,7 +153,6 @@ namespace GameLogic
                     nextPlayer.SitOutNextHand = false;
                     nextPlayer.SitOutNextBB = false;
                     nextPlayer.State = PlayerOnTableState.SittingOut;
-                    Console.WriteLine("sit out next state");
                     
                 }
                 else if (nextPlayer.SitOutNextHand || nextPlayer.AwayFromKeyboard)
@@ -165,7 +162,7 @@ namespace GameLogic
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
                 
-                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || nextPlayer.ChipAmount == 0 || nextPlayer.Disconnected)
+                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || nextPlayer.ChipAmount == 0 || nextPlayer.Disconnected || nextPlayer.LeaveTableNextHand)
                 {
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }

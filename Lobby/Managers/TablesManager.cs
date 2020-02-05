@@ -27,8 +27,8 @@ namespace Lobby.Managers
         {
             int newTableId = 1;
             var cashTable = new CashTable(newTableId, 
-                "Minnesota II", 
-                new NoLimitTexasHoldem(new Stakes(5, 10), false, false), 
+                "Minnesota I", 
+                new NoLimitTexasHoldem(new Stakes(1, 2), false, false), 
                 6, 
                 40, 
                 100);
@@ -38,12 +38,13 @@ namespace Lobby.Managers
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(table);
             cashTable.ZeroChipsEvent += async (playerOnTable) => await NotifyAboutReservation(playerOnTable);
+            cashTable.StandFromSeatEvent += async (playerOnTable) => await StandFromSeat(playerOnTable);
 
             newTableId = 2;
             cashTable = new CashTable(newTableId, 
-                "Charlotte III",
-                new NoLimitTexasHoldem(new Stakes(10, 20), false, false), 
-                4, 
+                "Charlotte I",
+                new NoLimitTexasHoldem(new Stakes(1, 2), false, false), 
+                6, 
                 40, 
                 100);
             Tables.Add(newTableId,cashTable);
@@ -51,6 +52,32 @@ namespace Lobby.Managers
             cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(cashTable);
             cashTable.ZeroChipsEvent += async (playerOnTable) => await NotifyAboutReservation(playerOnTable);
+            cashTable.StandFromSeatEvent += async (playerOnTable) => await StandFromSeat(playerOnTable);
+
+            CreateTable(6, 1, 2, 3);
+        }
+
+        private void CreateTable(int maxPlayers, int smallBlind, int bigBlind, int tableId)
+        {
+            var cashTable = new CashTable(tableId, 
+                "Minnesota II", 
+                new NoLimitTexasHoldem(new Stakes(smallBlind, bigBlind), false, false), 
+                6, 
+                40, 
+                100);
+            Tables.Add(tableId, cashTable);
+            var table = cashTable;
+            cashTable.GameInitializedEvent += async (sender, args) => await GameInitializedEventHandler(table);
+            cashTable.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
+            cashTable.NextRoundEvent += async () => await GameInitializedEventHandler(table);
+            cashTable.ZeroChipsEvent += async (playerOnTable) => await NotifyAboutReservation(playerOnTable);
+            cashTable.StandFromSeatEvent += async (playerOnTable) => await StandFromSeat(playerOnTable);
+        }
+
+        private async Task StandFromSeat(PlayerOnTable playerOnTable)
+        {
+            await GameManager.HubContext.Groups.AddToGroupAsync(playerOnTable.ConnectionId,
+                playerOnTable.Seat.Table.Id + "spec");
         }
 
         private async Task NotifyAboutReservation(PlayerOnTable playerOnTable)

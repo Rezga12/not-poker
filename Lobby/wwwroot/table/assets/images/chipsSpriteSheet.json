@@ -1,0 +1,87 @@
+{"frames": {
+
+"chip_0.png":
+{
+	"frame": {"x":1,"y":1,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_1.png":
+{
+	"frame": {"x":1,"y":36,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_2.png":
+{
+	"frame": {"x":1,"y":71,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_3.png":
+{
+	"frame": {"x":36,"y":1,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_4.png":
+{
+	"frame": {"x":71,"y":1,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_5.png":
+{
+	"frame": {"x":36,"y":36,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_6.png":
+{
+	"frame": {"x":36,"y":71,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+},
+"chip_7.png":
+{
+	"frame": {"x":71,"y":71,"w":31,"h":32},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":31,"h":32},
+	"sourceSize": {"w":31,"h":32}
+},
+"chip_8.png":
+{
+	"frame": {"x":71,"y":36,"w":33,"h":33},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":33,"h":33},
+	"sourceSize": {"w":33,"h":33}
+}},
+"animations": {
+	"chip": ["chip_0.png","chip_1.png","chip_2.png","chip_3.png","chip_4.png","chip_5.png","chip_6.png","chip_7.png","chip_8.png"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "chips.png",
+	"format": "RGBA8888",
+	"size": {"w":105,"h":105},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:5382980e2411e11f2d2aee96097108dd:a1a9255ef2b60c5499cf33dba2803b74:cdc69829116481c9fde471939ca413e9$"
+}
+}

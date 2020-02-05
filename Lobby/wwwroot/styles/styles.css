@@ -1,0 +1,229 @@
+﻿body{
+    background: #13151e;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+
+@font-face {
+    font-family: myFirstFont;
+    src: url('../fonts/bpg_banner_caps_alpha.ttf');
+}
+
+.header{
+    font-family: myFirstFont, serif;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+}
+
+.logo-container{
+    padding: 1%;
+
+    display: flex;
+    justify-content: center;
+    align-content: center;
+}
+
+.logo{
+    width: 150px;
+    height: 30px;
+}
+
+.prmenu{
+
+    min-width: 220px;
+    display: flex;
+    flex-direction: row;
+
+    width: 30%;
+}
+
+.pritem{
+    color: #7d8395;
+
+    padding: 5px 0;
+    flex:1;
+    height: 50%;
+
+    background: #1d202d;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+.pritem:hover{
+    background:#2a2e3b;
+    color: white;
+}
+
+.lower-left-border{
+    border-radius: 0 0 0 36px;
+}
+
+.lower-right-border{
+    border-radius: 0 0 36px 0;
+}
+
+.practive{
+    background:#2a2e3b;
+    color: white;
+}
+
+.left-bar{
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+
+    margin-top: 8px;
+    margin-right: 1%;
+}
+
+.header-button{
+    border-radius: 25px;
+    flex:1;
+    height: 60%;
+
+    margin-left: 15px;
+    cursor: pointer;
+}
+
+.cashier{
+    background: #04ad38;
+    color: white;
+
+    padding: 5px 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: end;
+    align-content: space-evenly;
+    align-items: center;
+
+    transition: opacity .3s;
+}
+
+.cashier:hover{
+    opacity: 0.7;
+}
+
+.dolar{
+    width: 22px;
+    height: 22px;
+    margin: 5px;
+}
+
+.cashier-label{
+    display: flex;
+    align-items: center;
+    margin: 5px;
+}
+
+.balance{
+    padding: 5px 10px;
+    background: #1d202d;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    transition: background .3s;
+}
+
+.balance:hover{
+
+    background: #2c2f44;
+}
+
+.hide{
+    margin: 0 5px;
+}
+
+.balance-label-container{
+    display: flex;
+    flex-direction: column;
+
+    color: white;
+
+    margin-bottom: 5px;
+    margin-left: 15px;
+    margin-right: 15px;
+}
+
+.balance-label{
+    margin-top:3px;
+    font-size: 13px;
+    color: #797e90;
+}
+
+.balance-amount{
+    font-size: 18px;
+}
+
+.user{
+    display: flex;
+    align-items: center;
+
+    background: #1d202d;
+
+    padding: 6px 0;
+    cursor: pointer;
+}
+
+.user:hover{
+    background: #2c2f44;
+}
+
+.avatar{
+
+}
+
+.other-things-container{
+    display: flex;
+    flex-direction: column;
+
+    margin-right: 15px;
+    margin-left: 10px;
+    margin-bottom: 3px;
+}
+
+.username{
+    color: white;
+    margin-bottom: 5px;
+}
+
+.chest-container{
+    display: flex;
+}
+
+.chest-img{
+    margin-right: 5px;
+}
+
+.chest-label{
+    color: #d98936;
+}
+
+@media only screen and (max-width: 950px) {
+    .cashier-label{
+        display: none;
+    }
+
+    .balance-label-container{
+        display: none;
+    }
+
+    .other-things-container{
+        display: none;
+    }
+
+    .pritem{
+        font-size: 10px;
+    }
+}

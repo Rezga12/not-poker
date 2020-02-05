@@ -19,11 +19,10 @@ namespace Lobby.Controllers
         public SessionInfoModel Post([FromBody]LoginModel model)
         {
             HttpContext.Session.SetString("username", model.Username);
-            Console.WriteLine(123);
             
             var result = new SessionInfoModel()
             {
-                Id = model.Username+model.Username,//HttpContext.Session.Id,
+                Id = model.Username,//HttpContext.Session.Id,
                 SessionExists = true,
                 Success = true,
             };
@@ -45,10 +44,10 @@ namespace Lobby.Controllers
         }
         
         // GET
-        [HttpGet]
+        /*[HttpGet]
         public SessionInfoModel Get()
         {    
-            var result = new SessionInfoModel();
+            /*var result = new SessionInfoModel();
             var username = HttpContext.Session.GetString("username");
             
             if (!(username is null))
@@ -58,7 +57,7 @@ namespace Lobby.Controllers
                 result.Success = true;
             }
 
-            return result;
-        }
+            return result;*/
+        //}
     }
 }

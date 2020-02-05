@@ -3,13 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <title>Lobby</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/poker-options.css">
+    <link rel="stylesheet" href="styles/garbage-info.css">
+    <link rel="stylesheet" href="styles/big-container.css">
     <script src="lib/signalr.min.js"></script>
-    <script src="scripts/lobby.js"></script>
-    <link rel="stylesheet" href="styles/lobby.css">
 </head>
 <body>
-    <div class = 'container' id = 'container'>
-    
+    <div class="header">
+        <div class="logo-container">
+            <img class="logo" src="assets/logo.png" width="" height="" border="0" alt="">
+        </div>
+        <div class="prmenu">
+            <div class="pritem lower-left-border practive">POKER</div>
+            <div class="pritem">CASINO</div>
+            <div class="pritem">P2P</div>
+            <div class="pritem lower-right-border">SPORT</div>
+        </div>
+        <div class="left-bar">
+            <div class="cashier header-button">
+                <img class="dolar" src="assets/cashier.png" />
+                <div class="cashier-label">CASHIER</div>
+
+            </div>
+            <div class="balance header-button">
+                <img class='hide' src="assets/hide.png">
+                <div class="balance-label-container">
+                    <div class="balance-label">balance</div>
+                    <div class="balance-amount">1234$</div>
+                </div>
+            </div>
+            <div class="user header-button">
+                <img class="avatar" src="assets/user.png" />
+                <div class="other-things-container">
+                    <div class="username">Rezga</div>
+                    <div class="chest-container">
+                        <img class="chest-img" src="assets/chest.png" />
+                        <div class="chest-label">CHEST</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="poker-option-container">
+        <div class="cash poker-option-button">Cash</div>
+        <div class="sit-and-go poker-option-button">Sit & Go</div>
+        <div class="spin-and-go poker-option-button">Spin & Go</div>
+        <div class="tournament poker-option-button">Tournament</div>
+    </div>
+
+    <div class="big-container">
+        <div class="table-list-container">
+            <div class="table-list-header">
+                <div class="table-list-header-item">Name</div>
+                <div class="table-list-header-item">Game</div>
+                <div class="table-list-header-item">Stakes</div>
+                <div class="table-list-header-item">Players</div>
+            </div>
+            <div class="table-list-content" id="container">
+                
+            </div>
+        </div>
+        <div class="garbage-info">
+            <div class="player-list-garbage">
+                <div class="player-list-header">
+                    <div class="player-list-player-list">Player List</div>
+                    <div class="player-list-waiting">Waiting(3)</div>
+                </div>
+                <div class="player-list-titles">
+                    <div>Player</div>
+                    <div>Country</div>
+                    <div>Stacks</div>
+                </div>
+                <div class="player-list">
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="./assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="./assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                    <div class="player-list-item">
+                        <div class="item item-player">User_123</div>
+                        <div class="item item-country">
+                            <img src="assets/flag.png" />
+                        </div>
+                        <div class="item item-stacks">35.90$</div>
+                    </div>
+                </div>
+            </div>
+            <div class="play-spectate-garbage undisplayed" id="play-spectate">
+                <div class="play-button button" id="play-button">PLAY</div>
+                <div class="spectate-button button">SPECTATE</div>
+            </div>
+        </div>
     </div>
 </body>
+<script src="scripts/my-lobby.js?v=rezobezo"></script>
 </html>

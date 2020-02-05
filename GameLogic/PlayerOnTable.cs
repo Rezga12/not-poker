@@ -70,7 +70,7 @@ namespace GameLogic
             
             TurnTimer = new Timer()
             {
-                Interval = Hand.TimeForTurn,
+                Interval = Seat.Table.TimeToAct,
                 AutoReset = false,
             };
             
@@ -282,7 +282,7 @@ namespace GameLogic
 
         public long GetTimeToAct()
         {
-            var result = Hand.TimeForTurn - _stopwatch.ElapsedMilliseconds;
+            var result = Seat.Table.TimeToAct- _stopwatch.ElapsedMilliseconds;
             return result < 0 ? 0 : result;
         }
 

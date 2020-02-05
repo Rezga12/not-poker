@@ -18,8 +18,6 @@ namespace GameLogic
         
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
-        
-        
 
         public delegate void NextRoundHandler();
 
@@ -29,8 +27,8 @@ namespace GameLogic
 
         public event NextRoundHandler NextRoundEvent;
         public event ApplyOnActivePlayer ZeroChipsEvent;
-        
-        
+
+        public event ApplyOnActivePlayer StandFromSeatEvent;
 
         public int Id { get; }
         
@@ -68,7 +66,7 @@ namespace GameLogic
             Name = name;
             PokerGame = gameType;
             Seats = GetInitializedSeats(maxSeats);
-            TimeToAct = 30000;
+            TimeToAct = 15000;
 
             this.minBigBlindsToSit = minBigBlindsToSit;
             this.maxBigBlindsToSit = maxBigBlindsToSit;
@@ -151,6 +149,8 @@ namespace GameLogic
                 {
                     var seat = playerOnTable.Seat;
                     seat.EmptySeat();
+                    Console.WriteLine("leaving table for this user");
+                    StandFromSeatEvent?.Invoke(playerOnTable);
                     return;
                 }
                 else if (playerOnTable.ChipAmount == 0)

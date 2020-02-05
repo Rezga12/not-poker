@@ -38,8 +38,15 @@ namespace Lobby
                 {
                     builder.AllowAnyHeader()
                         .AllowAnyMethod()
-                        .WithOrigins("http://localhost:3000","http://192.168.1.182:3000","http://192.168.1.182:3000", "http://192.168.1.150", "http://192.168.1.182")
-                        .AllowCredentials();
+                        /*.WithOrigins("http://poker-dev.betsolutions.com",
+                            "http://localhost:5000",
+                            "http://192.168.1.182:3000",
+                            "http://192.168.1.182:3000", 
+                            "http://192.168.1.245:5000",
+                            "http://192.168.1.245", 
+                            "http://192.168.1.243")*/
+                        .AllowAnyOrigin();
+                        //.AllowCredentials();
                 });
             });
             
@@ -67,7 +74,7 @@ namespace Lobby
             
             app.UseCors(DefaultPolicyName);
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseRouting();
 

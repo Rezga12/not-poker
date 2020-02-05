@@ -1,0 +1,165 @@
+﻿.garbage-info{
+
+    display:flex;
+    flex-direction: column;
+}
+
+.player-list-garbage{
+
+    display: flex;
+    flex-direction: column;
+
+
+    height: 70%;
+}
+
+.player-list-header{
+
+    display: flex;
+    justify-content: space-evenly;
+
+    height: 15%;
+
+    cursor: pointer;
+
+}
+
+.player-list-player-list{
+    width: 50%;
+
+    background: #1d202d;
+
+    border-radius: 10px 0 0 0 ;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #f1f1f1;
+    cursor: pointer;
+}
+
+.player-list-waiting{
+    background: #171a25;
+    width: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #454a5a;
+
+    border-radius: 0 10px 0 0 ;
+}
+
+.player-list-titles{
+    background: #1d202d;
+    height:10%;
+
+    color: #767a8d;
+    font-size: 13px;
+
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.player-list{
+    height: 80%;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.play-spectate-garbage{
+    margin-top: 20px;
+    background: #1d202d;
+    flex-grow: 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+
+    border-radius: 10px;
+}
+
+.play-button{
+    background: #04ad38;
+}
+
+.spectate-button{
+    background: #313646;
+}
+
+.button{
+    width: 90%;
+    height: 30%;
+    border-radius: 30px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: white;
+
+    cursor: pointer;
+
+    transition: opacity .3s;
+}
+
+.button:hover{
+    opacity: .7;
+}
+
+.player-list-item{
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+
+    color: #f6f6f6;
+
+    background: #242735;
+    flex:1;
+    font-size: 15px;
+}
+
+.player-list-item:nth-child(2n){
+    background: #1d202d;
+}
+
+.player-list-item:nth-last-child(1){
+    border-radius: 0 0 10px 10px;
+}
+
+.item{
+    width: 20%;
+
+    display: flex;
+    justify-content: center;
+}
+
+@media only screen and (max-width: 1100px) {
+    .player-list-header{
+        font-size: 12px;
+    }
+
+    .player-list-item{
+        font-size: 12px;
+    }
+}
+
+@media only screen and (max-height: 730px) {
+    .player-list-header{
+        font-size: 12px;
+    }
+
+    .player-list-item{
+        font-size: 12px;
+    }
+}
+
+
+.undisplayed{
+    display: none;
+}

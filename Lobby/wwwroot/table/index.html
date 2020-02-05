@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Poker Demo</title>
+    <script type="text/javascript" src="./js/lib/signalr.js"></script>
+    <script type="text/javascript" src="./js/lib/pixi.js"></script>
+    <script type="text/javascript" src="./js/lib/pixi-sound.js"></script>
+    <script type="text/javascript" src="./js/lib/jquery.js"></script>
+    <script type="text/javascript" src="./js/lib/gsap-core.js"></script>
+
+    <link href="./css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/button-container.css">
+    <link rel="stylesheet" href="css/checkbox.css">
+    <link rel="stylesheet" href="css/css.css">
+    <link rel="stylesheet" href="css/modal.css">
+
+
+
+</head>
+
+<body class="desktop_landscape"
+    style="margin: auto; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;">
+    <div class='modal modal-invisible' id='modal'>
+        <div class='header' id="header">
+            Buy in
+            <svg id='close-button' class='close' xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                viewBox="0 0 24 24">
+                <path
+                    d="M24 20.188l-8.315-8.209 8.2-8.282-3.697-3.697-8.212 8.318-8.31-8.203-3.666 3.666 8.321 8.24-8.206 8.313 3.666 3.666 8.237-8.318 8.285 8.203z" />
+            </svg>
+        </div>
+        <div class='content'>
+            <div class="table-name content-elem">Minnesota III</div>
+            <div class="table-desc content-elem" id="stakes">35,000 - 55,000 No Limit Holdem</div>
+            <div class="chip-desc content-elem">
+                <div class="chip-desc-text">Available Money Chips:</div>
+                <div class="chip-desc-number">100,000</div>
+            </div>
+            <div class="buy-in-container">
+                <div class='buy-in content-elem'>Buy in:</div>
+                <input class='buy-in-amount content-elem' type="number" id="modal-number">
+            </div>
+            <div class='modal-slider-container'>
+                <div class="min-modal button-slider-modal" id="min">min</div>
+                <input class='modal-input slider' id='my-slider-modal' type="range" min=1000 max=25000 />
+                <div class='my-thumb-modal' id="my-thumb-modal">
+                    <div class="my-thumb-cover"></div>
+                </div>
+                <div class="max-modal button-slider-modal" id="max">max</div>
+            </div>
+            <div class="min-max-label-container">
+                <div class="min-label">(35,000)</div>
+                <div class="max-label">(55,000)</div>
+            </div>
+
+            <div class="disabled-row">
+                <div class="disabled-checkbox"></div>
+                Remember my buy in amount
+            </div>
+
+        </div>
+        <div class='footer'>
+            <div class="ok-button modal-button" id="ok-button">OK</div>
+            <div class="cancel-button modal-button" id="cancel-button">CANCEL</div>
+        </div>
+    </div>
+
+    <div class='leave-button' id="leave-table">LEAVE TABLE</div>
+
+    <div class="container" id="main-container">
+
+
+        <div class="game-container" id="game-container">
+            <div class="game">
+                <div class="viewport-wrapper">
+                    <div class='viewport' id="viewport">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="chat-container"></div>
+            <div class="checkbox-container">
+
+                <div class="checkbox-div" id="auto-muck-checkbox">
+                    <div onclick="handleMuckCheck(this)" id='muck' class="my-checkbox my-checkbox-not-checked">
+                        <svg class='svg invisible' enable-background="new 0 0 515.556 515.556"
+                            viewBox="0 0 515.556 515.556" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="m0 274.226 176.549 176.886 339.007-338.672-48.67-47.997-290.337 290-128.553-128.552z" />
+                        </svg>
+                    </div>
+                    Auto Muck
+                </div>
+
+                <div class="checkbox-div" id="sit-out-checkbox">
+                    <div onclick="handleHandCheck(this)" id='hand' class="my-checkbox my-checkbox-not-checked">
+                        <svg class='svg invisible' enable-background="new 0 0 515.556 515.556"
+                            viewBox="0 0 515.556 515.556" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="m0 274.226 176.549 176.886 339.007-338.672-48.67-47.997-290.337 290-128.553-128.552z" />
+                        </svg>
+                    </div>
+                    Sit out Next Hand
+                </div>
+
+                <div class="checkbox-div" id="sit-out-bb-checkbox">
+                    <div onclick="{handleBBCheck(this)}" id='bb' class="my-checkbox my-checkbox-not-checked">
+                        <svg class='svg invisible' enable-background="new 0 0 515.556 515.556"
+                            viewBox="0 0 515.556 515.556" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="m0 274.226 176.549 176.886 339.007-338.672-48.67-47.997-290.337 290-128.553-128.552z" />
+                        </svg>
+                    </div>
+                    <label>Sit out Next BB</label>
+                </div>
+
+
+            </div>
+            <div class="button-container">
+                <div class="unknown-row" id="unknown-row">
+                    <div class="unknown"></div>
+                    <div class="unknown"></div>
+                    <div class="unknown"></div>
+                    <div class="unknown"></div>
+                    <div class="unknown"></div>
+                </div>
+                <div class="range-row" id="range-row">
+                    <div id='minus' class="minus">
+                        <svg class='minus-sign' xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24">
+                            <path d="M0 10h24v4h-24z" /></svg>
+                    </div>
+                    <input min=0 max=100 class='slider' value=0 id='my-slider' type="range" />
+                    <div class="output" id='output'>50</div>
+                    <div class="max-val" id="max-val-label">100</div>
+                    <div class='my-thumb' id="my-thumb">
+                        <div class="my-thumb-cover"></div>
+                    </div>
+
+                    <div id='plus' class="plus">
+                        <svg class='plus-sign' xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24">
+                            <path d="M24 10h-10v-10h-4v10h-10v4h10v10h4v-10h10z" /></svg>
+                    </div>
+                    <input id='number' class='number' type="number" />
+                </div>
+                <div class="button-row" id="button-row">
+                    <div class="button red-button" id="fold">FOLD</div>
+                    <div class="button green-button" id="check">CHECK</div>
+                    <div class="button green-button" id="call">
+                        <div class="call-text" id="call-text">CALL</div>
+                        <div class="call-amount" id="call-amount">123</div>
+                    </div>
+                    <div class="button orange-button" id="raise">RAISE</div>
+                    <div class="button orange-button" id="bet">BET</div>
+                    <div class="button red-button" id="muck-button">MUCK</div>
+                    <div class="button green-button" id="show-cards-button">SHOW</div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script src="./js/init.js?v=rezo" type="module"></script>
+
+</body>
+
+<script src="js/UI/checkbox.js?v=rezo"></script>
+<script src="js/UI/input.js?v=rezo"></script>
+<script src="js/UI/modal.js?v=rezo"></script>
+<script src="js/UI/publicmethods.js?v=rezo"></script>
+
+</html>

@@ -1,0 +1,67 @@
+﻿@font-face {
+    font-family: myFirstFont;
+    src: url('../fonts/bpg_banner_caps_alpha.ttf');
+}
+
+.poker-option-container{
+    margin-top: 20px;
+
+    height: 80px;
+
+    display: flex;
+    align-items: center;
+
+    margin-left: 1%;
+}
+
+
+
+.poker-option-button{
+    border: 1px solid #2a2e3b;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70%;
+
+    border-radius: 30px;
+
+    width: 150px;
+    margin: 0 10px;
+
+    font-family: myFirstFont, serif;
+    font-size: 17px;
+
+    cursor: pointer;
+
+    color: #818a94;
+
+    transition: background .3s, color .3s;
+}
+
+.poker-option-button:nth-child(1){
+    margin-left: 2%;
+}
+
+.poker-option-button:nth-child(1){
+    background: #2a2e3b;
+    color: #ffcc00;
+}
+
+.poker-option-button:hover{
+    background: #2a2e3b;
+    color: #ffcc00;
+}
+
+@media only screen and (max-width: 950px) {
+    .poker-option-container{
+        height: 50px;
+    }
+
+    .poker-option-button{
+        width: 90px;
+        margin: 0 5px;
+
+        font-size: 12px;
+    }
+}
