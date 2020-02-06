@@ -1,5 +1,5 @@
-import { Chip } from "./Chip.js?v=rezo";
-import { Resources } from "../Resources.js?v=rezo";
+import { Chip } from "./Chip.js";
+import { Resources } from "../Resources.js";
 export class ChipAmount extends PIXI.Container {
     constructor(amount) {
         super();

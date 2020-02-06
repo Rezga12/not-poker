@@ -1,6 +1,6 @@
-import { Game } from "./Game.js?v=rezo";
-import { GameEvent } from "../Constants/Events.js?v=rezo";
-import { Resources } from "./Resources.js?v=rezo";
+import { Game } from "./Game.js";
+import { GameEvent } from "../Constants/Events.js";
+import { Resources } from "./Resources.js";
 export class Loader {
     constructor() {
         this.app = new PIXI.Application({ width: 1920, height: 862, transparent: true });

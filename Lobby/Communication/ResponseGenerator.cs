@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
+using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
@@ -77,6 +79,40 @@ namespace Lobby.Communication
             {
                 activePlayerSeat = table.CurrentHand.PlayerToAct?.Seat.Number ?? 0;
             }
+
+            var isSitOut = false;
+            var currentCombination = Combination.None;
+            var isReserving = false;
+            
+            foreach (var seat in table.Seats)
+            {
+                if (seat.Status == SeatState.IsOccupied)
+                {
+                    if (seat.PlayerOnTable?.Player.Id == playerId)
+                    {
+                        isSitOut = true;
+                        currentCombination = seat.PlayerOnTable?.Combination ?? Combination.None;
+                        isReserving = seat.Status == SeatState.IsReserved;
+                        break;
+                    }
+                }
+            }
+
+            var winnerList = new List<string>();
+            if (table.CurrentHand != null)
+            {
+                foreach (var pot in table.CurrentHand.Pots)
+                {
+                    if (pot.Winners.Count > 0)
+                    {
+                        foreach (var player in pot.Winners)
+                        {
+                            winnerList.Add(player.Player.Nickname);
+                        }
+                    }
+                }
+            }
+            
             
             var result = new TableInfoModel()
             {    
@@ -99,6 +135,10 @@ namespace Lobby.Communication
                              table.CurrentHand?.PlayerToAct.Player.Id == playerId,
                 TimeToAct = table.CurrentHand?.TimeToAct() ?? 0,
                 MaxTimeToAct = table.TimeToAct,
+                IsPlayerSittingOut = isSitOut,
+                Winners = winnerList,
+                Combination = currentCombination,
+                IsReserving = isReserving,
             };
 
             if (table.CurrentHand != null)

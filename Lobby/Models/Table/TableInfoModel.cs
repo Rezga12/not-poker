@@ -8,6 +8,8 @@ namespace Lobby.Models
     {
         public bool IsSitting { get; set; }
         
+        public bool IsReserving { get; set; }
+        
         public int Id { get; set; }
         
         public string Name { get; set; }
@@ -42,5 +44,10 @@ namespace Lobby.Models
         public long TimeToAct { get; set; }
 
         public long MaxTimeToAct { get; set; }
+        
+        public bool IsPlayerSittingOut { get; set; }
+        public List<string> Winners { get; set; }
+        public Combination Combination { get; set; }
+        
     }
 }

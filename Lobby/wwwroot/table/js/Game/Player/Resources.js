@@ -1,4 +1,4 @@
-import { baseURL, soundExtension } from "../GameConfig.js?v=rezo1";
+import { baseURL, soundExtension } from "../GameConfig?v=rezo4";
 export class Resources {
     ;
     static setupTextures() {

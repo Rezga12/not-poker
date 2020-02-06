@@ -42,23 +42,35 @@ function handleTableList(tableList) {
     
     tableList.forEach(table => {
         let activeCount = 0;
+        let userSitting = false;
         table.seats.forEach(seat => {
             activeCount += seat.status !== 1 ? 1 : 0;
+            if(seat.player.name === sessionId){
+                userSitting = true;
+            }
         });
+        
         
         const markup = `<div class="list-item" id="table${table.id}" onclick="tableClickHandler(${table.id})">
                             <div class="list-item-item">${table.name}</div>
                             <div class="list-item-item">No Limit Texas Hold'em</div>
-                            <div class="list-item-item">$${table.smallBlindAmount} / $${table.bigBlindAMount}</div>
+                            <div class="list-item-item">$${((table.smallBlindAmount)/100).toFixed(2)} / $${((table.bigBlindAMount)/100).toFixed(2)}</div>
                             <div class="list-item-item">${activeCount} / ${table.seats.length}</div>
                         </div>`;
-        console.log(table);
+        // console.log(table);
         
         container.innerHTML += markup;
+
+        if(userSitting){
+            //console.log();
+            const id = `table${table.id}`;
+            const element = document.getElementById(id);
+            element.style.pointerEvents = 'none';
+            element.style.opacity = '0.5';
+        }
+        
     });
 }
-
-
 
 function findGetParameter(parameterName) {
     let result = null,

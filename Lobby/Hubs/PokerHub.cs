@@ -12,13 +12,17 @@ using Lobby.Models;
 using Lobby.Models.Game;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
+using Timer = System.Timers.Timer;
 
 namespace Lobby.Hubs
 {
     public class PokerHub : Hub
     {
         public async Task<TableInfoModel> JoinTable(TableInfoRequestModel tableInfoRequest)
-        {
+        {    
+            
+            Console.WriteLine("Join Table " + tableInfoRequest.TableId);
+            
             var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
@@ -348,6 +352,8 @@ namespace Lobby.Hubs
                 }
                 else if (connectedPlayer.Seat.Table.TableState == TableState.WaitingGame)
                 {
+                    Timer timer = new Timer();
+                    
                     connectedPlayer.Seat.EmptySeat();
                 }
                 else

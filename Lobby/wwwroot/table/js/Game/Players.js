@@ -1,4 +1,4 @@
-import { PlayerItem } from "./PlayerItem.js?v=rezo";
+import { PlayerItem } from "./PlayerItem?v=rezo4";
 export class Players extends PIXI.Container {
     constructor() {
         super();

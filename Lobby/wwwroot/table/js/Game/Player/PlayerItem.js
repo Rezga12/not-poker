@@ -1,6 +1,6 @@
-import { Resources } from "../Resources.js?v=rezo";
-import { Card } from "../Cards/Card.js?v=rezo";
-import { PlayerSeatState } from "../../Constants/States.js?v=rezo";
+import { Resources } from "../Resources.js";
+import { Card } from "../Cards/Card.js";
+import { PlayerSeatState } from "../../Constants/States.js";
 export class PlayerItem extends PIXI.Container {
     constructor(props) {
         super();
@@ -11,6 +11,7 @@ export class PlayerItem extends PIXI.Container {
             this.vacantLabel.alpha = 1;
         };
         this.onPassiveClick = (ev) => {
+            ev.stopPropagation();
             this.emit("passiveClick", this);
         };
         this.x = props[0];
@@ -31,6 +32,17 @@ export class PlayerItem extends PIXI.Container {
         this.vacantLabel = new PIXI.Sprite(Resources.images["playerBT" + this.seatType].texture).setTransform(34 - this.seatType * 27, 22);
         this.vacantLabel.interactive = true;
         this.emptyLabel = new PIXI.Sprite(Resources.images["playerEL" + this.seatType].texture).setTransform(34 - this.seatType * 27, 22);
+        this.reservedText = new PIXI.Text("Reserved", { fill: 0xaeb5d6, fontFamily: "Arial", fontSize: 25, fontStyle: "bold" });
+        this.loadingSign = new PIXI.Sprite(Resources.images["playerReservedLoading"].texture);
+        this.reservedText.anchor.set(0.5, 0.5);
+        if (this.seatType == 1) {
+            this.loadingSign.setTransform(34 - this.seatType * 27 + 19, 22 + 18);
+            this.reservedText.setTransform(34 - this.seatType * 27 + 180, 22 + 43);
+        }
+        else {
+            this.loadingSign.setTransform(34 - this.seatType * 27 + 269, 22 + 18);
+            this.reservedText.setTransform(34 - this.seatType * 27 + 107, 22 + 43);
+        }
         this.cardContainer = new PIXI.Container().setTransform(37 - this.seatType * 27, -50);
         this.timer = new PlayerTimer();
     }
@@ -46,6 +58,9 @@ export class PlayerItem extends PIXI.Container {
                 break;
             case PlayerSeatState.Occupied:
                 this.setStateOccupied(seatCommand.data);
+                break;
+            case PlayerSeatState.Reserved:
+                this.setStateReserved(seatCommand.data);
                 break;
             default:
                 console.log("unknown seat status " + seatCommand);
@@ -65,18 +80,22 @@ export class PlayerItem extends PIXI.Container {
         this.vacantLabel.on("mouseover", this.onPassiveOver);
         this.vacantLabel.on("mouseout", this.onPassiveOut);
         this.vacantLabel.on("click", this.onPassiveClick);
+        this.vacantLabel.on("touchstart", this.onPassiveClick);
     }
     disableVacant() {
         this.vacantLabel.cursor = "arrow";
         this.vacantLabel.off("mouseover");
         this.vacantLabel.off("mouseout");
         this.vacantLabel.off("click");
+        this.vacantLabel.off("touchstart");
     }
     setStateEmpty() {
         this.cardContainer.removeChildren();
         this.disableVacant();
         this.removeChild(this.occupiedLabel);
         this.removeChild(this.vacantLabel);
+        this.removeChild(this.loadingSign);
+        this.removeChild(this.reservedText);
         this.addChild(this.emptyLabel);
     }
     setStateVacant() {
@@ -84,6 +103,8 @@ export class PlayerItem extends PIXI.Container {
         this.enableVacant();
         this.removeChild(this.occupiedLabel);
         this.removeChild(this.emptyLabel);
+        this.removeChild(this.loadingSign);
+        this.removeChild(this.reservedText);
         this.addChild(this.vacantLabel);
     }
     setStateOccupied(player) {
@@ -91,7 +112,18 @@ export class PlayerItem extends PIXI.Container {
         this.setPlayerCards(player.holeCards);
         this.nameTextfield.text = player.name;
         this.removeChild(this.vacantLabel);
+        this.removeChild(this.loadingSign);
+        this.removeChild(this.reservedText);
         this.addChild(this.cardContainer, this.occupiedLabel);
+    }
+    setStateReserved(player) {
+        this.cardContainer.removeChildren();
+        this.disableVacant();
+        this.removeChild(this.occupiedLabel);
+        this.removeChild(this.vacantLabel);
+        this.addChild(this.emptyLabel);
+        this.addChild(this.loadingSign);
+        this.addChild(this.reservedText);
     }
     setPlayerCards(cards) {
         this.cardContainer.removeChildren();

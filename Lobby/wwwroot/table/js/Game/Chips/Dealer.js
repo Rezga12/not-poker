@@ -1,4 +1,4 @@
-import { Resources } from "../Resources.js?v=rezo";
+import { Resources } from "../Resources.js";
 export class Dealer extends PIXI.Container {
     constructor() {
         super();

@@ -1,4 +1,4 @@
-import { PlayerChipAmount } from "./PlayerChipAmount.js?v=rezo";
+import { PlayerChipAmount } from "./PlayerChipAmount?v=rezo4";
 export class PlayerChips extends PIXI.Container {
     constructor() {
         super();

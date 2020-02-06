@@ -1,5 +1,5 @@
-import { serverURL } from '../Game/GameConfig.js?v=rezo3';
-import { ServerEvent } from '../Constants/Events.js?v=rezo3';
+import { serverURL } from '../Game/GameConfig.js';
+import { ServerEvent } from '../Constants/Events.js';
 export class Connector extends PIXI.utils.EventEmitter {
     constructor() {
         super();
@@ -23,7 +23,7 @@ export class Connector extends PIXI.utils.EventEmitter {
             var loginSuccess = () => {
                 this.connection.invoke("JoinTable", {
                     "SessionId": this.sessionID,
-                    "TableId": 1,
+                    "TableId": parseInt(this.getQueryVariable("tableId")),
                 }).then((tableInfo) => {
                     this.emit(ServerEvent.Connect, tableInfo);
                 });
@@ -50,12 +50,13 @@ export class Connector extends PIXI.utils.EventEmitter {
         //     "success": this.onAjaxResponse
         // });
         this.connection = new signalR.HubConnectionBuilder()
-            .withUrl("/PokerHub")
+            .withUrl("/PokerHub") //"http://" + this.url + 
             .configureLogging(signalR.LogLevel.Information)
             .build();
         this.connection.on("TableInfoUpdate", tableInfo => this.emit(ServerEvent.TableInfoUpdate, tableInfo));
         this.connection.on("TableListUpdate", tableListInfo => this.emit(ServerEvent.TableListUpdate, tableListInfo));
         this.connection.on("YourTurn", turnNotification => this.emit(ServerEvent.UserTurn, turnNotification));
+        this.connection.on("OnStandUp", () => { this.emit("OnStandUp"); });
         this.connection.start().then(this.onConnect);
     }
     send(method, data, callBack) {

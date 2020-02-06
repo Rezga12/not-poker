@@ -1,5 +1,5 @@
-import { Card } from "./Card.js?v=rezo";
-import { CommunityAmount } from "../Chips/CommunityAmount.js?v=rezo";
+import { Card } from "./Card.js";
+import { CommunityAmount } from "../Chips/CommunityAmount.js";
 export class Community extends PIXI.Container {
     constructor() {
         super();
@@ -14,6 +14,7 @@ export class Community extends PIXI.Container {
             e.x = i * 93;
             this.cardsContainer.addChild(e);
         }
+        this.chipsContainer.removeChildren();
         for (let i = 0; i < info.pots.length; i++) {
             if (info.pots[i] > 0) {
                 var amount = new CommunityAmount(info.pots[i]).setTransform(226, 147);

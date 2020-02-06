@@ -44,11 +44,11 @@ function changeHandler(e) {
 window.changeHandler = changeHandler;
 
 function inputChangeHandler(e) {
-    if (e.target.value === '') {
-        slider.value = 0;
-    } else {
-        slider.value = e.target.value;
-    }
+    // if (e.target.value === '') {
+    //     //     slider.value = 0;
+    //     // } else {
+    //     //     slider.value = e.target.value;
+    //     // }
     changeHandler(e);
 }
 

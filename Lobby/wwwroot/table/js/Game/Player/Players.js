@@ -1,6 +1,6 @@
-import { PlayerItem } from "./PlayerItem.js?v=rezo";
-import { PlayerEvent } from "../../Constants/Events.js?v=rezo";
-import { PlayerSeatState, SeatStatus } from "../../Constants/States.js?v=rezo";
+import { PlayerItem } from "./PlayerItem.js";
+import { PlayerEvent } from "../../Constants/Events.js";
+import { PlayerSeatState, SeatStatus } from "../../Constants/States.js";
 export class Players extends PIXI.Container {
     constructor() {
         super();
@@ -51,6 +51,8 @@ export class Players extends PIXI.Container {
                 state = PlayerSeatState.Occupied;
                 break;
             case SeatStatus.Reserved:
+                data = seatState.player;
+                state = PlayerSeatState.Reserved;
                 break;
         }
         playerItem.setSeatState({ state: state, data: data });

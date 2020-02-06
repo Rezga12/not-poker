@@ -1,8 +1,8 @@
-import { PlayerChipAmount } from "./PlayerChipAmount.js?v=rezo";
+import { PlayerChipAmount } from "./PlayerChipAmount.js";
 export class PlayerChips extends PIXI.Container {
     constructor() {
         super();
-        this.betPositions = [{ x: 424, y: 475 }, { x: 696, y: 288 }, { x: 1123, y: 288 }, { x: 1492, y: 475 }, { x: 1123, y: 595 }, { x: 696, y: 595 }];
+        this.betPositions = [{ x: 424, y: 475 }, { x: 696, y: 288 }, { x: 1123, y: 288 }, { x: 1472, y: 475 }, { x: 1123, y: 595 }, { x: 696, y: 595 }];
         this.betAmounts = [];
         this.setupBetAmounts();
         // var i = 0

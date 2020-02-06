@@ -2,7 +2,8 @@ export var PlayerSeatState;
 (function (PlayerSeatState) {
     PlayerSeatState[PlayerSeatState["Empty"] = 0] = "Empty";
     PlayerSeatState[PlayerSeatState["Vacant"] = 1] = "Vacant";
-    PlayerSeatState[PlayerSeatState["Occupied"] = 2] = "Occupied";
+    PlayerSeatState[PlayerSeatState["Reserved"] = 2] = "Reserved";
+    PlayerSeatState[PlayerSeatState["Occupied"] = 3] = "Occupied";
 })(PlayerSeatState || (PlayerSeatState = {}));
 export var SeatStatus;
 (function (SeatStatus) {

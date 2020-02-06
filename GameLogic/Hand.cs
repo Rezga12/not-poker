@@ -456,8 +456,6 @@ namespace GameLogic
                     winner.IsWinner = true;
                 }
             }
-
-            
         }
 
         private void CashOutWinners()

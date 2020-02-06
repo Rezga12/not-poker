@@ -1,4 +1,4 @@
-import { baseURL, soundExtension } from "./GameConfig.js?v=rezo1";
+import { baseURL, soundExtension } from "./GameConfig.js";
 export class Resources {
     ;
     static setupTextures() {
@@ -17,6 +17,7 @@ Resources.imageManifest = {
         { url: "playerEL0.png", name: "playerEL0" },
         { url: "playerEL1.png", name: "playerEL1" },
         { url: "playerEmpty.png", name: "playerEmpty" },
+        { url: "playerReservedLoading.png", name: "playerReservedLoading" },
         { url: "dealer.png", name: "dealer" },
         { url: "betAmountBG.png", name: "betAmountBG" },
         { url: "betAmountSuffix.png", name: "betAmountSuffix" },

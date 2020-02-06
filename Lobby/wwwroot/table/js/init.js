@@ -1,4 +1,4 @@
-import { Loader } from "./Game/Loader.js?v=rezo";
+import { Loader } from "./Game/Loader.js";
 var loader;
 document.body.onload = function () {
     loader = new Loader();

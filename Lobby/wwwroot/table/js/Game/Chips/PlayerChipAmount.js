@@ -1,4 +1,4 @@
-import { ChipAmount } from "./ChipAmount.js?v=rezo";
+import { ChipAmount } from "./ChipAmount.js";
 export class PlayerChipAmount extends ChipAmount {
     constructor(amount) {
         super(amount);

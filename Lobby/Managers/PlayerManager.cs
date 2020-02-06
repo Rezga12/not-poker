@@ -25,7 +25,7 @@ namespace Lobby.Managers
 
         public Player GetPlayer(int playerId)
         {
-            return Players[playerId];
+            return Players.TryGetValue(playerId, out var player) ? player : null;
         }
 
         public List<Player> GetPlayerList()

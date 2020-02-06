@@ -1,7 +1,7 @@
-.button-container{
+.button-container {
     background: #252d37;
     box-sizing: border-box;
-    width:41%;
+    width: 41%;
     margin-left: .6%;
 
     margin-right: 1%;
@@ -12,10 +12,10 @@
     position: relative;
 }
 
-.unknown-row{
+.unknown-row {
     height: 25%;
 
-    display: flex;
+    display: none;
     flex-direction: row;
     position: relative;
     width: 97%;
@@ -23,7 +23,7 @@
     align-items: center;
 }
 
-.unknown{
+.unknown {
     position: relative;
     background: #333d48;
     width: 20%;
@@ -33,47 +33,32 @@
     border-radius: 20px;
 }
 
-.range-row{
-    height:25%;
+.range-row {
+    height: 25%;
 
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-evenly;
     flex-direction: row;
 }
 
-.slider{
-    -webkit-appearance: none; /* Hides the slider so that custom slider can be made */
-    -moz-appearance: none;
-    width: 80%; /* Specific width is required for Firefox. */
-    background: transparent; /* Otherwise white in Chrome */
-    height: 11px;
-    cursor: pointer;
-    overflow: hidden;
+.slider {
+    /*-webkit-appearance: none;*/
+    /* Hides the slider so that custom slider can be made */
+    /*-moz-appearance: none;*/
+    width: 80%;
+    /* Specific width is required for Firefox. */
+    /*background: transparent;*/
+    /* Otherwise white in Chrome */
+    
 }
-
-.slider::-webkit-slider-thumb{
-     -webkit-appearance: none;
-
-     box-shadow: -350px 0 0 350px rgb(206, 132, 31);
-     border: 2px solid #333d48;
-     height: 12px;
-     width: 12px;
-     border-radius: 15px;
-
-     background: #323133;
-     box-sizing: border-box;
-     cursor: pointer;
-
-     margin-top: -6px;
- }
-
-.slider::-moz-range-thumb{
-    -moz-appearance: none;
+/*
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
 
     box-shadow: -350px 0 0 350px rgb(206, 132, 31);
     border: 2px solid #333d48;
-    height:12px;
+    height: 12px;
     width: 12px;
     border-radius: 15px;
 
@@ -84,11 +69,27 @@
     margin-top: -6px;
 }
 
-.slider:focus{
+.slider::-moz-range-thumb {
+    -moz-appearance: none;
+
+    box-shadow: -350px 0 0 350px rgb(206, 132, 31);
+    border: 2px solid #333d48;
+    height: 12px;
+    width: 12px;
+    border-radius: 15px;
+
+    background: #323133;
+    box-sizing: border-box;
+    cursor: pointer;
+
+    margin-top: -6px;
+}
+
+.slider:focus {
     outline: none;
 }
 
-.slider::-webkit-slider-runnable-track{
+.slider::-webkit-slider-runnable-track {
     width: 100%;
     height: 3px;
     cursor: pointer;
@@ -99,7 +100,7 @@
     border-radius: 5px;
 }
 
-.slider::-moz-range-track{
+.slider::-moz-range-track {
     width: 100%;
     height: 3px;
     cursor: pointer;
@@ -109,7 +110,10 @@
     border-radius: 5px;
 }
 
-.my-thumb{
+*/
+ 
+
+.my-thumb {
     position: absolute;
     width: 15px;
     height: 15px;
@@ -119,12 +123,12 @@
     cursor: pointer;
     border-radius: 20px;
 
-    display: flex;
+    display: none;
     justify-content: center;
     align-items: center;
 }
 
-.my-thumb-cover{
+.my-thumb-cover {
     position: absolute;
 
     background: linear-gradient(180deg, #2a2f37, #424e5a);
@@ -136,7 +140,7 @@
 
 }
 
-.minus{
+.minus {
     width: 12px;
     height: 12px;
 
@@ -155,19 +159,19 @@
     border-radius: 2px;
 }
 
-.minus-sign{
+.minus-sign {
     fill: #8fa5af;
     width: 50%;
     height: 80%;
 }
 
-.plus-sign{
+.plus-sign {
     fill: #8fa5af;
     width: 60%;
     height: 60%;
 }
 
-.plus{
+.plus {
     font-size: 80%;
     width: 12px;
     height: 12px;
@@ -184,19 +188,20 @@
 
     border-radius: 2px;
 }
+
 .buy-in-amount::-webkit-inner-spin-button,
 .buy-in-amount::-webkit-outer-spin-button,
 .number::-webkit-inner-spin-button,
-.number::-webkit-outer-spin-button{
+.number::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
 input[type=number] {
-    -moz-appearance:textfield;
+    -moz-appearance: textfield;
 }
 
-.number{
+.number {
     width: 8%;
     border-radius: 2px;
 
@@ -212,35 +217,35 @@ input[type=number] {
     color: #e2ddd3;
 }
 
-.output{
+.output {
     font-size: 8px;
-    top:24%;
+    top: 24%;
     position: absolute;
     color: rgb(206, 132, 31);
 }
 
-.max-val{
+.max-val {
     font-size: 10px;
-    top:24%;
-    left:85%;
+    top: 24%;
+    left: 85%;
     position: absolute;
     color: rgb(219, 219, 219);
 }
 
-.button-row{
+.button-row {
     flex-grow: 2;
 
-    display: flex;
+    display: none;
     justify-content: space-between;
     align-items: center;
     flex-direction: row;
 }
 
-.button{
+.button {
     margin-left: 10px;
     margin-right: 10px;
 
-    width:30%;
+    width: 30%;
     height: 80%;
 
     border-radius: 5px;
@@ -256,54 +261,54 @@ input[type=number] {
     cursor: pointer;
 }
 
-.red-button{
+.red-button {
     background: radial-gradient(ellipse at top, #f22121, transparent),
-                #bf0606;
+        #bf0606;
     box-shadow: inset #ff706f 0 2px 0 0;
 }
 
-.red-button:hover{
+.red-button:hover {
     background: radial-gradient(ellipse at top, #ff1723, transparent),
-    #fc1a23;
+        #fc1a23;
     box-shadow: inset #ff4144 0 2px 0 0;
 
     height: 75%;
 }
 
-.green-button{
-    background: radial-gradient(ellipse at top,  #65eb00, transparent),
-    #44a902;
+.green-button {
+    background: radial-gradient(ellipse at top, #65eb00, transparent),
+        #44a902;
     box-shadow: inset #a1ff5e 0 2px 0 0;
 }
 
-.green-button:hover{
+.green-button:hover {
     background: radial-gradient(ellipse at top, #69ff00, transparent),
-    #57e602;
+        #57e602;
     box-shadow: inset #a1ff5e 0 2px 0 0;
 
     height: 75%;
 }
 
-.orange-button{
-     background: radial-gradient(ellipse at top, #f5b134, transparent),
-     #bb7c03;
-     box-shadow: inset #ffcc6b 0 2px 0 0;
+.orange-button {
+    background: radial-gradient(ellipse at top, #f5b134, transparent),
+        #bb7c03;
+    box-shadow: inset #ffcc6b 0 2px 0 0;
 }
 
-.orange-button:hover{
+.orange-button:hover {
     background: radial-gradient(ellipse at top, #ffb935, transparent),
-    #e89a03;
+        #e89a03;
     box-shadow: inset #ffcc6b 0 2px 0 0;
 
     height: 75%;
 }
 
-.leave-button:hover{
+.leave-button:hover {
     background: #414958;
     color: #d6d6d6;
 }
 
-.leave-button{
+.leave-button {
 
     position: absolute;
     border-radius: 5px;
@@ -313,8 +318,8 @@ input[type=number] {
     width: 10%;
     height: 4%;
 
-    top:10px;
-    left:10px;
+    top: 10px;
+    left: 10px;
 
     z-index: 5000;
 
@@ -327,4 +332,3 @@ input[type=number] {
 
     cursor: pointer;
 }
-

@@ -1,12 +1,12 @@
-import { GameEvent, ServerEvent, PlayerEvent, ButtonEvent } from "../Constants/Events.js?v=rezo";
-import { Players } from "./Player/Players.js?v=rezo";
-import { Connector } from "../Connector/Connector.js?v=rezo";
-import { Keypad } from "./Keypad/Keypad.js?v=rezo";
-import { Resources } from "./Resources.js?v=rezo";
-import { Community } from "./Cards/CommunityCards.js?v=rezo";
-import { Dealer } from "./Chips/Dealer.js?v=rezo";
-import { PlayerChips } from "./Chips/PlayerChips.js?v=rezo";
-import { Modal } from "./User/Modal.js?v=rezo";
+import { GameEvent, ServerEvent, PlayerEvent, ButtonEvent } from "../Constants/Events.js";
+import { Players } from "./Player/Players.js";
+import { Connector } from "../Connector/Connector.js";
+import { Keypad } from "./Keypad/Keypad.js";
+import { Resources } from "./Resources.js";
+import { Community } from "./Cards/CommunityCards.js";
+import { Dealer } from "./Chips/Dealer.js";
+import { PlayerChips } from "./Chips/PlayerChips.js";
+import { Modal } from "./User/Modal.js";
 export class Game extends PIXI.Container {
     constructor() {
         super();
@@ -16,6 +16,20 @@ export class Game extends PIXI.Container {
         this.keypad = new Keypad();
         this.dealer = new Dealer();
         this.playerChips = new PlayerChips();
+        this.pokerHandRank = new PIXI.Text("");
+        this.combination = [
+            'None',
+            'High Card',
+            'One Pair',
+            'Two Pair',
+            'Three Of A Kind',
+            'Straight',
+            'Flush',
+            'Full House',
+            'Four Of A Kind',
+            'Straight Flush',
+            'Royal Flush',
+        ];
         this.onKeypadEvent = (event, data) => {
             switch (event) {
                 case ButtonEvent.Fold:
@@ -84,6 +98,9 @@ export class Game extends PIXI.Container {
     }
     init() {
         var table = new PIXI.Sprite(Resources.images.table.texture).setTransform(291, 177);
+        this.pokerHandRank.anchor.set(0.5, 0.5);
+        this.pokerHandRank.setTransform(1920 / 2, 500);
+        // this.pokerHandRank.visible = false;
         this.players.setTransform(61, 123);
         this.players.on(PlayerEvent.RequestSit, this.onPlayerSeatRequest);
         this.keypad.on(GameEvent.Keypad, this.onKeypadEvent);
@@ -91,6 +108,9 @@ export class Game extends PIXI.Container {
         this.connector.on(ServerEvent.TableInfoUpdate, this.onTableInfoUpdate);
         this.connector.on(ServerEvent.TableListUpdate, this.onTableListpdate);
         this.connector.on(ServerEvent.UserTurn, this.onUserTurn);
+        this.connector.on("OnStandUp", () => {
+            alert("Stand Up");
+        });
         this.connector.login();
         this.addChild(table, this.dealer, this.playerChips, this.players, this.communityCards, this.keypad);
     }
@@ -126,13 +146,32 @@ export class Game extends PIXI.Container {
     onUserRaise() {
     }
     updateTable(e) {
-        console.log("onTableUpdate", e);
+        console.log("onTableInfoUpdate", e);
         this.players.update(e);
         this.dealer.update(e.seats);
         this.playerChips.update(e.seats);
         this.communityCards.update(e);
         this.keypad.update(e.isUserTurn);
+        this.updateWinnersContainer(e.winners);
+        this.updatePokerHandRank(e.combination);
     }
     setGameState(state) {
+    }
+    updateWinnersContainer(winners) {
+        const winnerCont = document.getElementById('winner-continer');
+        winnerCont.innerHTML = '';
+        winners.forEach((winner) => {
+            const name = `<div>${winner}</div>`;
+            winnerCont.innerHTML += name;
+        });
+    }
+    updatePokerHandRank(index) {
+        if (index == 0) {
+            this.pokerHandRank.visible = false;
+        }
+        else {
+            this.pokerHandRank.text = this.combination[index];
+            this.pokerHandRank.visible = true;
+        }
     }
 }

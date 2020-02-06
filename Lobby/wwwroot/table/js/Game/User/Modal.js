@@ -55,10 +55,13 @@ export var Modal;
         modal_number.addEventListener('change', modalInputChangeHandler);
         min.addEventListener('click', minHandler);
         max.addEventListener('click', maxHandler);
+        min.addEventListener('touchstart', minHandler);
+        max.addEventListener('touchstart', maxHandler);
         const offset = slider_modal.getBoundingClientRect().left - slider_modal.parentElement.parentElement.getBoundingClientRect().left;
         thumb_modal.style.cssText = `left: ${offset + (parseInt(slider_modal.value) - parseInt(slider_modal.min)) * (slider_modal.offsetWidth - 12) / (parseInt(slider_modal.max) - parseInt(slider_modal.min))}px`;
         modal_number.value = (parseInt(slider_modal.value) / 100).toFixed(2);
         close_button.onclick = () => {
+            cancelcallback();
             modal.classList.add('modal-invisible');
         };
         cancel_button.onclick = () => {
@@ -78,15 +81,18 @@ export var Modal;
         modal_number.value = (parseInt(slider_modal.value) / 100).toFixed(2);
     }
     function modalInputChangeHandler(e) {
-        if (e.target.value === '') {
-            slider_modal.value = "0";
+        if (e.target.value === '' || parseFloat(e.target.value) * 100 < parseFloat(slider_modal.min)) {
+            slider_modal.value = slider_modal.min;
+        }
+        else if (parseInt(e.target.value) * 100 > parseFloat(slider_modal.max)) {
+            slider_modal.value = slider_modal.max;
         }
         else {
-            slider_modal.value = e.target.value;
+            slider_modal.value = (parseFloat(e.target.value) * 100).toFixed(2);
         }
         const offset = slider_modal.getBoundingClientRect().left - slider_modal.parentElement.parentElement.getBoundingClientRect().left;
         thumb_modal.style.cssText = `left: ${offset + (e.target.value - e.target.min) * (slider_modal.offsetWidth - 12) / (parseInt(slider_modal.max) - parseInt(slider_modal.min))}px`;
-        modal_number.value = slider_modal.value;
+        modal_number.value = (parseInt(slider_modal.value) / 100).toFixed(2);
     }
     function downHandlerModal(e) {
         const newPos = e.clientX - e.target.getBoundingClientRect().x - thumb_modal.offsetWidth / 2;
@@ -95,16 +101,20 @@ export var Modal;
         e.target.value = parseInt(e.target.value) + gap;
         changeHandlerModal(e);
     }
-    function minHandler() {
+    function minHandler(ev) {
         slider_modal.value = slider_modal.min;
         const offset = slider_modal.getBoundingClientRect().left - slider_modal.parentElement.parentElement.getBoundingClientRect().left;
         thumb_modal.style.cssText = `left: ${offset + parseInt(slider_modal.value) * (slider_modal.offsetWidth - 12) / parseInt(slider_modal.max)}px`;
-        modal_number.value = slider_modal.value;
+        modal_number.value = (parseInt(slider_modal.value) / 100).toFixed(2);
+        ev.stopPropagation();
+        ev.preventDefault();
     }
-    function maxHandler() {
+    function maxHandler(ev) {
         slider_modal.value = slider_modal.max;
         const offset = slider_modal.getBoundingClientRect().left - slider_modal.parentElement.parentElement.getBoundingClientRect().left;
         thumb_modal.style.cssText = `left: ${offset + parseInt(slider_modal.value) * (slider_modal.offsetWidth - 12) / parseInt(slider_modal.max)}px`;
-        modal_number.value = slider_modal.value;
+        modal_number.value = (parseInt(slider_modal.value) / 100).toFixed(2);
+        ev.stopPropagation();
+        ev.preventDefault();
     }
 })(Modal || (Modal = {}));

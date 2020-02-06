@@ -153,16 +153,25 @@ namespace GameLogic
                     StandFromSeatEvent?.Invoke(playerOnTable);
                     return;
                 }
-                else if (playerOnTable.ChipAmount == 0)
+                
+                if (playerOnTable.ChipAmount == 0)
                 {
+                    //Console.WriteLine(123);
                     var seat = playerOnTable.Seat;
                     seat.EmptySeat();
-                    seat.ReserveSeat(playerOnTable.Player);
-                    NotifyPlayerAboutReservation(playerOnTable);
+                    //seat.ReserveSeat(playerOnTable.Player);
+                    //NotifyPlayerAboutReservation(playerOnTable);
+                    StandFromSeatEvent?.Invoke(playerOnTable);
+                    
                 }
                 else
                 {
                     // playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+                    var seat = playerOnTable.Seat;
+                    seat.EmptySeat();
+                    //seat.ReserveSeat(playerOnTable.Player);
+                    //NotifyPlayerAboutReservation(playerOnTable);
+                    StandFromSeatEvent?.Invoke(playerOnTable);
                 }
             });
 

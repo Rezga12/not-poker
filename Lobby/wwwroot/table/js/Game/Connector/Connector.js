@@ -1,5 +1,5 @@
-import { serverURL } from '../GameConfig.js?v=rezo1';
-import { ServerEvent } from '../Events/Events.js?v=rezo';
+import { serverURL } from '../GameConfig?v=rezo4';
+import { ServerEvent } from '../Events/Events?v=rezo4';
 export class Connector extends PIXI.utils.EventEmitter {
     constructor() {
         super();
