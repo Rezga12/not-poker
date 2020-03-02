@@ -10,6 +10,7 @@ using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Game;
+using Lobby.Models.Tournamnet;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
 using Timer = System.Timers.Timer;
@@ -124,6 +125,7 @@ namespace Lobby.Hubs
 
         public async Task<List<TableInfoModel>> GetTableInfoList()
         {
+
             return await Task.Run(() =>
                 GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
@@ -330,6 +332,11 @@ namespace Lobby.Hubs
             }
 
             Console.WriteLine("leave Table");
+        }
+
+        public List<TournamentInfoModel> GetTournamentList()
+        {
+            return GameManager.TournamentManager.GetTournamentList().Select(ResponseGenerator.GetTournamentInfo).ToList();
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

@@ -43,10 +43,12 @@
     margin-left: 2%;
 }
 
-.poker-option-button:nth-child(1){
+.poker-option-button-selected{
     background: #2a2e3b;
     color: #ffcc00;
 }
+
+
 
 .poker-option-button:hover{
     background: #2a2e3b;

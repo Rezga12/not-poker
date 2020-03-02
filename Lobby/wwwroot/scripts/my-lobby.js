@@ -1,19 +1,24 @@
 ﻿
 let sessionId = findGetParameter('sessionId');
-let connection;
+let CashConnection;
+let TournamentConnection;
 
-connection = new signalR.HubConnectionBuilder()
+CashConnection = new signalR.HubConnectionBuilder()
     .withUrl("/PokerHub")
     .configureLogging(signalR.LogLevel.Information)
     .build();
 
-connection.start().then(() => {
+CashConnection.start().then(() => {
     console.log("Connected Successfully");
     login();
 
-    connection.on("TableListUpdate",(tableList) => {
+    CashConnection.on("TableListUpdate",(tableList) => {
         handleTableList(tableList);
     });
+
+    tournament.addEventListener('click', () => RequestTournaments());
+    cashButton.addEventListener('click', () => requestTableList())
+    
 });
 
 function login(){
@@ -21,7 +26,7 @@ function login(){
         "SessionId" : sessionId,
     };
 
-    const promise = connection.invoke("Login",loginInfoModel);
+    const promise = CashConnection.invoke("Login",loginInfoModel);
     promise.then((response) => {
         if(response.success){
             loginSuccess();
@@ -30,7 +35,7 @@ function login(){
 }
 
 function loginSuccess(){
-    const invokePromise = connection.invoke("GetTableInfoList");
+    const invokePromise = CashConnection.invoke("GetTableInfoList");
     invokePromise.then((resp) => handleTableList(resp));
 }
 
@@ -50,7 +55,6 @@ function handleTableList(tableList) {
             }
         });
         
-        
         const markup = `<div class="list-item" id="table${table.id}" onclick="tableClickHandler(${table.id})">
                             <div class="list-item-item">${table.name}</div>
                             <div class="list-item-item">No Limit Texas Hold'em</div>
@@ -68,7 +72,6 @@ function handleTableList(tableList) {
             element.style.pointerEvents = 'none';
             element.style.opacity = '0.5';
         }
-        
     });
 }
 
@@ -112,7 +115,48 @@ function tableClickHandler(id){
     
 }
 
+const tournament = document.getElementById('tournament');
+const cashButton = document.getElementById('cash');
+
+let selected = cashButton;
 
 function joinTable(tableId){
     window.open(`table/index.html?username=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+}
+
+function RequestTournaments(){
+    selected.classList.remove('poker-option-button-selected');
+    selected = tournament;
+    selected.classList.add('poker-option-button-selected');
+    CashConnection.invoke('GetTournamentList').then((tournamentList) => {
+        HandleTournamentList(tournamentList);
+    });
+}
+
+function requestTableList(){
+    selected.classList.remove('poker-option-button-selected');
+    selected = cashButton;
+    selected.classList.add('poker-option-button-selected');
+    CashConnection.invoke("GetTableInfoList").then(tableList => {
+        handleTableList(tableList);
+    });
+}
+
+function HandleTournamentList(tournamentList){
+    const container = document.getElementById('container');
+
+    container.innerHTML = '';
+    
+    tournamentList.forEach(tournament => {
+        const markup = `<div class="list-item">
+                            <div class="list-item-item">${tournament.name}</div>
+                            <div class="list-item-item">No Limit Texas Hold'em</div>
+                            <div class="list-item-item">null</div>
+                            <div class="list-item-item">null</div>
+                        </div>`;
+
+        container.innerHTML += markup;
+    });
+
+    
 }

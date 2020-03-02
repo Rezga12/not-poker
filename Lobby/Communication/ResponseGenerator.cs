@@ -5,11 +5,13 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
+using GameLogic.Tournament;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
+using Lobby.Models.Tournamnet;
 
 namespace Lobby.Communication
 {
@@ -51,6 +53,24 @@ namespace Lobby.Communication
             }
 
             return result;
+        }
+
+        public static TournamentPlayerInfoModel GetTournamentPlayerModel(Player player)
+        {
+            return new TournamentPlayerInfoModel()
+            {
+                Name = player.Nickname,
+            };
+        }
+
+        public static TournamentInfoModel GetTournamentInfo(BaseTournament tournament)
+        {
+            return new TournamentInfoModel()
+            {
+                Name = tournament.Name, 
+                Players = tournament.RegisteredPlayers.Select(GetTournamentPlayerModel).ToList(),
+                
+            };
         }
 
         public static SeatInfoModel GetSeatInfoModel(Seat seat, int playerId = -1)

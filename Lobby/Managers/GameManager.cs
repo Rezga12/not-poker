@@ -13,14 +13,15 @@ namespace Lobby.Managers
         public static CommunicationManager CommunicationManager { get; }
 
         public static IHubContext<PokerHub> HubContext { get; set; }
+        
+        public static TournamentManager TournamentManager { get; set; }
 
         static GameManager()
         {
             TableManager = new TableManager();
             PlayerManager = new PlayerManager();
             CommunicationManager = new CommunicationManager();
+            TournamentManager = new TournamentManager();
         }
-
-        
     }
 }
