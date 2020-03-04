@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PokerTournamentLibrary;
 
 namespace GameLogic.Tournament
@@ -15,7 +16,9 @@ namespace GameLogic.Tournament
         public DateTime StartDate { get; set; }        
         public DateTime EndDate { get; set; }
         public int Entries { get; set; }
-        public BuyIn BuyIn { get; set; }
+
+        public int BuyInAmount { get; set; }
+        
         public decimal PrizePool { get; set; }        
         public TournamentSpeed Speed { get; set; }
         public BlindStructure BlindStructure { get; set; }
@@ -32,13 +35,39 @@ namespace GameLogic.Tournament
         // Tourney duration properties
         public decimal TotalPrizePool { get; set; }
 
-        public List<Player> RegisteredPlayers { get; set; }
+        public Dictionary<int, Player> RegisteredPlayers { get; set; }
         
         // public TourneyStack TourneyStack { get; set; }
 
         public BaseTournament()
         {
-            RegisteredPlayers = new List<Player>();
+            RegisteredPlayers = new Dictionary<int, Player>();
+        }
+
+        public bool RegisterPlayer(Player player)
+        {
+            // Cases of failure
+            
+            if (RegisteredPlayers.ContainsKey(player.Id) || player.TotalAmount < BuyInAmount)
+            {
+                return false;
+            }
+            
+            RegisteredPlayers.Add(player.Id, player);
+
+            return true;
+        }
+
+        public bool UnregisterPlayer(Player player)
+        {
+            if (!RegisteredPlayers.ContainsKey(player.Id))
+            {
+                return false;
+            }
+
+            RegisteredPlayers.Remove(player.Id);
+            
+            return true;
         }
     }
     

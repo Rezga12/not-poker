@@ -124,6 +124,10 @@ function joinTable(tableId){
     window.open(`table/index.html?username=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
 }
 
+function openTournament(tournamentId){
+    window.open(`tournament.html?username=${sessionId}&tournamentId=${tournamentId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+}
+
 function RequestTournaments(){
     selected.classList.remove('poker-option-button-selected');
     selected = tournament;
@@ -147,8 +151,10 @@ function HandleTournamentList(tournamentList){
 
     container.innerHTML = '';
     
+    console.log(tournamentList);
+    
     tournamentList.forEach(tournament => {
-        const markup = `<div class="list-item">
+        const markup = `<div class="list-item" onclick="openTournament(${tournament.id})">
                             <div class="list-item-item">${tournament.name}</div>
                             <div class="list-item-item">No Limit Texas Hold'em</div>
                             <div class="list-item-item">null</div>

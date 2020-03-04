@@ -2,7 +2,7 @@
 {
     public class BuyIn
     {
-        decimal Amount { get; set; }
-        long StartingChips { get; set; }
+        public decimal Amount { get; set; }
+        public long StartingChips { get; set; }
     }
 }

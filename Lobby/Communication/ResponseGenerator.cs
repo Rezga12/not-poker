@@ -15,7 +15,7 @@ using Lobby.Models.Tournamnet;
 
 namespace Lobby.Communication
 {
-    public class ResponseGenerator
+    public static class ResponseGenerator
     {
         public static PlayerInfoModel GetPlayerInfoModel(PlayerOnTable playerOnTable, int playerId = -1)
         {
@@ -63,13 +63,14 @@ namespace Lobby.Communication
             };
         }
 
-        public static TournamentInfoModel GetTournamentInfo(BaseTournament tournament)
+        public static TournamentInfoModel GetTournamentInfo(BaseTournament tournament, int userId)
         {
             return new TournamentInfoModel()
             {
+                Id = tournament.Id,
                 Name = tournament.Name, 
-                Players = tournament.RegisteredPlayers.Select(GetTournamentPlayerModel).ToList(),
-                
+                Players = tournament.RegisteredPlayers.Values.Select(GetTournamentPlayerModel).ToList(),
+                UserRegistered = tournament.RegisteredPlayers.ContainsKey(userId),
             };
         }
 

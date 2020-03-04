@@ -11,6 +11,8 @@ using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Game;
 using Lobby.Models.Tournamnet;
+using Lobby.Models.Tournamnet.Register;
+using Lobby.Models.Tournamnet.Unregister;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
 using Timer = System.Timers.Timer;
@@ -337,6 +339,67 @@ namespace Lobby.Hubs
         public List<TournamentInfoModel> GetTournamentList()
         {
             return GameManager.TournamentManager.GetTournamentList().Select(ResponseGenerator.GetTournamentInfo).ToList();
+        }
+
+        public async Task<TournamentInfoModel> GetTournamentInfo(TournamentInfoRequestModel requestModel)
+        {
+            var resultTournament = GameManager.TournamentManager.GetTournament(requestModel.TournamentId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.Username);
+            
+            if (resultTournament is null)
+            {
+                // TODO send some exception or smth
+                return new TournamentInfoModel();
+            }
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");
+
+            return ResponseGenerator.GetTournamentInfo(resultTournament, playerInfo.Id);
+        }
+
+        public async Task<RegisterResponseModel> TournamentRegister(RegisterRequestModel requestModel)
+        {
+            var tournament = GameManager.TournamentManager.GetTournament(requestModel.TournamentId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.Username);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            var response = new RegisterResponseModel();
+
+            if (tournament is null || player is null || !tournament.RegisterPlayer(player))
+            {
+                return response;
+            }
+
+            await UpdateTournamentList(requestModel.TournamentId, playerInfo.Id);
+            
+            response.Success = true;
+            return response;
+        }
+
+        public async Task<UnregisterResponseModel> TournamentUnregister(UnregisterRequestModel requestModel)
+        {
+            var tournament = GameManager.TournamentManager.GetTournament(requestModel.TournamentId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.Username);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            var response = new UnregisterResponseModel();
+            
+            if (tournament is null || player is null || !tournament.UnregisterPlayer(player))
+            {
+                return response;
+            }
+
+            await UpdateTournamentList(requestModel.TournamentId, playerInfo.Id);
+            
+            response.Success = true;
+            return response;
+        }
+        
+        private async Task UpdateTournamentList(long tournamentId, int userId)
+        {
+            await Clients.Group($"tournament{tournamentId}")
+                    .SendAsync("TournamentInfoUpdate", ResponseGenerator.GetTournamentInfo(GameManager.TournamentManager
+                    .GetTournament(tournamentId),userId));
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

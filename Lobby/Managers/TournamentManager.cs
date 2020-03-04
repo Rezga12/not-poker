@@ -29,5 +29,10 @@ namespace Lobby.Managers
         {
             Tournaments.Add(tournament.Id, tournament);
         }
+
+        public BaseTournament GetTournament(long tournamentId)
+        {
+            return Tournaments.TryGetValue(tournamentId, out var tournament) ? tournament : null;
+        }
     }
 }
