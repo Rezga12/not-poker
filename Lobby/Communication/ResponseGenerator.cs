@@ -5,12 +5,14 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
+using GameLogic.Table;
 using GameLogic.Tournament;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
+using Lobby.Models.Table;
 using Lobby.Models.Tournamnet;
 
 namespace Lobby.Communication
@@ -67,8 +69,8 @@ namespace Lobby.Communication
         {
             return new TournamentInfoModel()
             {
-                Id = tournament.Id,
-                Name = tournament.Name, 
+                Id = tournament.TournamentConfig.Id,
+                Name = tournament.TournamentConfig.Name, 
                 Players = tournament.RegisteredPlayers.Values.Select(GetTournamentPlayerModel).ToList(),
                 UserRegistered = tournament.RegisteredPlayers.ContainsKey(userId),
             };
@@ -92,7 +94,18 @@ namespace Lobby.Communication
             return result;
         }
 
-        public static TableInfoModel GetTableInfoModel(CashTable table, int playerId = -1)
+        public static CashTableInfoModel GetCashTableInfoModel(CashTable table, int playerId = -1)
+        {
+            var tableModel = GetTableInfoModel(table, playerId);
+            var resultModel = (CashTableInfoModel) tableModel;
+
+            resultModel.MaxBuyIn = table.MaxBuyIn;
+            resultModel.MinBuyIn = table.MinBuyIn;
+
+            return resultModel;
+        }
+
+        public static TableInfoModel GetTableInfoModel(TableBase table, int playerId = -1)
         {
             var activePlayerSeat = 0;
                 
@@ -112,39 +125,19 @@ namespace Lobby.Communication
                     if (seat.PlayerOnTable?.Player.Id == playerId)
                     {
                         isSitOut = true;
-                        currentCombination = seat.PlayerOnTable?.Combination ?? Combination.None;
+                        currentCombination = seat.PlayerOnTable.Combination;
                         isReserving = seat.Status == SeatState.IsReserved;
                         break;
                     }
                 }
             }
 
-            var winnerList = new List<string>();
-            if (table.CurrentHand != null)
-            {
-                foreach (var pot in table.CurrentHand.Pots)
-                {
-                    if (pot.Winners.Count > 0)
-                    {
-                        foreach (var player in pot.Winners)
-                        {
-                            winnerList.Add(player.Player.Nickname);
-                        }
-                    }
-                }
-            }
-            
-            
             var result = new TableInfoModel()
             {    
                 Id = table.Id,
                 Name = table.Name,
                 Seats = table.Seats.ToList().Select((seat) => GetSeatInfoModel(seat,playerId)).ToArray(),
-                IsEmpty = table.IsEmpty,
-                IsFull = table.IsFull,
-                MaxBuyIn = table.MaxBuyIn,
-                MinBuyIn = table.MinBuyIn,
-                Pots = new List<int>(),
+                Pots = table.CurrentHand?.Pots.Select(pot => pot.Amount).ToList() ?? new List<int>(),
                 Rake = table.CurrentHand?.Rake ?? 0,
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
@@ -157,18 +150,10 @@ namespace Lobby.Communication
                 TimeToAct = table.CurrentHand?.TimeToAct() ?? 0,
                 MaxTimeToAct = table.TimeToAct,
                 IsPlayerSittingOut = isSitOut,
-                Winners = winnerList,
                 Combination = currentCombination,
                 IsReserving = isReserving,
+                Winners = new List<string>()
             };
-
-            if (table.CurrentHand != null)
-            {
-                foreach (var pot in table.CurrentHand.Pots)
-                {
-                    result.Pots.Add(pot.Amount);
-                }
-            }
 
             return result;
         }

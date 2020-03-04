@@ -1,0 +1,229 @@
+﻿using System;
+using System.Timers;
+using GameLogic.Enums;
+
+namespace GameLogic.Table
+{
+    public abstract class TableBase
+    {
+        public Seat[] Seats { get; set; }
+
+        public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
+        public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
+
+        public delegate void NextRoundHandler();
+
+        public event TurnEventHandler PlayTurnEventHandler;
+        public event NextRoundHandler TableUpdateEvent;
+        public event ApplyOnActivePlayer StandFromSeatEvent;
+
+        public int Id { get; }
+        
+        public TableState TableState { get; protected set; }
+
+        public int TimeToAct { get; set; } = 15000;
+        
+        public string Name { get; }
+
+        public PokerGame PokerGame { get; }
+
+        public int NumPlayers { get; set; }
+
+        public Timer MainTimer { get; }
+
+        public Hand CurrentHand { get; set; }
+
+        public Seat DealerSeat { get; set; }
+
+
+        protected TableBase(int id, string name, PokerGame gameType, int maxSeats)
+        {
+            Id = id;
+            Name = name;
+            PokerGame = gameType;
+            TableState = TableState.WaitingGame;
+            
+            MainTimer = new Timer()
+            {
+                Interval = 3000,
+                AutoReset = false,
+            };
+
+            DealerSeat = null;
+        }
+        
+        
+        protected int GetReadyPlayerCount()
+        {
+            var count = 0;
+            foreach (var seat in Seats)
+            {
+                if (seat.PlayerOnTable != null)
+                {
+                    if (seat.PlayerOnTable.State == PlayerOnTableState.WaitingNextHandToStart || seat.PlayerOnTable.State == PlayerOnTableState.Playing)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        public abstract void RunIfPossible();
+        
+        public void StartGameTimer()
+        {
+            MainTimer.Start();
+        }
+        
+        protected void Run()
+        {
+            TableState = TableState.GameInProgress;
+            CurrentHand = new Hand(this, PokerGame);
+            CurrentHand.HandFinishedTimer.Elapsed += (sender, args) =>
+            {
+                CurrentHand.Finish();
+            };
+            
+            CurrentHand.Start();
+        }
+
+        protected void SitOutPlayersMap(ApplyOnActivePlayer applyMethod)
+        {
+            foreach (var seat in Seats)
+            {
+                if (seat.PlayerOnTable != null)
+                {
+                    if (seat.PlayerOnTable.State == PlayerOnTableState.SittingOut)
+                    {
+                        applyMethod(seat.PlayerOnTable);
+                    }
+                }
+            }
+        }
+        
+        public void InvokeTableUpdateHandler()
+        {
+            TableUpdateEvent?.Invoke();    
+        }
+        protected void InvokeStandFromSeat(PlayerOnTable playerOnTable)
+        {
+            StandFromSeatEvent?.Invoke(playerOnTable);
+        }
+
+        public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
+        {
+            playerOnTable.StartTurnTimer();
+            PlayTurnEventHandler?.Invoke(playerOnTable);
+        }
+        
+        /*
+         * Gets next clockwise seat
+         */
+        private Seat GetNextSeat(Seat previousSeat)
+        {
+            var nextSeatNumber = (previousSeat.Number) % Seats.Length;
+            return Seats[nextSeatNumber];
+        }
+
+        private PlayerOnTable GetFirstReadyPlayer()
+        {
+            return GetNextReadyPlayer(GetFirstPlayer().Seat);
+
+        }
+
+        /*
+         * Finds First Player by Clockwise Direction
+         */
+        public PlayerOnTable GetFirstPlayer()
+        {
+            var nextSeat = Seats[0];
+            while (nextSeat.Status != SeatState.IsOccupied)
+            {
+                nextSeat = GetNextSeat(nextSeat);
+
+                if (nextSeat.Number == 1)
+                {
+                    break;
+                }
+            }
+
+            return nextSeat.PlayerOnTable;
+        }
+        
+        /*
+         * Finds next occupied seat relative to the parameter seat and gets it's player
+         */
+        public PlayerOnTable GetNextPlayer(Seat seat)
+        {
+            var nextSeat = seat;
+            var firstSeatNumber = nextSeat.Number;
+            do
+            {
+                nextSeat = GetNextSeat(nextSeat);
+                
+            } while (nextSeat.Status != SeatState.IsOccupied && nextSeat.Number != firstSeatNumber);
+
+            return nextSeat.PlayerOnTable;
+        }
+        
+        /*
+         * Finds next player who's going to play next hand.
+         * Relative to the current seat parameter
+         */
+        public PlayerOnTable GetNextReadyPlayer(Seat seat)
+        {
+            var nextSeat = seat;
+            var firstPlayerSeatNumber = nextSeat.Number;
+
+            do
+            {
+                nextSeat = GetNextPlayer(nextSeat).Seat;
+                
+                if (firstPlayerSeatNumber == nextSeat.Number)
+                {
+                    return null;
+                }
+                
+            } while (nextSeat.PlayerOnTable.State != PlayerOnTableState.Playing);
+
+            return nextSeat.PlayerOnTable;
+        }
+
+        public Seat GetPlayerSeatById(int playerId)
+        {
+            var nextPlayer = GetFirstPlayer();
+            Seat result = null;
+            if (nextPlayer != null)
+            {
+                var firstPlayerSeatNumber = nextPlayer.Seat.Number;
+
+                do
+                {
+                    if (nextPlayer.Player.Id == playerId)
+                    {
+                        result = nextPlayer.Seat;
+                        break;
+                    }
+                    nextPlayer = GetNextPlayer(nextPlayer.Seat);
+                } while (nextPlayer.Seat.Number != firstPlayerSeatNumber);
+                
+            }
+
+            return result;
+        }
+        
+        public void ActivePlayersMap(ApplyOnActivePlayer applyMethod)
+        {
+            var player = GetFirstReadyPlayer();
+            var playerId = player.Player.Id;
+
+            do
+            {
+                applyMethod(player);
+                player = GetNextReadyPlayer(player.Seat);
+            } while (playerId != player.Player.Id);
+        }
+    }
+}

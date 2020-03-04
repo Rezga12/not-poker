@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using GameLogic;
 using GameLogic.Tournament;
+using GameLogic.Tournament.Config;
 
 namespace Lobby.Managers
 {
@@ -10,12 +12,9 @@ namespace Lobby.Managers
         public TournamentManager()
         {
             Tournaments = new Dictionary<long, BaseTournament>();
-            
-            var tournament = new BaseTournament()
-            {
-                Name = "Test Tourney",
-                Id = 1,
-            };
+
+            var tournament = new BaseTournament(new NoLimitTexasHoldem(new Stakes(10,20,0), false, false));
+            tournament.TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
 
             AddTournament(tournament);
         }
@@ -27,7 +26,7 @@ namespace Lobby.Managers
 
         public void AddTournament(BaseTournament tournament)
         {
-            Tournaments.Add(tournament.Id, tournament);
+            Tournaments.Add(tournament.TournamentConfig.Id, tournament);
         }
 
         public BaseTournament GetTournament(long tournamentId)

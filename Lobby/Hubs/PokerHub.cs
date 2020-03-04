@@ -10,6 +10,7 @@ using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Game;
+using Lobby.Models.Table;
 using Lobby.Models.Tournamnet;
 using Lobby.Models.Tournamnet.Register;
 using Lobby.Models.Tournamnet.Unregister;
@@ -125,11 +126,11 @@ namespace Lobby.Hubs
             return result;
         }
 
-        public async Task<List<TableInfoModel>> GetTableInfoList()
+        public async Task<List<CashTableInfoModel>> GetTableInfoList()
         {
 
-            return await Task.Run(() =>
-                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
+            return await Task.Run(() => new List<CashTableInfoModel>()
+                /*GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetCashTableInfoModel()).ToList()*/);
         }
 
         public async Task CancelReservation(CancelSitModel cancelSitModel)

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using GameLogic.Enums;
+using GameLogic.Table;
 
 namespace GameLogic
 {
@@ -10,7 +11,7 @@ namespace GameLogic
         public event EventHandler PlayerOccupiedSeat;
         public int Number { get; }
 
-        public CashTable Table { get; }
+        public TableBase Table { get; }
 
         public PlayerOnTable PlayerOnTable { get; set; }
 
@@ -20,7 +21,7 @@ namespace GameLogic
         
         public Player Reserver { get; set; }
 
-        public Seat(int number, CashTable table)
+        public Seat(int number, TableBase table)
         {
             Number = number;
             Table = table;

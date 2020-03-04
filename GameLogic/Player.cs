@@ -11,7 +11,7 @@ namespace GameLogic
 
         public string Nickname { get; }
 
-        public int TotalAmount { get; private set; }
+        public int TotalAmount { get; set; }
 
         public List<PlayerOnTable> PlayerOnTables { get; }
 

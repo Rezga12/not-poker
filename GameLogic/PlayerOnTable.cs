@@ -40,7 +40,7 @@ namespace GameLogic
 
         public bool IsWinner { get; set; }
 
-        private Timer TurnTimer;
+        private readonly Timer _turnTimer;
 
         public delegate void PlayTurn();
 
@@ -68,7 +68,7 @@ namespace GameLogic
 
             DefaultPlay = () => { };
             
-            TurnTimer = new Timer()
+            _turnTimer = new Timer()
             {
                 Interval = Seat.Table.TimeToAct,
                 AutoReset = false,
@@ -76,7 +76,7 @@ namespace GameLogic
             
             _stopwatch = new Stopwatch();
 
-            TurnTimer.Elapsed += (sender, args) =>
+            _turnTimer.Elapsed += (sender, args) =>
             {
                 Console.WriteLine("Default Play");
                 DefaultPlay();
@@ -210,7 +210,7 @@ namespace GameLogic
             
             if (Seat.Table.TableState == TableState.WaitingGame)
             {
-                Seat.Table.MainTimer.Start(2000);
+                Seat.Table.MainTimer.Start();
             }
         }
 
@@ -244,7 +244,6 @@ namespace GameLogic
         {
             HasActedThisRound = false;
             Seat.Table.CurrentHand.ActivePlayers.Add(this);
-            //Console.WriteLine(Player.Nickname);
         }
 
         public int MinBetAmount()
@@ -271,13 +270,13 @@ namespace GameLogic
         public void StartTurnTimer()
         {
             _stopwatch.Start();
-            TurnTimer.Start();
+            _turnTimer.Start();
         }
 
         public void StopTurnTimer()
         {
             _stopwatch.Reset();
-            TurnTimer.Stop();
+            _turnTimer.Stop();
         }
 
         public long GetTimeToAct()

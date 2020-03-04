@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using GameLogic;
 using GameLogic.Enums;
+using GameLogic.Tournament.Config;
+using Newtonsoft.Json.Linq;
 
 namespace TestApp
 {
@@ -37,7 +40,14 @@ namespace TestApp
 
         static void Main(string[] args)
         {
-            string[] lines = System.IO.File.ReadAllLines(@"C:\Users\BS-Dev\Desktop\not-poker\TestApp\Tests\in1");
+            var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/TestApp/test.json");
+            var myJson = JObject.Parse(fileText);
+            
+        }
+
+        private static void TestCombinations()
+        {
+                        string[] lines = System.IO.File.ReadAllLines(@"C:\Users\BS-Dev\Desktop\not-poker\TestApp\Tests\in1");
             var queue = new Queue<string>(lines);
             
             var myAnswers = new List<int>();

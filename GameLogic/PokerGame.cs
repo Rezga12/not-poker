@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using GameLogic.Enums;
+using GameLogic.Table;
 
 namespace GameLogic
 {

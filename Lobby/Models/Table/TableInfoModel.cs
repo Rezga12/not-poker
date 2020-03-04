@@ -16,14 +16,6 @@ namespace Lobby.Models
 
         public SeatInfoModel[] Seats { get; set; }
 
-        public int MinBuyIn { get; set; }
-
-        public int MaxBuyIn { get; set; }
-
-        public bool IsFull { get; set; }
-
-        public bool IsEmpty { get; set; }
-
         public List<int> Pots { get; set; }
 
         public int Rake { get; set; }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Timers;
 using GameLogic.Enums;
+using GameLogic.Table;
 
 namespace GameLogic
 {
@@ -21,7 +22,7 @@ namespace GameLogic
 
         public PlayerOnTable PlayerToAct { get; set; }
 
-        public CashTable Table { get; }
+        public TableBase Table { get; }
         
         public PokerGame PokerGame { get; }
 
@@ -47,7 +48,7 @@ namespace GameLogic
 
         public bool AggressiveActionOccured { get; set; }
 
-        public Hand(CashTable table, PokerGame pokerGame)
+        public Hand(TableBase table, PokerGame pokerGame)
         {
             Table = table;
             PokerGame = pokerGame;
@@ -85,7 +86,7 @@ namespace GameLogic
             // TODO 
             ProceedGameAfterAction();
             
-            Table.InvokeGameInitHandler();
+            Table.InvokeTableUpdateHandler();
         }
 
         private PlayerOnTable GetNextPlayerToOpenCards()
@@ -316,7 +317,7 @@ namespace GameLogic
                 if (!PlayerToAct.CardsClosed)
                 {
                     PlayerToAct = null;
-                    Table.StartHandTimer();
+                    Table.MainTimer.Start();
                     CashOutWinners();
                 }
                 else
@@ -375,7 +376,7 @@ namespace GameLogic
                 {
                     DetermineWinners();
                     CashOutWinners();
-                    Table.StartHandTimer();
+                    Table.MainTimer.Start();
                     return;
                 }
 
@@ -569,7 +570,7 @@ namespace GameLogic
         public int GetRake(int amount)
         {
             int roundedRake;
-            double realRake = amount * 0.05;
+            double realRake = amount * Table.PokerGame.Stakes.RakePercent;
             if ((int)Math.Floor(realRake) % 2 == 0)
             {
                 roundedRake = (int)Math.Floor(realRake);

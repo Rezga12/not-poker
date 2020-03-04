@@ -1,8 +1,4 @@
-﻿﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace PokerTournamentLibrary
+﻿namespace GameLogic.Tournament.Enums
 {
     public enum TournamentType
     {

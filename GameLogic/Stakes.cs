@@ -12,11 +12,14 @@ namespace GameLogic
 
         public int Ante { get; set; }
 
-        public Stakes(int smallBLind, int bigBlind, int ante = 0)
+        public double RakePercent { get; set; }
+
+        public Stakes(int smallBLind, int bigBlind, double rakePercent , int ante = 0)
         {
             SmallBlind = smallBLind;
             BigBlind = bigBlind;
             Ante = ante;
+            RakePercent = rakePercent;
         }
     }
 }
