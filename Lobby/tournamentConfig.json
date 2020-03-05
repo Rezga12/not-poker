@@ -1,5 +1,4 @@
 ﻿{
-  "id" : 1,
   "name" : "test tourney",
   "startingChips" : 1500,
   "buyIn" : 150,
@@ -7,6 +6,6 @@
   "maxPlayersPerTable" : 6,
   "timeBankInMs" : 15000,
   "AwardStructurePercentage" : [0.65, 0.35],
-  "maxPlayers" : 6,
+  "maxPlayers" : 3,
   "type" : "Sit&Go"
 }

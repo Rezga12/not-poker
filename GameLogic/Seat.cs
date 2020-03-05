@@ -40,12 +40,9 @@ namespace GameLogic
                 // Must Get Status (WaitingNextHandToStart or WaitingBigBlindToStart) From Settings
                 PlayerOnTable.ChangeState(PlayerOnTableState.WaitingNextHandToStart);
                 
-                Console.WriteLine("players: " + Table.NumPlayers);
-                Console.WriteLine("game: " + Table.TableState);
                 if (Table.NumPlayers > 1 && Table.TableState == TableState.WaitingGame)
                 {    
-                    Console.WriteLine("invokeStartimer");
-                    Table.StartGameTimer();
+                    PlayerOccupiedSeat?.Invoke(this, EventArgs.Empty);
                 }
                 
                 result = true;

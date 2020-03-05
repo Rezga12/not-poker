@@ -61,6 +61,7 @@ function unregister(){
 function tournamentInfoUpdate(tournament){
     console.log("tournament: ",tournament);
     updatePlayerList(tournament.players);
+    updateTableList(tournament.tables);
     
     if(tournament.userRegistered){
         button.innerText = "Unregister";
@@ -72,9 +73,37 @@ function tournamentInfoUpdate(tournament){
 
 function requestTournamentInfo(){
     
-    connection.invoke("GetTournamentInfo", requestModel).then(tournament => {
+    connection.invoke("JoinTournamentLobby", requestModel).then(tournament => {
         tournamentInfoUpdate(tournament);
     });
+}
+
+function updateTableList(tableList){
+    const container = document.getElementById('table-list');
+    container.innerHTML = "";
+    
+    tableList.forEach((table, i)  => {
+        
+        const maxStack = 0;
+        const minStack = 0;
+        
+        
+        const markup = `<div class="table-list-item" onclick="handleTableItemClick(${table.id})">
+                        <div>${i+1}</div>
+                        <div>${table.numPlayers}</div>
+                        <div>${maxStack}</div>
+                        <div>${minStack}</div>
+                    </div>`;
+        
+        container.innerHTML += markup;
+    });
+    
+}
+
+
+function handleTableItemClick(index){
+    window.open(`table/index.html?username=${username}&tableId=${index}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+
 }
 
 function updatePlayerList(playerList){

@@ -89,12 +89,8 @@ namespace Lobby.Managers
 
         public List<TableBase> GetTableList()
         {
-            return Tables.Values.ToList();
-        }
-
-        public List<CashTable> GetCashTableList()
-        {
             return Tables.Values.Where(table => table is CashTable).ToList();
         }
+        
     }
 }

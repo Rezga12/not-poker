@@ -126,11 +126,11 @@ namespace Lobby.Hubs
             return result;
         }
 
-        public async Task<List<CashTableInfoModel>> GetTableInfoList()
+        public async Task<List<TableInfoModel>> GetTableInfoList()
         {
 
-            return await Task.Run(() => new List<CashTableInfoModel>()
-                /*GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetCashTableInfoModel()).ToList()*/);
+            return await Task.Run(() => 
+                GameManager.TableManager.GetTableList().Select(ResponseGenerator.GetTableInfoModel).ToList());
         }
 
         public async Task CancelReservation(CancelSitModel cancelSitModel)
@@ -342,7 +342,7 @@ namespace Lobby.Hubs
             return GameManager.TournamentManager.GetTournamentList().Select(ResponseGenerator.GetTournamentInfo).ToList();
         }
 
-        public async Task<TournamentInfoModel> GetTournamentInfo(TournamentInfoRequestModel requestModel)
+        public async Task<TournamentInfoModel> JoinTournamentLobby(TournamentInfoRequestModel requestModel)
         {
             var resultTournament = GameManager.TournamentManager.GetTournament(requestModel.TournamentId);
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.Username);
@@ -352,7 +352,9 @@ namespace Lobby.Hubs
                 // TODO send some exception or smth
                 return new TournamentInfoModel();
             }
-
+            
+            GameManager.CommunicationManager.AddTournamentConnection(requestModel.TournamentId, playerInfo.Id, Context.ConnectionId);
+            
             await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");
 
             return ResponseGenerator.GetTournamentInfo(resultTournament, playerInfo.Id);
@@ -405,33 +407,25 @@ namespace Lobby.Hubs
         
         public override Task OnDisconnectedAsync(Exception exception)
         {
-            Console.WriteLine("something1");
             var connectionId = Context.ConnectionId;
-
-            if (GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer))
+            var contains =
+                GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer);
+            GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
+            
+            if (contains)
             {
-                Console.WriteLine(connectedPlayer.Player.Nickname);
-                Console.WriteLine(connectedPlayer.Seat.Number);
-                
-                Console.WriteLine("connected player status: " + connectedPlayer.Seat.PlayerOnTable?.State);
-                
-                GameManager.CommunicationManager.RemoveConnection(connectionId);
                 if (connectedPlayer.Seat.Status == SeatState.IsReserved)
                 {
-                    Console.WriteLine("change state");
                     connectedPlayer.Seat.ChangeState(SeatState.IsEmpty);
                 }
                 else if (connectedPlayer.Seat.Table.TableState == TableState.WaitingGame)
                 {
-                    Timer timer = new Timer();
-                    
                     connectedPlayer.Seat.EmptySeat();
                 }
                 else
                 { 
                     if (connectedPlayer.Seat.PlayerOnTable != null)
                     {
-                        // connectedPlayer.Seat.PlayerOnTable.State = PlayerOnTableState.SittingOut;
                         connectedPlayer.Seat.PlayerOnTable.SitOutNextHand = true;
                         connectedPlayer.Seat.PlayerOnTable.ConnectionId = "";
                         connectedPlayer.Seat.PlayerOnTable.Disconnected = true;
@@ -440,6 +434,7 @@ namespace Lobby.Hubs
 
                 return Task.Run(() => UpdateInfoForTable(connectedPlayer.Seat.Table.Id));
             }
+            
 
             return Task.Run(() => { });
         }

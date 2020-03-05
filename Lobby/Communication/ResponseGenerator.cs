@@ -69,9 +69,10 @@ namespace Lobby.Communication
         {
             return new TournamentInfoModel()
             {
-                Id = tournament.TournamentConfig.Id,
+                Id = tournament.Id,
                 Name = tournament.TournamentConfig.Name, 
                 Players = tournament.RegisteredPlayers.Values.Select(GetTournamentPlayerModel).ToList(),
+                Tables = tournament.TournamentTables.Values.Select(GetTableInfoModel).ToList(),
                 UserRegistered = tournament.RegisteredPlayers.ContainsKey(userId),
             };
         }
@@ -152,7 +153,10 @@ namespace Lobby.Communication
                 IsPlayerSittingOut = isSitOut,
                 Combination = currentCombination,
                 IsReserving = isReserving,
-                Winners = new List<string>()
+                Winners = new List<string>(),
+                MaxBuyIn = table.MaxBuyIn,
+                MinBuyIn = table.MinBuyIn,
+                NumPlayers = table.NumPlayers
             };
 
             return result;

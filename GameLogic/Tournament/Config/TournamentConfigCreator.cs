@@ -5,7 +5,6 @@ namespace GameLogic.Tournament.Config
 {
     public class TournamentConfigCreator
     {
-        private const string IdField = "id";
         private const string NameField = "name";
         private const string StartingChipsField = "startingChips";
         private const string BuyInField = "buyIn";
@@ -22,12 +21,12 @@ namespace GameLogic.Tournament.Config
             
             var result = new TournamentConfig()
             {
-                Id = json[IdField].Value<long>(),
                 Name = json[NameField].Value<string>(),
                 BuyInAmount = json[BuyInField].Value<int>(),
                 MaxPlayers = json[MaxPlayersField].Value<int>(),
                 PlayersPerTable = json[MaxPlayerPerTableField].Value<int>(),
                 TourneyRakeAmount = json[RakeAmountField].Value<int>(),
+                StartingChips = json[StartingChipsField].Value<int>(),
             };
 
             return result;

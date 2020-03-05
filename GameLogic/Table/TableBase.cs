@@ -6,6 +6,12 @@ namespace GameLogic.Table
 {
     public abstract class TableBase
     {
+        protected int _minBigBlindsToSit = 0;
+        protected int _maxBigBlindsToSit = 0;
+        
+        public int MinBuyIn => PokerGame.Stakes.BigBlind * _minBigBlindsToSit;
+        public int MaxBuyIn => PokerGame.Stakes.BigBlind * _maxBigBlindsToSit;
+        
         public Seat[] Seats { get; set; }
 
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
@@ -50,6 +56,24 @@ namespace GameLogic.Table
             };
 
             DealerSeat = null;
+            Seats = GetInitializedSeats(maxSeats);
+        }
+        
+        private Seat[] GetInitializedSeats(int maxSeats)
+        {
+            Seat[] seats = new Seat[maxSeats];
+
+            for (int i = 0; i < seats.Length; i++)
+            {
+                seats[i] = new Seat(i + 1, this);
+                seats[i].PlayerOccupiedSeat += (object o, EventArgs e) => { PlayerOccupiedSeatHandler(); };
+            }
+
+            return seats;
+        }
+
+        public virtual void PlayerOccupiedSeatHandler()
+        {
         }
         
         

@@ -5,7 +5,6 @@ namespace GameLogic.Tournament
 {
     public class TournamentConfig
     {
-        public long Id { get; set; }
         public string Name { get; set; }
         public TournamentType Type { get; set; }
         
@@ -21,6 +20,6 @@ namespace GameLogic.Tournament
         public int TourneyRakeAmount { get; set; }
         
         public int BuyInAmount { get; set; }
-        public long StartingChips { get; set; }
+        public int StartingChips { get; set; }
     }
 }

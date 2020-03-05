@@ -40,6 +40,12 @@ namespace Lobby.Models
         public bool IsPlayerSittingOut { get; set; }
         public List<string> Winners { get; set; }
         public Combination Combination { get; set; }
+
+        public int NumPlayers { get; set; }
+        
+        public int MinBuyIn { get; set; }
+
+        public int MaxBuyIn { get; set; }
         
     }
 }
