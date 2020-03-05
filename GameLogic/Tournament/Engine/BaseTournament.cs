@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Timers;
 using GameLogic.Table;
 using GameLogic.Tournament.Enums;
@@ -11,7 +12,7 @@ namespace GameLogic.Tournament
 {
     public class BaseTournament
     {
-        public delegate void TableCreated(TournamentTable table, BaseTournament tournament);
+        public delegate Task TableCreated(TournamentTable table, BaseTournament tournament);
         public event TableCreated TableCreatedEvent;
         
         public long Id { get; set; }

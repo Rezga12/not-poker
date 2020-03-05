@@ -373,7 +373,7 @@ namespace Lobby.Hubs
                 return response;
             }
 
-            await UpdateTournamentList(requestModel.TournamentId, playerInfo.Id);
+            await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
@@ -392,17 +392,21 @@ namespace Lobby.Hubs
                 return response;
             }
 
-            await UpdateTournamentList(requestModel.TournamentId, playerInfo.Id);
+            await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
         }
         
-        private async Task UpdateTournamentList(long tournamentId, int userId)
+        public static async Task UpdateTournamentList(long tournamentId)
         {
-            await Clients.Group($"tournament{tournamentId}")
-                    .SendAsync("TournamentInfoUpdate", ResponseGenerator.GetTournamentInfo(GameManager.TournamentManager
-                    .GetTournament(tournamentId),userId));
+            var tournament = GameManager.TournamentManager.GetTournament(tournamentId);
+            var tournamentMap = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
+            foreach (var entry in tournamentMap)
+            {
+                await GameManager.HubContext.Clients.Client(entry.Key).SendAsync("TournamentInfoUpdate",
+                    ResponseGenerator.GetTournamentInfo(tournament, entry.Value));
+            }
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

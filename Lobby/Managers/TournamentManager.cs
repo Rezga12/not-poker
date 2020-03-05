@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Table;
 using GameLogic.Tournament;
 using GameLogic.Tournament.Config;
 using GameLogic.Tournament.Engine;
 using Lobby.Communication;
+using Lobby.Hubs;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Lobby.Managers
@@ -40,16 +42,11 @@ namespace Lobby.Managers
             return Tournaments.TryGetValue(tournamentId, out var tournament) ? tournament : null;
         }
 
-        private void TournamentTableCreatedHandler(TournamentTable table, BaseTournament tournament)
+        private async Task TournamentTableCreatedHandler(TournamentTable table, BaseTournament tournament)
         {
             GameManager.TableManager.AddTable(table);
 
-            var tournamentMap = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
-            foreach (var entry in tournamentMap)
-            {
-                GameManager.HubContext.Clients.Client(entry.Key).SendAsync("TournamentInfoUpdate",
-                    ResponseGenerator.GetTournamentInfo(tournament, entry.Value));
-            }
+            await PokerHub.UpdateTournamentList(tournament.Id);
         }
     }
 }
