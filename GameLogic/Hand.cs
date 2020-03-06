@@ -77,6 +77,11 @@ namespace GameLogic
                 PostAntes();
             } 
             
+            if (Table.HasAntes)
+            {
+                PostAntes();
+            }
+            
             DefineBlinds();
             PostBlinds();
 
@@ -235,20 +240,20 @@ namespace GameLogic
 
             if (PlayersWithEligibleChipAmountNum() > 1)
             {
-                CurrentBetAmount = PokerGame.Stakes.BigBlind;
+                CurrentBetAmount = Table.GetStakes().BigBlind + (Table.HasAntes ? Table.GetStakes().Ante : 0);
             }
-            MinRaise = PokerGame.Stakes.BigBlind;
+            MinRaise = Table.GetStakes().BigBlind;
             
         }
 
         public void PostSmallBlind(PlayerOnTable player)
         {
-            player.PostBlind(PokerGame.Stakes.SmallBlind);
+            player.PostBlind(Table.GetStakes().SmallBlind);
         }
 
         public void PostBigBlind(PlayerOnTable player)
         {
-            player.PostBlind(PokerGame.Stakes.BigBlind);
+            player.PostBlind(Table.GetStakes().BigBlind);
         }
 
         public void DefineSmallBLind()
@@ -277,7 +282,10 @@ namespace GameLogic
 
         public void PostAntes()
         {
-            //TODO 
+            Table.ActivePlayersMap(playerOnTable =>
+            {
+                playerOnTable.PostBlind(Table.GetStakes().Ante);
+            });
         }
 
         public void DealHoleCards()
@@ -497,6 +505,9 @@ namespace GameLogic
             PopulatePots();
         }
 
+        
+        // TODO change this method refactor. 
+        // Need Folded Player Bet Calculations.
         private void PopulatePots()
         {    
             ActivePlayers = ActivePlayers.Where(player => player.CurrentRoundBetAmount > 0).OrderBy(player => player.CurrentRoundBetAmount).ToList();
@@ -570,7 +581,7 @@ namespace GameLogic
         public int GetRake(int amount)
         {
             int roundedRake;
-            double realRake = amount * Table.PokerGame.Stakes.RakePercent;
+            double realRake = amount * Table.GetStakes().RakePercent;
             if ((int)Math.Floor(realRake) % 2 == 0)
             {
                 roundedRake = (int)Math.Floor(realRake);
@@ -659,7 +670,7 @@ namespace GameLogic
                 var player = seat.PlayerOnTable;
                 return player != null &&
                        player.State == PlayerOnTableState.Playing &&
-                       player.CurrentRoundBetAmount + player.ChipAmount >= PokerGame.Stakes.BigBlind &&
+                       player.CurrentRoundBetAmount + player.ChipAmount >= Table.GetStakes().BigBlind &&
                        player.GameState == PlayerGameState.Active;
             });
         }
@@ -703,6 +714,7 @@ namespace GameLogic
 
         public int GetCallAmount(PlayerOnTable playerOnTable)
         {
+            Console.WriteLine(Table.CurrentHand.CurrentBetAmount + " + " + playerOnTable.CurrentRoundBetAmount);
             return Table.CurrentHand.CurrentBetAmount -  playerOnTable.CurrentRoundBetAmount;
         }
 

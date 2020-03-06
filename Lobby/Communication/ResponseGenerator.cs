@@ -7,6 +7,7 @@ using GameLogic;
 using GameLogic.Enums;
 using GameLogic.Table;
 using GameLogic.Tournament;
+using GameLogic.Tournament.Engine;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Betting;
@@ -143,8 +144,8 @@ namespace Lobby.Communication
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),
                 PlayerToActSeatNumber = activePlayerSeat,
-                BigBlindAMount = table.PokerGame.Stakes.BigBlind,
-                SmallBlindAmount = table.PokerGame.Stakes.SmallBlind,
+                BigBlindAMount = table.GetStakes().BigBlind,
+                SmallBlindAmount = table.GetStakes().SmallBlind,
                 IsEarlyShowdown = table.CurrentHand?.IsEarlyShowdown ?? false,
                 IsUserTurn = table.CurrentHand?.PlayerToAct != null && 
                              table.CurrentHand?.PlayerToAct.Player.Id == playerId,

@@ -220,18 +220,16 @@ namespace Lobby.Hubs
             var resultForSpectators = ResponseGenerator.GetTableInfoModel(table);
             await GameManager.HubContext.Clients.Group(table.Id + "spec").SendAsync("TableInfoUpdate", resultForSpectators);
 
-            for (int i=0;i<table.Seats.Length;i++)
+            foreach (var seat in table.Seats)
             {
-                if (table.Seats[i].PlayerOnTable != null)
-                {
-                    //Console.WriteLine(table.Seats[i].PlayerOnTable.Player.Nickname);
-                    var tableInfoForPlayer =
-                        ResponseGenerator.GetTableInfoModel(table, table.Seats[i].PlayerOnTable.Player.Id);
-                    tableInfoForPlayer.IsSitting = true;
+                if (seat.PlayerOnTable == null || seat.PlayerOnTable.ConnectionId is null) continue;
+                
+                var tableInfoForPlayer =
+                    ResponseGenerator.GetTableInfoModel(table, seat.PlayerOnTable.Player.Id);
+                tableInfoForPlayer.IsSitting = true;
 
-                    await GameManager.HubContext.Clients.Client(table.Seats[i].PlayerOnTable.ConnectionId)
-                        .SendAsync("TableInfoUpdate", tableInfoForPlayer);
-                }    
+                await GameManager.HubContext.Clients.Client(seat.PlayerOnTable.ConnectionId)
+                    .SendAsync("TableInfoUpdate", tableInfoForPlayer);
             }
 
             await GameManager.HubContext.Clients.Groups("Lobby").SendAsync("TableListUpdate",

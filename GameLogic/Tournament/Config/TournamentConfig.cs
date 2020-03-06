@@ -1,7 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using GameLogic.Tournament.Enums;
 
-namespace GameLogic.Tournament
+namespace GameLogic.Tournament.Config
 {
     public class TournamentConfig
     {
@@ -21,5 +22,7 @@ namespace GameLogic.Tournament
         
         public int BuyInAmount { get; set; }
         public int StartingChips { get; set; }
+
+        public List<Level> Levels { get; set; }
     }
 }

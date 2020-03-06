@@ -40,9 +40,9 @@ namespace TestApp
 
         static void Main(string[] args)
         {
-            var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/TestApp/test.json");
-            var myJson = JObject.Parse(fileText);
-            
+            //var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
+            //var myJson = JObject.Parse(fileText);
+            var ttt = TournamentConfigCreator.GetTournamentMethod();
         }
 
         private static void TestCombinations()

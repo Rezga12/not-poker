@@ -9,8 +9,8 @@ namespace GameLogic.Table
         protected int _minBigBlindsToSit = 0;
         protected int _maxBigBlindsToSit = 0;
         
-        public int MinBuyIn => PokerGame.Stakes.BigBlind * _minBigBlindsToSit;
-        public int MaxBuyIn => PokerGame.Stakes.BigBlind * _maxBigBlindsToSit;
+        public int MinBuyIn => GetStakes().SmallBlind * _minBigBlindsToSit;
+        public int MaxBuyIn => GetStakes().BigBlind * _maxBigBlindsToSit;
         
         public Seat[] Seats { get; set; }
 
@@ -41,6 +41,7 @@ namespace GameLogic.Table
 
         public Seat DealerSeat { get; set; }
 
+        public bool HasAntes { get; set; }
 
         protected TableBase(int id, string name, PokerGame gameType, int maxSeats)
         {
@@ -58,6 +59,9 @@ namespace GameLogic.Table
             DealerSeat = null;
             Seats = GetInitializedSeats(maxSeats);
         }
+        
+        public abstract void RunIfPossible();
+        public abstract Stakes GetStakes();
         
         private Seat[] GetInitializedSeats(int maxSeats)
         {
@@ -94,7 +98,7 @@ namespace GameLogic.Table
             return count;
         }
 
-        public abstract void RunIfPossible();
+        
         
         public void StartGameTimer()
         {

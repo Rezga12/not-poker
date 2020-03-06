@@ -112,7 +112,8 @@ namespace GameLogic
             CurrentRoundBetAmount += amount;
             CurrentHandTotalBetAmount += amount;
 
-            Seat.Table.CurrentHand.CurrentBetAmount = amount;
+            Seat.Table.CurrentHand.CurrentBetAmount = CurrentRoundBetAmount;
+            Console.WriteLine($"current round bet amount: {CurrentRoundBetAmount}");
             Seat.Table.CurrentHand.MinRaise = amount;
 
             HasActedThisRound = true;
@@ -121,8 +122,6 @@ namespace GameLogic
             Seat.Table.CurrentHand.LastAggressivePlayer = this;
             Seat.Table.CurrentHand.AggressiveActionOccured = true;
         }
-        
-        
 
         public void Call()
         {
@@ -248,7 +247,7 @@ namespace GameLogic
 
         public int MinBetAmount()
         {
-            return Seat.Table.PokerGame.Stakes.BigBlind;
+            return Seat.Table.GetStakes().BigBlind;
         }
 
         public int MinRaiseAmount()

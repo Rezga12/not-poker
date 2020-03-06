@@ -21,7 +21,6 @@ namespace Lobby.Managers
             Tournaments = new Dictionary<long, BaseTournament>();
 
             var tournament = new SitAndGoTournament(1, new NoLimitTexasHoldem(new Stakes(10,20,0), false, false));
-            tournament.TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
             tournament.TableCreatedEvent += TournamentTableCreatedHandler;
             AddTournament(tournament);
         }

@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Timers;
 using GameLogic.Table;
+using GameLogic.Tournament.Config;
 using GameLogic.Tournament.Enums;
-using PokerTournamentLibrary;
 
-namespace GameLogic.Tournament
+namespace GameLogic.Tournament.Engine
 {
     public class BaseTournament
     {
@@ -23,35 +21,48 @@ namespace GameLogic.Tournament
         public PokerGame Game { get; set; }
 
         public TournamentConfig TournamentConfig { get; set; }
+        public BlindStructure BlindStructure { get; set; }
 
         public Dictionary<int, Player> RegisteredPlayers { get; set; }
         
         public Dictionary<int, TournamentTable> TournamentTables { get; set; }
 
         public Timer InitTimer{ get; set; }
+        public Timer LevelTimer { get; set; }
 
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
             RegisteredPlayers = new Dictionary<int, Player>();
             Game = pokerGame;
+            TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
+            BlindStructure = new BlindStructure(TournamentConfig.Levels);
             
             InitTimer = new Timer()
             {
                 Interval = 5000, // Hardcoded for testing purposes
                 AutoReset = false,
             };
-
             InitTimer.Elapsed += (sender, args) => InitializeTournament();
-            State = TournamentState.Registering;
             
+            LevelTimer = new Timer()
+            {
+                Interval = BlindStructure.CurrentLevelPeriod(),
+                AutoReset = false,
+            };
+            LevelTimer.Elapsed += (sender, args) =>
+            {
+                BlindStructure.ChangeLevel();
+                LevelTimer.Interval = BlindStructure.CurrentLevelPeriod();
+            }; 
+            
+            State = TournamentState.Registering;
             TournamentTables = new Dictionary<int, TournamentTable>();
         }
 
         public virtual bool RegisterPlayer(Player player)
         {
             // Cases of failure
-            
             if (RegisteredPlayers.ContainsKey(player.Id) || 
                 player.TotalAmount < TournamentConfig.BuyInAmount || 
                 State != TournamentState.Registering)
@@ -85,10 +96,13 @@ namespace GameLogic.Tournament
 
         private void InitializeTournament()
         {
-            var table = new TournamentTable(4, "TournamentTestTable", Game, 6, TournamentConfig.StartingChips);
+            var table = new TournamentTable(4, "TournamentTestTable", Game, 6, this);
             table.SeatPlayers(RegisteredPlayers.Values.ToList());
             TournamentTables.Add(table.Id, table);
             TableCreatedEvent?.Invoke(table, this);
+            
+            table.RunIfPossible();
+            LevelTimer.Start();
         }
     }
     

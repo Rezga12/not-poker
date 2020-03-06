@@ -46,6 +46,11 @@ namespace Lobby.Managers
 
         private async Task StandFromSeat(PlayerOnTable playerOnTable)
         {
+            if (playerOnTable.ConnectionId is null)
+            {
+                return;
+            }
+            
             await GameManager.HubContext.Groups.AddToGroupAsync(playerOnTable.ConnectionId,
                 playerOnTable.Seat.Table.Id + "spec");
 
@@ -59,6 +64,10 @@ namespace Lobby.Managers
         private async Task NotifyTurn(PlayerOnTable playerOnTable)
         {
             var result = ResponseGenerator.GetPlayerActionNotificationModel(playerOnTable);
+            if (playerOnTable.ConnectionId is null)
+            {
+                return;
+            }
             
             await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("YourTurn", result);
         }

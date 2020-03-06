@@ -49,5 +49,10 @@ namespace GameLogic.Table
                 InvokeTableUpdateHandler();
             }
         }
+
+        public override Stakes GetStakes()
+        {
+            return PokerGame.Stakes;
+        }
     }
 }
