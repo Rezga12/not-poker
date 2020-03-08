@@ -104,6 +104,10 @@ namespace GameLogic.Tournament.Engine
             table.RunIfPossible();
             LevelTimer.Start();
         }
+
+        public void LeaveTournament(Player player)
+        {
+            
+        }        
     }
-    
 }

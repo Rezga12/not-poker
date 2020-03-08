@@ -4,7 +4,9 @@ namespace GameLogic
 {
     public class Pot
     {
-        public int Amount { get; set; }
+        public int TotalAmount { get; set; }
+        public bool IsClosed { get; set; }
+        public int PlayerLimitAmount { get; set; }
         public HashSet<PlayerOnTable> ContestantPlayers { get; set; }
         
         public List<PlayerOnTable> Winners { get; set; }
@@ -12,7 +14,6 @@ namespace GameLogic
         public Pot()
         {
             ContestantPlayers = new HashSet<PlayerOnTable>();
-            Amount = 0;
             Winners = new List<PlayerOnTable>();
         }
 

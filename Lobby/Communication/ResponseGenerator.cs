@@ -139,7 +139,7 @@ namespace Lobby.Communication
                 Id = table.Id,
                 Name = table.Name,
                 Seats = table.Seats.ToList().Select((seat) => GetSeatInfoModel(seat,playerId)).ToArray(),
-                Pots = table.CurrentHand?.Pots.Select(pot => pot.Amount).ToList() ?? new List<int>(),
+                Pots = table.CurrentHand?.Pots.Select(pot => pot.TotalAmount).ToList() ?? new List<int>(),
                 Rake = table.CurrentHand?.Rake ?? 0,
                 BettingRound = table.CurrentHand?.PokerGame.CurrentBettingRound ?? 0,
                 WindowCards = GetCardsModelList(table.CurrentHand?.PokerGame.WindowCards ?? new List<Card>(), false),

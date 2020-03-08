@@ -121,7 +121,7 @@ const cashButton = document.getElementById('cash');
 let selected = cashButton;
 
 function joinTable(tableId){
-    window.open(`table/index.html?username=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+    window.open(`table/index.html?username=${sessionId}&tableId=${tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=700,height=400,left=0,top=0,status');
 }
 
 function openTournament(tournamentId){

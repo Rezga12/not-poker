@@ -31,6 +31,11 @@ namespace GameLogic.Table
             // DO NOTHING
         }
 
+        private void LeaveTournament(Player player)
+        {
+                        
+        }
+
         public override void RunIfPossible()
         {
             Console.WriteLine("Run IF Possible");
@@ -42,6 +47,8 @@ namespace GameLogic.Table
                 {
                     var seat = playerOnTable.Seat;
                     seat.EmptySeat();
+                    // TODO implement losing the tournament
+                    Tournament.LeaveTournament(playerOnTable.Player);
                     InvokeStandFromSeat(playerOnTable);
                 }
                 else

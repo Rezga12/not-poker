@@ -69,14 +69,8 @@ namespace GameLogic
             PokerGame.Deck.Reset();
             
             SetActivePlayerStatuses();
-            //Console.WriteLine("define Dealer");
             DefineDealer();
-            
-            if (PokerGame.HasAntes)
-            {
-                PostAntes();
-            } 
-            
+
             if (Table.HasAntes)
             {
                 PostAntes();
@@ -88,7 +82,6 @@ namespace GameLogic
             PokerGame.ShuffleDeck();
             DealHoleCards();
             
-            // TODO 
             ProceedGameAfterAction();
             
             Table.InvokeTableUpdateHandler();
@@ -154,21 +147,27 @@ namespace GameLogic
                 nextPlayer.IsWinner = false;
                 nextPlayer.CardsClosed = true;
 
-                if (nextPlayer.SitOutNextBB && BigBlindPlayer != null && Table.GetNextReadyPlayer(BigBlindPlayer.Seat).Player.Id == nextPlayer.Player.Id)
+                if (nextPlayer.SitOutNextBB && 
+                    BigBlindPlayer !is null && 
+                    Table.GetNextReadyPlayer(BigBlindPlayer.Seat).Player.Id == nextPlayer.Player.Id)
                 {
                     nextPlayer.SitOutNextHand = false;
                     nextPlayer.SitOutNextBB = false;
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                     
                 }
-                else if (nextPlayer.SitOutNextHand || nextPlayer.AwayFromKeyboard)
+                else if (nextPlayer.SitOutNextHand || 
+                         nextPlayer.AwayFromKeyboard)
                 {
                     nextPlayer.SitOutNextHand = false;
                     nextPlayer.SitOutNextBB = false;
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
                 
-                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || nextPlayer.ChipAmount == 0 || nextPlayer.Disconnected || nextPlayer.LeaveTableNextHand)
+                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || 
+                    nextPlayer.ChipAmount == 0 || 
+                    nextPlayer.Disconnected || 
+                    nextPlayer.LeaveTableNextHand)
                 {
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
@@ -444,7 +443,7 @@ namespace GameLogic
         {
             var activeContestantPlayers = pot.ContestantPlayers.Where(player => player.GameState != PlayerGameState.Folded).ToList();
 
-            if (pot.Amount == 0)
+            if (pot.TotalAmount == 0)
             {
                 return;
             }
@@ -473,10 +472,10 @@ namespace GameLogic
             {
                 foreach (var winner in pot.Winners)
                 {
-                    winner.GetWinningPot(pot.Amount / pot.Winners.Count);
+                    winner.GetWinningPot(pot.TotalAmount / pot.Winners.Count);
                     winner.IsWinner = true;
                 }
-                pot.Amount = 0;
+                pot.TotalAmount = 0;
             }
         }
 
@@ -504,20 +503,20 @@ namespace GameLogic
             
             PopulatePots();
         }
-
         
-        // TODO change this method refactor. 
-        // Need Folded Player Bet Calculations.
         private void PopulatePots()
         {    
-            ActivePlayers = ActivePlayers.Where(player => player.CurrentRoundBetAmount > 0).OrderBy(player => player.CurrentRoundBetAmount).ToList();
-            // Console.WriteLine("active players count--: " + ActivePlayers.Count);
+            // Players Who have non-zero bet this round:
+            ActivePlayers = Table.Seats.Where(seat => seat.Status == SeatState.IsOccupied && (seat.PlayerOnTable?.CurrentRoundBetAmount ?? 0) > 0)
+                .OrderBy(seat => seat.PlayerOnTable.CurrentRoundBetAmount)
+                .Select(seat => seat.PlayerOnTable)
+                .ToList();
 
             if (ActivePlayers.Count == 0)
             {
                 return;
             }
-            
+
             if (ActivePlayers.Count == 1)
             {
                 ActivePlayers[0].ChipAmount += ActivePlayers[0].CurrentRoundBetAmount;
@@ -532,56 +531,63 @@ namespace GameLogic
                 ActivePlayers[^1].CurrentRoundBetAmount -= change;
                 ActivePlayers[^1].ChipAmount += change;
             }
+
+            var unfoldedPlayers = ActivePlayers.Where(p => p.GameState != PlayerGameState.Folded).ToList();
+            var foldedPlayers = ActivePlayers.Where(p => p.GameState == PlayerGameState.Folded).ToList();
+            var allPlayersFolded = unfoldedPlayers.Count == 1;
             
             // While Someone has different bet create new pots
-            while (ActivePlayers.First().CurrentRoundBetAmount != ActivePlayers.Last().CurrentRoundBetAmount) {
-                var minimalBet = ActivePlayers.First().CurrentRoundBetAmount;
-                foreach (var playerOnTable in ActivePlayers)
+            while (unfoldedPlayers.Count > 0) {
+                if (Pots.Last().IsClosed)
                 {
-                    Pots.Last().Amount += minimalBet;
+                    Pots.Add(new Pot());
+                }
+                
+                var minimalBet = unfoldedPlayers.First().CurrentRoundBetAmount;
+                Console.WriteLine(minimalBet);
+                var unRakedTotalAmount = 0;
+                Pots.Last().PlayerLimitAmount += minimalBet;
+                
+                foreach (var playerOnTable in unfoldedPlayers)
+                {
+                    unRakedTotalAmount += minimalBet;
                     playerOnTable.CurrentRoundBetAmount -= minimalBet;
                     Pots.Last().AddContestantPlayer(playerOnTable);
+                    Pots.Last().IsClosed = playerOnTable.GameState == PlayerGameState.Allin;
                 }
 
-                ActivePlayers = ActivePlayers.Where(player => player.CurrentRoundBetAmount != 0).ToList();
-                Pots.Add(new Pot());
-            }
+                foreach (var playerOnTable in foldedPlayers)
+                {
+                    unRakedTotalAmount += Math.Min(Pots.Last().PlayerLimitAmount, playerOnTable.CurrentRoundBetAmount);
+                    playerOnTable.CurrentRoundBetAmount -= Pots.Last().PlayerLimitAmount;
+                }
 
-            var roundPotAmount = 0;
-            
-            // add all bet amounts to last pot
-            foreach (var playerOnTable in ActivePlayers)
-            {
-                roundPotAmount += playerOnTable.CurrentRoundBetAmount;
-                playerOnTable.CurrentRoundBetAmount = 0;
-                Pots.Last().AddContestantPlayer(playerOnTable);
-            }
+                Pots.Last().TotalAmount += unRakedTotalAmount;
+                
+                // Rake Logic:
+                if (!allPlayersFolded)
+                {
+                    var rake = GetRake(unRakedTotalAmount);
+                    Pots.Last().TotalAmount -= rake;
+                    Rake += rake;
+                }
 
-            int rake = 0;
-            if (!(PokerGame.CurrentBettingRound == BettingRound.PreFlop && AllPlayersFolded()))
-            {
-                rake = GetRake(roundPotAmount);
+                unfoldedPlayers = unfoldedPlayers.Where(player => player.CurrentRoundBetAmount != 0).ToList();
+                foldedPlayers = foldedPlayers.Where(player => player.CurrentRoundBetAmount > 0).ToList();
             }
-            
-            Pots.Last().Amount += roundPotAmount - rake;
-            Rake += rake;
-            //Console.WriteLine("rake: " + Rake);
-
-            if (ActivePlayers.Count(player => player.GameState == PlayerGameState.Allin) > 0)
-            {
-                Pots.Add(new Pot());
-            }
-            // Console.WriteLine("amount: " + Pots.Last().Amount);
-            
-            // clear active players list to be populated on the next round
-            ActivePlayers.Clear();
-            
         }
-
-        public int GetRake(int amount)
+        
+        // Get Rake amount taken from the total pot amount specified in this function.
+        private int GetRake(int amount)
         {
+            if (PokerGame.CurrentBettingRound == BettingRound.PreFlop)
+            {
+                return 0;
+            }
+            
             int roundedRake;
             double realRake = amount * Table.GetStakes().RakePercent;
+
             if ((int)Math.Floor(realRake) % 2 == 0)
             {
                 roundedRake = (int)Math.Floor(realRake);
