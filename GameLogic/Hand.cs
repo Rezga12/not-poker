@@ -69,6 +69,7 @@ namespace GameLogic
             PokerGame.Deck.Reset();
             
             SetActivePlayerStatuses();
+            PrepareActivePlayers();
             DefineDealer();
 
             if (Table.HasAntes)
@@ -147,27 +148,10 @@ namespace GameLogic
                 nextPlayer.IsWinner = false;
                 nextPlayer.CardsClosed = true;
 
-                if (nextPlayer.SitOutNextBB && 
-                    BigBlindPlayer !is null && 
-                    Table.GetNextReadyPlayer(BigBlindPlayer.Seat).Player.Id == nextPlayer.Player.Id)
-                {
-                    nextPlayer.SitOutNextHand = false;
-                    nextPlayer.SitOutNextBB = false;
-                    nextPlayer.State = PlayerOnTableState.SittingOut;
-                    
-                }
-                else if (nextPlayer.SitOutNextHand || 
-                         nextPlayer.AwayFromKeyboard)
-                {
-                    nextPlayer.SitOutNextHand = false;
-                    nextPlayer.SitOutNextBB = false;
-                    nextPlayer.State = PlayerOnTableState.SittingOut;
-                }
-                
-                if (nextPlayer.State == PlayerOnTableState.WaitingNextHandToSitOut || 
-                    nextPlayer.ChipAmount == 0 || 
+                if (nextPlayer.ChipAmount == 0 || 
                     nextPlayer.Disconnected || 
-                    nextPlayer.LeaveTableNextHand)
+                    nextPlayer.LeaveTableNextHand ||
+                    nextPlayer.AwayFromKeyboard)
                 {
                     nextPlayer.State = PlayerOnTableState.SittingOut;
                 }
@@ -187,6 +171,11 @@ namespace GameLogic
                 nextPlayer = Table.GetNextPlayer(nextPlayer.Seat);
 
             } while (firstPlayerId != nextPlayer.Player.Id);
+        }
+
+        private void PrepareActivePlayers()
+        {
+            Table.ActivePlayersMap(playerOnTable => { playerOnTable.StartingStack = playerOnTable.ChipAmount; });
         }
 
         public void DefineDealer()

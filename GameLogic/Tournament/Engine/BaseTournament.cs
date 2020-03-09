@@ -30,6 +30,10 @@ namespace GameLogic.Tournament.Engine
         public Timer InitTimer{ get; set; }
         public Timer LevelTimer { get; set; }
 
+        public List<PlayerOnTable> TempLooserList { get; set; }
+
+        public List<Player> LeaderBoard { get; set; }
+
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
@@ -58,6 +62,8 @@ namespace GameLogic.Tournament.Engine
             
             State = TournamentState.Registering;
             TournamentTables = new Dictionary<int, TournamentTable>();
+            TempLooserList = new List<PlayerOnTable>();
+            LeaderBoard = new List<Player>();
         }
 
         public virtual bool RegisterPlayer(Player player)
@@ -105,9 +111,18 @@ namespace GameLogic.Tournament.Engine
             LevelTimer.Start();
         }
 
-        public void LeaveTournament(Player player)
+        public void LeaveTournament(PlayerOnTable playerOnTable)
         {
-            
-        }        
+            TempLooserList.Add(playerOnTable);
+        }
+
+        public void DistributeDefeatedPlayersOnLeaderBoard()
+        {
+            TempLooserList = TempLooserList.OrderBy(p => p.StartingStack).ToList();
+            foreach (var looser in TempLooserList)
+            {
+                LeaderBoard.Add(looser.Player);
+            }
+        }
     }
 }

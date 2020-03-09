@@ -56,6 +56,8 @@ namespace GameLogic
 
         public bool LeaveTableNextHand { get; set; }
 
+        public int StartingStack { get; set; }
+
         public PlayerOnTable(Player player, int chipAmount, Seat seat)
         {
             Player = player;
