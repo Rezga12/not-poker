@@ -88,6 +88,7 @@ namespace Lobby.Hubs
             }
 
             _ = Groups.AddToGroupAsync(Context.ConnectionId, "Lobby");
+            GameManager.CommunicationManager.AddConnectionToPokerRoom(playerInfo.Id, Context.ConnectionId);
 
             return await Task.Run(() => new LoginResponseModel() {Success = true});
         }
@@ -414,6 +415,11 @@ namespace Lobby.Hubs
             var contains =
                 GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer);
             GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
+
+            if (GameManager.CommunicationManager.PokerRoomConnectionsReverse.ContainsKey(Context.ConnectionId))
+            {
+                GameManager.CommunicationManager.RemoveConnectionFromPokerRoom(Context.ConnectionId);
+            }
             
             if (contains)
             {
