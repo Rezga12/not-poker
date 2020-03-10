@@ -44,7 +44,7 @@ namespace Lobby.Managers
             
         }
 
-        private async Task StandFromSeat(PlayerOnTable playerOnTable)
+        private async Task StandFromSeat(PlayerOnTable playerOnTable, int tableId)
         {
             if (playerOnTable.ConnectionId is null)
             {
@@ -52,7 +52,7 @@ namespace Lobby.Managers
             }
             
             await GameManager.HubContext.Groups.AddToGroupAsync(playerOnTable.ConnectionId,
-                playerOnTable.Seat.Table.Id + "spec");
+                tableId + "spec");
 
             await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("OnStandUp",new
             {
@@ -86,7 +86,7 @@ namespace Lobby.Managers
         {
             table.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             table.TableUpdateEvent += async () => await GameInitializedEventHandler(table);
-            table.StandFromSeatEvent += async (playerOnTable) => await StandFromSeat(playerOnTable);
+            table.StandFromSeatEvent += async (playerOnTable, tableId) => await StandFromSeat(playerOnTable, tableId);
             
             Tables.Add(table.Id, table);
         }

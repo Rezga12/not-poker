@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Timers;
@@ -12,6 +14,11 @@ namespace GameLogic.Tournament.Engine
     {
         public delegate Task TableCreated(TournamentTable table, BaseTournament tournament);
         public event TableCreated TableCreatedEvent;
+
+        public delegate Task TournamentLobbyUpdate(BaseTournament tournament);
+        public event TournamentLobbyUpdate TournamentLobbyUpdateEvent;
+
+        public event TournamentLobbyUpdate TournamentStartedEvent;
         
         public long Id { get; set; }
         public TournamentState State { get; set; }
@@ -22,22 +29,18 @@ namespace GameLogic.Tournament.Engine
 
         public TournamentConfig TournamentConfig { get; set; }
         public BlindStructure BlindStructure { get; set; }
-
-        public Dictionary<int, Player> RegisteredPlayers { get; set; }
-        
+        public Dictionary<int, PlayerOnTable> RegisteredPlayers { get; set; }
         public Dictionary<int, TournamentTable> TournamentTables { get; set; }
-
         public Timer InitTimer{ get; set; }
         public Timer LevelTimer { get; set; }
-
         public List<PlayerOnTable> TempLooserList { get; set; }
-
         public List<Player> LeaderBoard { get; set; }
-
+        
+        public List<PlayerOnTable> PlayersOnTable { get; set; }
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
-            RegisteredPlayers = new Dictionary<int, Player>();
+            RegisteredPlayers = new Dictionary<int, PlayerOnTable>();
             Game = pokerGame;
             TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
             BlindStructure = new BlindStructure(TournamentConfig.Levels);
@@ -64,6 +67,7 @@ namespace GameLogic.Tournament.Engine
             TournamentTables = new Dictionary<int, TournamentTable>();
             TempLooserList = new List<PlayerOnTable>();
             LeaderBoard = new List<Player>();
+            PlayersOnTable = new List<PlayerOnTable>();
         }
 
         public virtual bool RegisterPlayer(Player player)
@@ -78,7 +82,9 @@ namespace GameLogic.Tournament.Engine
 
             player.TotalAmount -= TournamentConfig.BuyInAmount;
             PrizePool += TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
-            RegisteredPlayers.Add(player.Id, player);
+            var playerOnTable = new PlayerOnTable(player, TournamentConfig.StartingChips);
+            RegisteredPlayers.Add(player.Id, playerOnTable);
+            
             NumEntries++;
 
             return true;
@@ -109,11 +115,14 @@ namespace GameLogic.Tournament.Engine
             
             table.RunIfPossible();
             LevelTimer.Start();
+            TournamentLobbyUpdateEvent?.Invoke(this);
+            TournamentStartedEvent?.Invoke(this);
         }
 
         public void LeaveTournament(PlayerOnTable playerOnTable)
         {
             TempLooserList.Add(playerOnTable);
+            playerOnTable.StartingStack = 0;
         }
 
         public void DistributeDefeatedPlayersOnLeaderBoard()
@@ -122,6 +131,57 @@ namespace GameLogic.Tournament.Engine
             foreach (var looser in TempLooserList)
             {
                 LeaderBoard.Add(looser.Player);
+            }
+            
+            TempLooserList.Clear();
+        }
+
+        public void TableHandFinished(TournamentTable table)
+        {
+            table.ClearLooserPlayers();
+            DistributeDefeatedPlayersOnLeaderBoard();
+            
+            if (IsTournamentFinished())
+            {
+                table.ClearTable();
+                DistributeDefeatedPlayersOnLeaderBoard();
+
+                PrintWinnerList();
+                
+                table.InvokeTableUpdateHandler();
+            }
+            else
+            {
+                table.RunIfPossible();
+            }
+
+            TournamentLobbyUpdateEvent?.Invoke(this);
+        }
+        
+        // TODO different finishing rules for different kinds of tournament
+        // May be taken from tournament config
+        private bool IsTournamentFinished()
+        {
+            var numPlayers = TournamentTables.Values.Sum(table => table.NumPlayers);
+            return numPlayers <= 1;
+        }
+        
+        // TEMP METHOD
+        private void PrintWinnerList()
+        {
+            Console.WriteLine("---- LEADERBOARD ----");
+            NumberFormatInfo setPrecision = new NumberFormatInfo();
+            setPrecision.NumberDecimalDigits = 2;
+            for (var i=LeaderBoard.Count-1;i>=0;i--)
+            {
+                var place = LeaderBoard.Count - i - 1;
+                decimal reward = 0;
+                if (TournamentConfig.Awards.Count > place)
+                {
+                    reward = PrizePool * TournamentConfig.Awards[place].AwardPercentage;
+                }
+                    
+                Console.WriteLine($"{LeaderBoard.Count-i}. {LeaderBoard[i].Nickname} ::: ${(reward).ToString("N", setPrecision)}");
             }
         }
     }

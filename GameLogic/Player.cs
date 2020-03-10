@@ -26,7 +26,7 @@ namespace GameLogic
         public bool TakeSeat(Seat seat, int chipAmount)
         {
             var result = false;
-            var playerOnTable = new PlayerOnTable(this, chipAmount,seat);
+            var playerOnTable = new PlayerOnTable(this, chipAmount, seat);
             
             if (seat.SitPlayer(playerOnTable))
             {

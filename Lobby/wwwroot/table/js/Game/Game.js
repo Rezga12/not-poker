@@ -109,7 +109,7 @@ export class Game extends PIXI.Container {
         this.connector.on(ServerEvent.TableListUpdate, this.onTableListpdate);
         this.connector.on(ServerEvent.UserTurn, this.onUserTurn);
         this.connector.on("OnStandUp", () => {
-            alert("Stand Up");
+            
         });
         this.connector.login();
         this.addChild(table, this.dealer, this.playerChips, this.players, this.communityCards, this.keypad);

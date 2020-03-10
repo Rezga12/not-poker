@@ -29,6 +29,11 @@ connection.on('TournamentInfoUpdate', (info) => {
     tournamentInfoUpdate(info);
 });
 
+connection.on("TournamentStart", info => {
+    console.log("info: ", info);
+    handleTableItemClick(info.tableId);
+});
+
 connection.start().then(() => {
     requestTournamentInfo();
     
@@ -83,19 +88,14 @@ function updateTableList(tableList){
     container.innerHTML = "";
     
     tableList.forEach((table, i)  => {
-        
-        const maxStack = 0;
-        const minStack = 0;
-        
-        
-        const markup = `<div class="table-list-item" onclick="handleTableItemClick(${table.id})">
-                        <div>${i+1}</div>
-                        <div>${table.numPlayers}</div>
-                        <div>${maxStack}</div>
-                        <div>${minStack}</div>
-                    </div>`;
-        
-        container.innerHTML += markup;
+            const markup = `<div class="table-list-item" onclick="handleTableItemClick(${table.id})">
+                                <div>${i+1}</div>
+                                <div>${table.numPlayers}</div>
+                                <div>${table.maxStack}</div>
+                                <div>${table.minStack}</div>
+                            </div>`;
+
+            container.innerHTML += markup;
     });
     
 }
@@ -110,9 +110,12 @@ function updatePlayerList(playerList){
     const playerListContainer = document.getElementById('player-list');
     
     playerListContainer.innerHTML = "";
-
+    playerList.sort((a, b) => b.stack - a.stack);
     playerList.forEach(player => {
-        const markup = `<div class="player-item">${player.name}</div>`;
+        const markup = `<div class="player-item">
+                            <div>${player.name}</div>
+                            <div>${player.stack === 0 ? "..." : player.stack}</div>
+                        </div>`;
         
         playerListContainer.innerHTML += markup;
     });

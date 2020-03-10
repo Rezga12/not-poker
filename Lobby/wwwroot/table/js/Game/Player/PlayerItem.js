@@ -141,12 +141,12 @@ export class PlayerItem extends PIXI.Container {
                 break;
             case PlayerState.Playing:
                 this.occupiedLabel.alpha = 1;
-                this.balanceTextfield.text = "$" + (player.chipAmount / 100).toFixed(2);
+                this.balanceTextfield.text = player.chipAmount;
                 break;
             default:
                 //debugger
                 this.occupiedLabel.alpha = 1;
-                this.balanceTextfield.text = "$" + (player.chipAmount / 100).toFixed(2);
+                this.balanceTextfield.text = player.chipAmount;
                 break;
         }
     }

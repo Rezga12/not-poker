@@ -8,12 +8,14 @@ namespace Lobby.Managers
         public Dictionary<string,ConnectedPlayer> Connections { get; set; }
         public Dictionary<long, Dictionary<string, int>> ConnectedPlayersByTournament { get; set; }
         private Dictionary<string, long> ConnectionIdPerTournament { get; set; }
+        private Dictionary<long, string> PlayersToConnectionIds { get; set; }
 
         public CommunicationManager()
         {
             Connections = new Dictionary<string, ConnectedPlayer>();
             ConnectedPlayersByTournament = new Dictionary<long, Dictionary<string, int>>();
             ConnectionIdPerTournament = new Dictionary<string, long>();
+            PlayersToConnectionIds = new Dictionary<long, string>();
         }
 
         public void AddConnection(string connectionId, ConnectedPlayer playerOnTable)
@@ -33,7 +35,6 @@ namespace Lobby.Managers
                 ConnectionIdPerTournament.Remove(connectionId);
                 ConnectedPlayersByTournament[tournamentId].Remove(connectionId);
             }
-            
         }
 
         public void AddTournament(long tournamentId)

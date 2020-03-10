@@ -3,7 +3,7 @@
     public class Award
     {
         public int Place { get; set; }
-        public double AwardPercentage { get; set; }
+        public decimal AwardPercentage { get; set; }
         public bool Ticket { get; set; }
     }
 }

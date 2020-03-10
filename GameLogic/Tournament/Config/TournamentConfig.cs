@@ -24,5 +24,6 @@ namespace GameLogic.Tournament.Config
         public int StartingChips { get; set; }
 
         public List<Level> Levels { get; set; }
+        public List<Award> Awards { get; set; }
     }
 }

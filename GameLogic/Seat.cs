@@ -37,7 +37,7 @@ namespace GameLogic
                 PlayerOnTable = player;
                 ChangeState(SeatState.IsOccupied);
                 Table.NumPlayers++;
-                // Must Get Status (WaitingNextHandToStart or WaitingBigBlindToStart) From Settings
+                
                 PlayerOnTable.ChangeState(PlayerOnTableState.WaitingNextHandToStart);
                 
                 if (Table.NumPlayers > 1 && Table.TableState == TableState.WaitingGame)
@@ -46,7 +46,6 @@ namespace GameLogic
                 }
                 
                 result = true;
-                
             }
 
             return result;

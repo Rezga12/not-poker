@@ -1,4 +1,4 @@
-﻿namespace Lobby.Models.Tournamnet.Unregister
+﻿namespace Lobby.Models.Tournament.Unregister
 {
     public class UnregisterRequestModel
     {

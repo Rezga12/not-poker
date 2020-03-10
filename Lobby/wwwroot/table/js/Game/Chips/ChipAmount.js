@@ -19,7 +19,7 @@ export class ChipAmount extends PIXI.Container {
         this.addlabel(amount);
     }
     addlabel(amount) {
-        var labelTextfield = new PIXI.Text("$" + (amount / 100).toFixed(2), this.labelTextStyle); //amount.toString()
+        var labelTextfield = new PIXI.Text(amount, this.labelTextStyle); //amount.toString()
         labelTextfield.anchor.set(0, 0.5);
         labelTextfield.x = this.chipsContainer.width / 2 + 10;
         var labelTextbg = new PIXI.Sprite(Resources.images.betAmountBG.texture);

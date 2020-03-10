@@ -9,11 +9,6 @@ namespace GameLogic
 {
     public class Hand
     {
-        public event EventHandler OnHandFinished;
-        public event EventHandler OnTurnFinished;
-
-        public Timer HandFinishedTimer;
-        
         public PlayerOnTable Dealer { get; set; }
 
         public PlayerOnTable SmallBlindPlayer { get; set; }
@@ -54,12 +49,6 @@ namespace GameLogic
             PokerGame = pokerGame;
             Random = new Random();
             Pots = new List<Pot> {new Pot()};
-            
-            HandFinishedTimer = new Timer()
-            {
-                Interval = 3000,
-                AutoReset = false,
-            };
             ActivePlayers = new List<PlayerOnTable>();
         }
 
@@ -175,7 +164,14 @@ namespace GameLogic
 
         private void PrepareActivePlayers()
         {
-            Table.ActivePlayersMap(playerOnTable => { playerOnTable.StartingStack = playerOnTable.ChipAmount; });
+            Table.ActivePlayersMap(playerOnTable =>
+            {
+                playerOnTable.StartingStack = playerOnTable.ChipAmount;
+                playerOnTable.CurrentRoundBetAmount = 0;
+                playerOnTable.Seat.Table.MinStack = playerOnTable.Seat.Table.MinStack == 0 ? 
+                    playerOnTable.StartingStack : Math.Min(playerOnTable.Seat.Table.MinStack, playerOnTable.StartingStack);
+                playerOnTable.Seat.Table.MaxStack = Math.Max(playerOnTable.Seat.Table.MaxStack, playerOnTable.StartingStack);
+            });
         }
 
         public void DefineDealer()
@@ -313,8 +309,8 @@ namespace GameLogic
                 if (!PlayerToAct.CardsClosed)
                 {
                     PlayerToAct = null;
-                    Table.MainTimer.Start();
                     CashOutWinners();
+                    Table.MainTimer.Start();
                 }
                 else
                 {

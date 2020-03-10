@@ -11,9 +11,10 @@ using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Game;
 using Lobby.Models.Table;
+using Lobby.Models.Tournament;
+using Lobby.Models.Tournament.Register;
+using Lobby.Models.Tournament.Unregister;
 using Lobby.Models.Tournamnet;
-using Lobby.Models.Tournamnet.Register;
-using Lobby.Models.Tournamnet.Unregister;
 using Lobby.Repositories;
 using Microsoft.AspNetCore.SignalR;
 using Timer = System.Timers.Timer;
@@ -207,10 +208,8 @@ namespace Lobby.Hubs
             else
             {
                 // TODO something went wrong
-            }
-
+            } 
             
-
             return await Task.Run(() => response);
         }
 
@@ -395,6 +394,8 @@ namespace Lobby.Hubs
             response.Success = true;
             return response;
         }
+        
+        
         
         public static async Task UpdateTournamentList(long tournamentId)
         {

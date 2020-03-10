@@ -44,8 +44,9 @@ namespace Lobby.Models
         public int NumPlayers { get; set; }
         
         public int MinBuyIn { get; set; }
-
         public int MaxBuyIn { get; set; }
-        
+
+        public int MaxStack { get; set; }
+        public int MinStack { get; set; }
     }
 }

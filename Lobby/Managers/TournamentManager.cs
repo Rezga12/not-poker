@@ -8,6 +8,8 @@ using GameLogic.Tournament.Config;
 using GameLogic.Tournament.Engine;
 using Lobby.Communication;
 using Lobby.Hubs;
+using Lobby.Models.Tournamnet;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Lobby.Managers
@@ -22,6 +24,9 @@ namespace Lobby.Managers
 
             var tournament = new SitAndGoTournament(1, new NoLimitTexasHoldem(new Stakes(10,20,0), false, false));
             tournament.TableCreatedEvent += TournamentTableCreatedHandler;
+            tournament.TournamentLobbyUpdateEvent += TournamentLobbyUpdateHandler;
+            tournament.TournamentStartedEvent += TournamentStartEvent;
+            
             AddTournament(tournament);
         }
 
@@ -44,8 +49,29 @@ namespace Lobby.Managers
         private async Task TournamentTableCreatedHandler(TournamentTable table, BaseTournament tournament)
         {
             GameManager.TableManager.AddTable(table);
-
             await PokerHub.UpdateTournamentList(tournament.Id);
+        }
+
+        private async Task TournamentLobbyUpdateHandler(BaseTournament tournament)
+        {
+            await PokerHub.UpdateTournamentList(tournament.Id);
+        }
+
+        private async Task TournamentStartEvent(BaseTournament tournament)
+        {
+            var connectionDictionary = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
+            foreach (var pair in connectionDictionary)
+            {
+                var playerOnTable = tournament.RegisteredPlayers[pair.Value];
+                var tournamentStartModel = new TournamentStartModel()
+                {
+                    TableId = playerOnTable.Seat.Table.Id,
+                    TournamentId = tournament.Id,
+                };
+
+                await GameManager.HubContext.Clients.Client(pair.Key)
+                    .SendAsync("TournamentStart", tournamentStartModel);
+            }
         }
     }
 }

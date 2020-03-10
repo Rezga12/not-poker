@@ -15,7 +15,7 @@ namespace GameLogic
         
         public Player Player { get; }
 
-        public Seat Seat { get; }
+        public Seat Seat { get; set; }
 
         public int ChipAmount { get; set; }
 
@@ -58,7 +58,7 @@ namespace GameLogic
 
         public int StartingStack { get; set; }
 
-        public PlayerOnTable(Player player, int chipAmount, Seat seat)
+        public PlayerOnTable(Player player, int chipAmount, Seat seat = null)
         {
             Player = player;
             ChipAmount = chipAmount;
@@ -72,10 +72,10 @@ namespace GameLogic
             
             _turnTimer = new Timer()
             {
-                Interval = Seat.Table.TimeToAct,
+                Interval = Seat?.Table.TimeToAct ?? 1,
                 AutoReset = false,
             };
-            
+
             _stopwatch = new Stopwatch();
 
             _turnTimer.Elapsed += (sender, args) =>
@@ -99,6 +99,12 @@ namespace GameLogic
             Bet(amount);
             HasActedThisRound = false;
             Seat.Table.CurrentHand.LastRaiser = null;
+        }
+
+        public void AddSeat(Seat seat)
+        {
+            Seat = seat;
+            _turnTimer.Interval = Seat.Table.TimeToAct;
         }
 
         public void Bet(int amount)

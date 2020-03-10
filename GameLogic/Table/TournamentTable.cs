@@ -22,8 +22,8 @@ namespace GameLogic.Table
             _random = new Random();
             StartingChipAmount = tournament.TournamentConfig.StartingChips;
             HasAntes = true;
-            
-            MainTimer.Elapsed += (sender, args) => RunIfPossible();
+
+            MainTimer.Elapsed += (sender, args) => { Tournament.TableHandFinished(this); };
         }
 
         public override void PlayerOccupiedSeatHandler()
@@ -31,9 +31,8 @@ namespace GameLogic.Table
             // DO NOTHING
         }
 
-        public override void RunIfPossible()
+        public void ClearLooserPlayers()
         {
-            Console.WriteLine("Run IF Possible");
             CurrentHand?.Finish();
             CurrentHand = null;
             SitOutPlayersMap((playerOnTable) => {
@@ -44,7 +43,7 @@ namespace GameLogic.Table
                     seat.EmptySeat();
                     // TODO implement losing the tournament
                     Tournament.LeaveTournament(playerOnTable);
-                    InvokeStandFromSeat(playerOnTable);
+                    InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id);
                 }
                 else
                 {
@@ -53,17 +52,18 @@ namespace GameLogic.Table
                     playerOnTable.AwayFromKeyboard = false;
                 }
             });
-            
-            Tournament.DistributeDefeatedPlayersOnLeaderBoard();
+        }
 
+        public override void RunIfPossible()
+        {
             if (GetReadyPlayerCount() > 1)
             {
-                Console.WriteLine("Available");
+                Console.WriteLine("Running new hand... ");
                 Run();
             }
             else
             {
-                Console.WriteLine("Not available");
+                Console.WriteLine("Not available to run.");
                 TableState = TableState.WaitingGame;
                 InvokeTableUpdateHandler();
             }
@@ -74,19 +74,32 @@ namespace GameLogic.Table
             return Tournament.BlindStructure.GetCurrentStakes();
         }
 
-        public void SeatPlayers(List<Player> registeredPlayersValues)
+        public void SeatPlayers(List<PlayerOnTable> registeredPlayersValues)
         {
-            //Randomize Player List
             var playerList = registeredPlayersValues.OrderBy(x => _random.Next()).ToList();
 
             for (var i=0;i<playerList.Count;i++)
             {
-                var player = playerList[i];
-                Seats[i].ReserveSeat(player);
-                player.TakeSeat(Seats[i], StartingChipAmount);
+                var playerOnTable = playerList[i];
+                Seats[i].ReserveSeat(playerOnTable.Player);
+                Seats[i].SitPlayer(playerOnTable);
+                playerOnTable.AddSeat(Seats[i]);
+                playerOnTable.Player.PlayerOnTables.Add(playerOnTable);
             }
-            
-            
+        }
+
+        public void ClearTable()
+        {
+            foreach (var seat in Seats)
+            {
+                if (seat.Status == SeatState.IsOccupied)
+                {
+                    var playerOnTable = seat.PlayerOnTable;
+                    Tournament.LeaveTournament(playerOnTable);
+                    seat.EmptySeat();
+                    InvokeStandFromSeat(playerOnTable, Id);
+                }
+            }
         }
     }
 }

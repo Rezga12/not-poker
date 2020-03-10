@@ -16,12 +16,13 @@ namespace GameLogic.Table
 
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
+        public delegate void ApplyOnStandUpPlayer(PlayerOnTable playerOnTable,int tableId);
 
         public delegate void NextRoundHandler();
 
         public event TurnEventHandler PlayTurnEventHandler;
         public event NextRoundHandler TableUpdateEvent;
-        public event ApplyOnActivePlayer StandFromSeatEvent;
+        public event ApplyOnStandUpPlayer StandFromSeatEvent;
 
         public int Id { get; }
         
@@ -42,6 +43,9 @@ namespace GameLogic.Table
         public Seat DealerSeat { get; set; }
 
         public bool HasAntes { get; set; }
+
+        public int MaxStack { get; set; }
+        public int MinStack { get; set; }
 
         protected TableBase(int id, string name, PokerGame gameType, int maxSeats)
         {
@@ -98,8 +102,6 @@ namespace GameLogic.Table
             return count;
         }
 
-        
-        
         public void StartGameTimer()
         {
             MainTimer.Start();
@@ -109,10 +111,6 @@ namespace GameLogic.Table
         {
             TableState = TableState.GameInProgress;
             CurrentHand = new Hand(this, PokerGame);
-            CurrentHand.HandFinishedTimer.Elapsed += (sender, args) =>
-            {
-                CurrentHand.Finish();
-            };
             
             CurrentHand.Start();
         }
@@ -138,9 +136,9 @@ namespace GameLogic.Table
         
         // TODO 
         // Tournament Table MAY have different behaviour
-        protected void InvokeStandFromSeat(PlayerOnTable playerOnTable)
+        protected void InvokeStandFromSeat(PlayerOnTable playerOnTable, int tableId)
         {
-            StandFromSeatEvent?.Invoke(playerOnTable);
+            StandFromSeatEvent?.Invoke(playerOnTable, tableId);
         }
 
         public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)

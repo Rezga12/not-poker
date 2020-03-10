@@ -43,6 +43,7 @@ namespace TestApp
             //var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
             //var myJson = JObject.Parse(fileText);
             var ttt = TournamentConfigCreator.GetTournamentMethod();
+            Console.WriteLine(ttt.Awards[0].AwardPercentage);
         }
 
         private static void TestCombinations()

@@ -33,7 +33,7 @@ namespace GameLogic.Table
             {
                 var seat = playerOnTable.Seat;
                 seat.EmptySeat();
-                InvokeStandFromSeat(playerOnTable);
+                InvokeStandFromSeat(playerOnTable, seat.Table.Id);
             });
 
             

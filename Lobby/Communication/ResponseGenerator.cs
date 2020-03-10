@@ -14,6 +14,7 @@ using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
 using Lobby.Models.Table;
+using Lobby.Models.Tournament;
 using Lobby.Models.Tournamnet;
 
 namespace Lobby.Communication
@@ -58,11 +59,12 @@ namespace Lobby.Communication
             return result;
         }
 
-        public static TournamentPlayerInfoModel GetTournamentPlayerModel(Player player)
+        public static TournamentPlayerInfoModel GetTournamentPlayerModel(PlayerOnTable playerOnTable)
         {
             return new TournamentPlayerInfoModel()
             {
-                Name = player.Nickname,
+                Name = playerOnTable.Player.Nickname,
+                Stack = playerOnTable.StartingStack,
             };
         }
 
@@ -157,7 +159,9 @@ namespace Lobby.Communication
                 Winners = new List<string>(),
                 MaxBuyIn = table.MaxBuyIn,
                 MinBuyIn = table.MinBuyIn,
-                NumPlayers = table.NumPlayers
+                NumPlayers = table.NumPlayers,
+                MaxStack = table.MaxStack,
+                MinStack = table.MinStack,
             };
 
             return result;
