@@ -24,23 +24,18 @@ namespace Lobby.Hubs
     public class PokerHub : Hub
     {
         public async Task<TableInfoModel> JoinTable(TableInfoRequestModel tableInfoRequest)
-        {    
-            
-            Console.WriteLine("Join Table " + tableInfoRequest.TableId);
-            
+        { 
             var table = GameManager.TableManager.Tables[tableInfoRequest.TableId];
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(tableInfoRequest.SessionId);
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
             var isSitting = player.SitsOnTable(table.Id);
             if (isSitting)
             {
-                // Console.WriteLine("sits on table true");
                 var seat = table.GetPlayerSeatById(player.Id);
                 seat.PlayerOnTable.ConnectionId = Context.ConnectionId;
                 seat.PlayerOnTable.Disconnected = false;
                 seat.PlayerOnTable.LeaveTableNextHand = false;
                 seat.PlayerOnTable.SitOutNextHand = false;
-                // GameManager.CommunicationManager.AddConnection(Context.ConnectionId, seat.Pl);
                 
                 var connectedPlayer = new ConnectedPlayer()
                 {
@@ -63,10 +58,11 @@ namespace Lobby.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("YourTurn", result);
             }
             
-            // Console.WriteLine(pl);
-            
             var response = ResponseGenerator.GetTableInfoModel(table, playerInfo.Id);
             response.IsSitting = isSitting;
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, "user" + player.Id);
+            
             return response;
         }
 
@@ -352,8 +348,13 @@ namespace Lobby.Hubs
             }
             
             GameManager.CommunicationManager.AddTournamentConnection(requestModel.TournamentId, playerInfo.Id, Context.ConnectionId);
-            
             await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");
+            await Groups.AddToGroupAsync(Context.ConnectionId, "user" + playerInfo.Id);
+            
+            foreach (var v in GameManager.CommunicationManager.ConnectionIdPerTournamentLobby)
+            {
+                Console.WriteLine(v);
+            }
 
             return ResponseGenerator.GetTournamentInfo(resultTournament, playerInfo.Id);
         }
@@ -411,14 +412,27 @@ namespace Lobby.Hubs
         
         public override Task OnDisconnectedAsync(Exception exception)
         {
+            Console.WriteLine("on diconected async");
             var connectionId = Context.ConnectionId;
             var contains =
                 GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer);
             GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
 
-            if (GameManager.CommunicationManager.PokerRoomConnectionsReverse.ContainsKey(Context.ConnectionId))
+            foreach (var v in GameManager.CommunicationManager.ConnectionIdPerTournamentLobby)
             {
+                Console.WriteLine(v);
+            }
+            
+            if (GameManager.CommunicationManager.ConnectionIdPerTournamentLobby.ContainsKey(connectionId))
+            {
+                Console.WriteLine("removeing connection lobby");
+                GameManager.CommunicationManager.RemoveTournamentConnection(connectionId);
+            }
+            else if (GameManager.CommunicationManager.PokerRoomConnectionsReverse.ContainsKey(Context.ConnectionId))
+            {
+                var playerId = GameManager.CommunicationManager.PokerRoomConnectionsReverse[connectionId];
                 GameManager.CommunicationManager.RemoveConnectionFromPokerRoom(Context.ConnectionId);
+                Clients.Group("user" + playerId).SendAsync("DisconnectedFromPokerRoom");
             }
             
             if (contains)

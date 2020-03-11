@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GameLogic;
@@ -59,18 +60,35 @@ namespace Lobby.Managers
 
         private async Task TournamentStartEvent(BaseTournament tournament)
         {
-            var connectionDictionary = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
-            foreach (var pair in connectionDictionary)
+            foreach (var playerId in tournament.RegisteredPlayers.Keys)
             {
-                var playerOnTable = tournament.RegisteredPlayers[pair.Value];
-                var tournamentStartModel = new TournamentStartModel()
+                if (GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id].ContainsKey(playerId))
                 {
-                    TableId = playerOnTable.Seat.Table.Id,
-                    TournamentId = tournament.Id,
-                };
-
-                await GameManager.HubContext.Clients.Client(pair.Key)
-                    .SendAsync("TournamentStart", tournamentStartModel);
+                    var tournamentStartModel = new TournamentStartModel()
+                    {
+                        TournamentId = tournament.Id,
+                        TableId = tournament.RegisteredPlayers[playerId].Seat.Table.Id,
+                    };
+                    
+                    
+                    var tournamentLobbyConnectionId = GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id][playerId];
+                    Console.WriteLine("tourn lobby: " + tournamentLobbyConnectionId);
+                    await GameManager.HubContext.Clients.Client(tournamentLobbyConnectionId)
+                        .SendAsync("TournamentStart", tournamentStartModel);
+                    
+                }else if (GameManager.CommunicationManager.PokerRoomConnections.ContainsKey(playerId))
+                {
+                    var tournamentStartModel = new TournamentStartModel()
+                    {
+                        TournamentId = tournament.Id,
+                        TableId = tournament.RegisteredPlayers[playerId].Seat.Table.Id,
+                    };
+                    
+                    var pokerRoomConnectionId = GameManager.CommunicationManager.PokerRoomConnections[playerId];
+                    Console.WriteLine("poker room c: " + pokerRoomConnectionId);
+                    await GameManager.HubContext.Clients.Client(pokerRoomConnectionId)
+                        .SendAsync("TournamentStart", tournamentStartModel);
+                }
             }
         }
     }

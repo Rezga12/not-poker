@@ -15,6 +15,10 @@ CashConnection.start().then(() => {
     CashConnection.on("TableListUpdate",(tableList) => {
         handleTableList(tableList);
     });
+    
+    CashConnection.on("TournamentStart", (info) => {
+        window.open(`tournament.html?username=${sessionId}&tournamentId=${info.tournamentId}&tableId=${info.tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+    });
 
     tournament.addEventListener('click', () => RequestTournaments());
     cashButton.addEventListener('click', () => requestTableList())

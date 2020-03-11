@@ -23,7 +23,7 @@ namespace Lobby.Repositories
 
         public PlayerInfoModel GetPlayerInfoBySessionId(string sessionId)
         {
-            if (Players.TryGetValue(sessionId,out var playerInfo))
+            if (Players.TryGetValue(sessionId, out var playerInfo))
             {
                 return playerInfo;
             }
@@ -35,12 +35,10 @@ namespace Lobby.Repositories
 
         public bool SavePlayerSession(string sessionId, string username)
         {    
-            Console.WriteLine(username);
             // var result = Usernames.TryGetValue(username.ToLower(), out var playerId);
             var result = true;
             var playerId = username.GetHashCode();
-            Console.WriteLine(playerId);
-            Console.WriteLine(result);
+            Console.WriteLine($"user: {username}, playerId: {playerId}");
 
             if (result)
             {

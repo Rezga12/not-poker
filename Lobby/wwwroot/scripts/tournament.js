@@ -13,6 +13,7 @@ function findGetParameter(parameterName) {
 
 const username = findGetParameter("username");
 const tournamentId = parseInt(findGetParameter("tournamentId"));
+const tableId = findGetParameter("tableId");
 const button = document.getElementById('button');
 
 const requestModel = {
@@ -29,6 +30,10 @@ connection.on('TournamentInfoUpdate', (info) => {
     tournamentInfoUpdate(info);
 });
 
+connection.on("DisconnectedFromPokerRoom", () => {
+   window.close(); 
+});
+
 connection.on("TournamentStart", info => {
     console.log("info: ", info);
     handleTableItemClick(info.tableId);
@@ -36,6 +41,9 @@ connection.on("TournamentStart", info => {
 
 connection.start().then(() => {
     requestTournamentInfo();
+    if(tableId !== null){
+        handleTableItemClick(tableId);
+    }
     
     button.onclick = register;
 });
@@ -102,7 +110,7 @@ function updateTableList(tableList){
 
 
 function handleTableItemClick(index){
-    window.open(`table/index.html?username=${username}&tableId=${index}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+    window.open(`table/index.html?username=${username}&tableId=${index}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=0,top=0,status');
 
 }
 

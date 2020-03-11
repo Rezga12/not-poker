@@ -35,8 +35,6 @@ namespace GameLogic.Tournament.Engine
         public Timer LevelTimer { get; set; }
         public List<PlayerOnTable> TempLooserList { get; set; }
         public List<Player> LeaderBoard { get; set; }
-        
-        public List<PlayerOnTable> PlayersOnTable { get; set; }
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
@@ -67,7 +65,6 @@ namespace GameLogic.Tournament.Engine
             TournamentTables = new Dictionary<int, TournamentTable>();
             TempLooserList = new List<PlayerOnTable>();
             LeaderBoard = new List<Player>();
-            PlayersOnTable = new List<PlayerOnTable>();
         }
 
         public virtual bool RegisterPlayer(Player player)

@@ -5,18 +5,21 @@ namespace Lobby.Managers
 {
     public class CommunicationManager
     {
-        public Dictionary<string,ConnectedPlayer> Connections { get; set; }
-        public Dictionary<long, Dictionary<string, int>> ConnectedPlayersByTournament { get; set; }
-        private Dictionary<string, long> ConnectionIdPerTournament { get; set; }
+        public Dictionary<string,ConnectedPlayer> Connections { get; }
+        public Dictionary<long, Dictionary<string, int>> ConnectedPlayersByTournament { get; }
+        public Dictionary<string, long> ConnectionIdPerTournamentLobby { get; }
         
-        private Dictionary<int, string> PokerRoomConnections { get; set; }
-        public Dictionary<string, int> PokerRoomConnectionsReverse { get; set; }
+        public Dictionary<int, string> PokerRoomConnections { get; }
+        public Dictionary<string, int> PokerRoomConnectionsReverse { get; }
+
+        public Dictionary<long, Dictionary<int, string>> ConnectedPlayersByTournamentReverse { get; }
 
         public CommunicationManager()
         {
             Connections = new Dictionary<string, ConnectedPlayer>();
             ConnectedPlayersByTournament = new Dictionary<long, Dictionary<string, int>>();
-            ConnectionIdPerTournament = new Dictionary<string, long>();
+            ConnectedPlayersByTournamentReverse = new Dictionary<long, Dictionary<int, string>>();
+            ConnectionIdPerTournamentLobby = new Dictionary<string, long>();
             PokerRoomConnections = new Dictionary<int, string>();
             PokerRoomConnectionsReverse = new Dictionary<string, int>();
         }
@@ -32,23 +35,28 @@ namespace Lobby.Managers
             {
                 Connections.Remove(connectionId);
             }
-            else if (ConnectionIdPerTournament.ContainsKey(connectionId))
-            {
-                var tournamentId = ConnectionIdPerTournament[connectionId];
-                ConnectionIdPerTournament.Remove(connectionId);
-                ConnectedPlayersByTournament[tournamentId].Remove(connectionId);
-            }
         }
 
         public void AddTournament(long tournamentId)
         {
             ConnectedPlayersByTournament[tournamentId] = new Dictionary<string, int>();
+            ConnectedPlayersByTournamentReverse[tournamentId] = new Dictionary<int, string>();
         }
 
         public void AddTournamentConnection(long tournamentId, int playerId, string connectionId)
         {
-            ConnectionIdPerTournament[connectionId] = tournamentId;
+            ConnectionIdPerTournamentLobby[connectionId] = tournamentId;
             ConnectedPlayersByTournament[tournamentId][connectionId] = playerId;
+            ConnectedPlayersByTournamentReverse[tournamentId][playerId] = connectionId;
+        }
+
+        public void RemoveTournamentConnection(string connectionId)
+        {
+            var tournamentId = ConnectionIdPerTournamentLobby[connectionId];
+            var playerId = ConnectedPlayersByTournament[tournamentId][connectionId];
+            ConnectedPlayersByTournament[tournamentId].Remove(connectionId);
+            ConnectedPlayersByTournamentReverse[tournamentId].Remove(playerId);
+
         }
 
         public void AddConnectionToPokerRoom(int playerId, string connectionId)

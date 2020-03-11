@@ -529,7 +529,7 @@ namespace GameLogic
                 }
                 
                 var minimalBet = unfoldedPlayers.First().CurrentRoundBetAmount;
-                Console.WriteLine(minimalBet);
+                //Console.WriteLine(minimalBet);
                 var unRakedTotalAmount = 0;
                 Pots.Last().PlayerLimitAmount += minimalBet;
                 
@@ -705,7 +705,7 @@ namespace GameLogic
 
         public int GetCallAmount(PlayerOnTable playerOnTable)
         {
-            Console.WriteLine(Table.CurrentHand.CurrentBetAmount + " + " + playerOnTable.CurrentRoundBetAmount);
+            //Console.WriteLine(Table.CurrentHand.CurrentBetAmount + " + " + playerOnTable.CurrentRoundBetAmount);
             return Table.CurrentHand.CurrentBetAmount -  playerOnTable.CurrentRoundBetAmount;
         }
 

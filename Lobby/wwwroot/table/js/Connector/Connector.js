@@ -14,20 +14,13 @@ export class Connector extends PIXI.utils.EventEmitter {
         };
         this.onConnect = () => {
             console.log("connected");
-            const promise = this.connection.invoke("Login", { "SessionId": this.sessionID, });
-            promise.then((response) => {
-                if (response.success) {
-                    loginSuccess();
-                }
+            this.connection.invoke("JoinTable", {
+                "SessionId": this.sessionID,
+                "TableId": parseInt(this.getQueryVariable("tableId")),
+            }).then((tableInfo) => {
+                this.emit(ServerEvent.Connect, tableInfo);
             });
-            var loginSuccess = () => {
-                this.connection.invoke("JoinTable", {
-                    "SessionId": this.sessionID,
-                    "TableId": parseInt(this.getQueryVariable("tableId")),
-                }).then((tableInfo) => {
-                    this.emit(ServerEvent.Connect, tableInfo);
-                });
-            };
+            //};
         };
         this.onClose = () => {
             this.emit(ServerEvent.Close);
@@ -57,6 +50,9 @@ export class Connector extends PIXI.utils.EventEmitter {
         this.connection.on("TableListUpdate", tableListInfo => this.emit(ServerEvent.TableListUpdate, tableListInfo));
         this.connection.on("YourTurn", turnNotification => this.emit(ServerEvent.UserTurn, turnNotification));
         this.connection.on("OnStandUp", () => { this.emit("OnStandUp"); });
+        this.connection.on("DisconnectedFromPokerRoom", () => {
+            window.close();
+        });
         this.connection.start().then(this.onConnect);
     }
     send(method, data, callBack) {
