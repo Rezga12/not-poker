@@ -12,9 +12,6 @@ namespace GameLogic.Table
         public int StartingChipAmount { get; set; }
 
         public BaseTournament Tournament { get; set; }
-
-        public int MaxStack { get; set; }
-        public int MinStack { get; set; }
         
         public TournamentTable(int id, string name, PokerGame gameType, int maxSeats, BaseTournament tournament) : base(id, name, gameType, maxSeats)
         {
@@ -50,6 +47,7 @@ namespace GameLogic.Table
                     playerOnTable.State = PlayerOnTableState.Playing;
                     playerOnTable.LeaveTableNextHand = false;
                     playerOnTable.AwayFromKeyboard = false;
+                    playerOnTable.Disconnected = false;
                 }
             });
         }

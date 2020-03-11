@@ -158,8 +158,18 @@ namespace GameLogic.Table
 
         private PlayerOnTable GetFirstReadyPlayer()
         {
-            return GetNextReadyPlayer(GetFirstPlayer().Seat);
+            PlayerOnTable result = null;
 
+            foreach (var seat in Seats)
+            {
+                if (seat.Status == SeatState.IsOccupied && seat.PlayerOnTable.State == PlayerOnTableState.Playing)
+                {
+                    result = seat.PlayerOnTable;
+                    break;
+                }
+            }
+
+            return result;
         }
 
         /*
