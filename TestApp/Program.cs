@@ -37,13 +37,41 @@ namespace TestApp
             {'o', Suit.Clubs},
             {'e', Suit.Spades},
         };
+        
+        private static List<int> CalculateStartingTableDistributions(int regPlayers, int playerPerTable)
+        {
+            var startingTablesNum =
+                (int)Math.Ceiling((double) regPlayers / playerPerTable);
+            var playersPerTableNum = regPlayers / startingTablesNum;
+            var playersPerTableNumReminder = regPlayers % startingTablesNum;
+            
+            var result = new List<int>();
+            while (startingTablesNum > 0)
+            {
+                result.Add(playersPerTableNum);
+                if (playersPerTableNumReminder > 0)
+                {
+                    result[^1]++;
+                    playersPerTableNumReminder--;
+                }
+                
+                startingTablesNum--;
+            }
+
+            return result;
+        }
 
         static void Main(string[] args)
         {
             //var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
             //var myJson = JObject.Parse(fileText);
-            var ttt = TournamentConfigCreator.GetTournamentMethod();
-            Console.WriteLine(ttt.Awards[0].AwardPercentage);
+
+            var res = CalculateStartingTableDistributions(6, 5);
+
+            foreach (var v in res)
+            {
+                Console.WriteLine(v);
+            }
         }
 
         private static void TestCombinations()

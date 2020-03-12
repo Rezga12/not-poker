@@ -47,10 +47,9 @@ namespace Lobby.Managers
             return Tournaments.TryGetValue(tournamentId, out var tournament) ? tournament : null;
         }
 
-        private async Task TournamentTableCreatedHandler(TournamentTable table, BaseTournament tournament)
+        private void TournamentTableCreatedHandler(TournamentTable table, BaseTournament tournament)
         {
             GameManager.TableManager.AddTable(table);
-            await PokerHub.UpdateTournamentList(tournament.Id);
         }
 
         private async Task TournamentLobbyUpdateHandler(BaseTournament tournament)

@@ -227,7 +227,6 @@ namespace GameLogic
                 CurrentBetAmount = Table.GetStakes().BigBlind + (Table.HasAntes ? Table.GetStakes().Ante : 0);
             }
             MinRaise = Table.GetStakes().BigBlind;
-            
         }
 
         public void PostSmallBlind(PlayerOnTable player)

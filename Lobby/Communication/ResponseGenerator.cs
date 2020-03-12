@@ -70,6 +70,7 @@ namespace Lobby.Communication
 
         public static TournamentInfoModel GetTournamentInfo(BaseTournament tournament, int userId)
         {
+            Console.WriteLine("tournament tables count: " + tournament.TournamentTables.Count);
             return new TournamentInfoModel()
             {
                 Id = tournament.Id,

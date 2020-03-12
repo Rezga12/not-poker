@@ -12,7 +12,7 @@ namespace GameLogic.Tournament.Engine
 {
     public class BaseTournament
     {
-        public delegate Task TableCreated(TournamentTable table, BaseTournament tournament);
+        public delegate void TableCreated(TournamentTable table, BaseTournament tournament);
         public event TableCreated TableCreatedEvent;
 
         public delegate Task TournamentLobbyUpdate(BaseTournament tournament);
@@ -103,14 +103,46 @@ namespace GameLogic.Tournament.Engine
             return true;
         }
 
+        private List<int> CalculateStartingTableDistributions()
+        {
+            var startingTablesNum =
+                (int)Math.Ceiling((double) RegisteredPlayers.Count / TournamentConfig.MaxPlayersPerTable);
+            var playersPerTableNum = RegisteredPlayers.Count / startingTablesNum;
+            var playersPerTableNumReminder = RegisteredPlayers.Count % startingTablesNum;
+            
+            var result = new List<int>();
+            while (startingTablesNum > 0)
+            {
+                result.Add(playersPerTableNum);
+                if (playersPerTableNumReminder > 0)
+                {
+                    result[^1]++;
+                    playersPerTableNumReminder--;
+                }
+                
+                startingTablesNum--;
+            }
+
+            return result;
+        }
+
         private void InitializeTournament()
         {
-            var table = new TournamentTable(4, "TournamentTestTable", Game, 6, this);
-            table.SeatPlayers(RegisteredPlayers.Values.ToList());
-            TournamentTables.Add(table.Id, table);
-            TableCreatedEvent?.Invoke(table, this);
-            
-            table.RunIfPossible();
+            var startingTablePlayerCountList = CalculateStartingTableDistributions();
+            var playersToSit = RegisteredPlayers.Values.ToList();
+            for (var i = 0; i < startingTablePlayerCountList.Count; i++)
+            {
+                var playerCount = startingTablePlayerCountList[i];
+                var table = new TournamentTable(4 + i, "TournamentTestTable", Game, TournamentConfig.MaxPlayersPerTable,
+                    this);
+                
+                table.SeatPlayers(playersToSit.Take(playerCount).ToList());
+                playersToSit = playersToSit.Skip(playerCount).ToList();
+                TournamentTables.Add(table.Id, table);
+                TableCreatedEvent?.Invoke(table, this);
+                table.RunIfPossible();
+            }
+
             LevelTimer.Start();
             TournamentLobbyUpdateEvent?.Invoke(this);
             TournamentStartedEvent?.Invoke(this);
@@ -154,7 +186,31 @@ namespace GameLogic.Tournament.Engine
 
             TournamentLobbyUpdateEvent?.Invoke(this);
         }
+
+        private void ReAssignPlayersIfNecessary(TournamentTable table)
+        {
+            var totalPlayerNum = TournamentTables.Values.Sum(tb => tb.NumPlayers);
+            var tableList = TournamentTables.Values.OrderBy(tb => tb.NumPlayers).ToList();
+            
+            //case for reducing table number
+            if ((TournamentTables.Count - 1) * TournamentConfig.MaxPlayersPerTable >= totalPlayerNum)
+            {
+                
+            }else if (table.NumPlayers - 2 >= tableList.First().NumPlayers)
+            {
+                
+            }
+        }
         
+        // TODO Remove From table manager aswell
+        private void BreakTable(TournamentTable table)
+        {
+            TournamentTables.Remove(table.Id);
+            var tableList = TournamentTables.Values.OrderBy(t => t.NumPlayers).ToList();
+            
+            
+        }
+
         // TODO different finishing rules for different kinds of tournament
         // May be taken from tournament config
         private bool IsTournamentFinished()

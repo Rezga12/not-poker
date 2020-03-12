@@ -57,7 +57,7 @@ namespace GameLogic.Tournament.Config
                 Name = json[NameField].Value<string>(),
                 BuyInAmount = json[BuyInField].Value<int>(),
                 MaxPlayers = json[MaxPlayersField].Value<int>(),
-                PlayersPerTable = json[MaxPlayerPerTableField].Value<int>(),
+                MaxPlayersPerTable = json[MaxPlayerPerTableField].Value<int>(),
                 TourneyRakeAmount = json[RakeAmountField].Value<int>(),
                 StartingChips = json[StartingChipsField].Value<int>(),
                 Levels = levelList,

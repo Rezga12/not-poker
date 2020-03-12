@@ -15,7 +15,7 @@ namespace GameLogic.Tournament.Config
 
         public BlindStructure BlindStructure { get; set; }
         public AwardStructure AwardStructure { get; set; }
-        public int PlayersPerTable { get; set; }
+        public int MaxPlayersPerTable { get; set; }
         public int MaxPlayers { get; set; }
         
         public int TourneyRakeAmount { get; set; }
