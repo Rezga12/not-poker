@@ -6,6 +6,7 @@ using System.Linq;
 using GameLogic;
 using GameLogic.Enums;
 using GameLogic.Tournament.Config;
+using GameLogic.Tournament.Engine;
 using Newtonsoft.Json.Linq;
 
 namespace TestApp
@@ -66,12 +67,13 @@ namespace TestApp
             //var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
             //var myJson = JObject.Parse(fileText);
 
-            var res = CalculateStartingTableDistributions(6, 5);
+            var res = BaseTournament.GetTablePlayerIncrementList(new List<int>(){2,3,3,6},6);
 
             foreach (var v in res)
             {
-                Console.WriteLine(v);
+                Console.Write(v + " ");
             }
+            Console.WriteLine();
         }
 
         private static void TestCombinations()

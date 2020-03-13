@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Timers;
+using GameLogic.Enums;
 using GameLogic.Table;
 using GameLogic.Tournament.Config;
 using GameLogic.Tournament.Enums;
@@ -133,7 +134,8 @@ namespace GameLogic.Tournament.Engine
             for (var i = 0; i < startingTablePlayerCountList.Count; i++)
             {
                 var playerCount = startingTablePlayerCountList[i];
-                var table = new TournamentTable(4 + i, "TournamentTestTable", Game, TournamentConfig.MaxPlayersPerTable,
+                var table = new TournamentTable(4 + i, "TournamentTestTable", new NoLimitTexasHoldem(new Stakes(10, 20, 0), true, false), 
+                    TournamentConfig.MaxPlayersPerTable,
                     this);
                 
                 table.SeatPlayers(playersToSit.Take(playerCount).ToList());
@@ -181,6 +183,7 @@ namespace GameLogic.Tournament.Engine
             }
             else
             {
+                ReAssignPlayersIfNecessary(table);
                 table.RunIfPossible();
             }
 
@@ -195,10 +198,12 @@ namespace GameLogic.Tournament.Engine
             //case for reducing table number
             if ((TournamentTables.Count - 1) * TournamentConfig.MaxPlayersPerTable >= totalPlayerNum)
             {
-                
-            }else if (table.NumPlayers - 2 >= tableList.First().NumPlayers)
+                BreakTable(table);
+            }
+            //case when we have to relocate several players from on table to another
+            else if (table.NumPlayers - 2 >= tableList.First().NumPlayers)
             {
-                
+                SplitTable(table, tableList);
             }
         }
         
@@ -207,8 +212,87 @@ namespace GameLogic.Tournament.Engine
         {
             TournamentTables.Remove(table.Id);
             var tableList = TournamentTables.Values.OrderBy(t => t.NumPlayers).ToList();
+            var incrementMapList = GetTablePlayerIncrementList(tableList.Select(t => t.NumPlayers).ToList(), table.NumPlayers);
+
+            for (var i=0;i<incrementMapList.Count;i++)
+            {
+                TransferPlayers(table, tableList[i], incrementMapList[i]);
+            }
+        }
+        
+        // TODO
+        // Relocate part of players from one table to other ones.
+        private void SplitTable(TournamentTable table, List<TournamentTable> tableList)
+        {
+            var playersToRelocateNum = (table.NumPlayers - tableList.First().NumPlayers) / 2;
+            var list = tableList.Where(t => t.Id != table.Id).ToList();
+            var incrementMapList = GetTablePlayerIncrementList(list.Select(t => t.NumPlayers).ToList(), playersToRelocateNum);
             
-            
+            for (var i=0;i<incrementMapList.Count;i++)
+            {
+                TransferPlayers(table, list[i], incrementMapList[i]);
+            }
+        }
+        
+        
+        /*
+         * Transferring number of specified players from one table to another.
+         * sourceTable should be in waiting state
+         */
+        private void TransferPlayers(TournamentTable sourceTable, TournamentTable destTable, int numPlayers)
+        {
+            while (numPlayers-- > 0)
+            {
+                TransferRandomPlayer(sourceTable, destTable);
+            }
+
+            destTable.InvokeTableUpdateHandler();
+        }
+        
+        /*
+         * Transferring random player from one table to another
+         * sourceTable should be in waiting state
+         */
+        private void TransferRandomPlayer(TournamentTable sourceTable, TournamentTable destTable)
+        {
+            var playerOnTable = sourceTable.GetRandomPlayer();
+            playerOnTable.Seat.EmptySeat();
+            sourceTable.InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id);
+
+            var newSeat = destTable.GetRandomEmptySeat();
+            var newPlayerOnTable = new PlayerOnTable(playerOnTable.Player, playerOnTable.ChipAmount);
+            newSeat.ReserveSeat(newPlayerOnTable.Player);
+            newSeat.SitPlayer(newPlayerOnTable);
+            newPlayerOnTable.AddSeat(newSeat);
+            newPlayerOnTable.Player.PlayerOnTables.Add(newPlayerOnTable);
+        }
+        
+        /*
+         * calculate how much players we have to sit on specific table
+         * calculations are performed according to the number of players
+         * we have to transfer and the number of players on each table
+         * the algorithm tries to achieve as balanced distribution
+         * as possible
+         */
+        public static List<int> GetTablePlayerIncrementList(List<int> numPlayerList, int brokenTablePLayerNum)
+        {
+            var result = numPlayerList.Select(i => 0).ToList();
+
+            while (brokenTablePLayerNum > 0)
+            {
+                for (var i=0;i<numPlayerList.Count;i++)
+                {
+                    brokenTablePLayerNum--;
+                    result[i]++;
+                    numPlayerList[i]++;
+                    if (i == numPlayerList.Count - 1 || numPlayerList[i] <= numPlayerList[i+1])
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return result;
         }
 
         // TODO different finishing rules for different kinds of tournament

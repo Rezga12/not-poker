@@ -99,5 +99,19 @@ namespace GameLogic.Table
                 }
             }
         }
+
+        public PlayerOnTable GetRandomPlayer()
+        {
+            var players = Seats.Where(s => s.Status == SeatState.IsOccupied).Select(s => s.PlayerOnTable).ToList();
+            var random = _random.Next(0, players.Count);
+            return players[random];
+        }
+
+        public Seat GetRandomEmptySeat()
+        {
+            var seats = Seats.Where(s => s.Status == SeatState.IsEmpty).ToList();
+            var random = _random.Next(0, seats.Count);
+            return seats[random];
+        }
     }
 }

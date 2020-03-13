@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Timers;
 using GameLogic.Enums;
 using GameLogic.Table;
 
@@ -302,8 +301,10 @@ namespace GameLogic
 
         public void ContinueGame()
         {
+            Console.WriteLine("Continue Game!");
             if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
             {
+                Console.WriteLine("Showdown ?");
                 PlayerToAct = GetNextPlayerToOpenCards();
                 if (!PlayerToAct.CardsClosed)
                 {
@@ -317,7 +318,6 @@ namespace GameLogic
                     {
                         PlayerToAct.OpenCards();
                         ContinueGame();
-                        
                     }
                     else
                     {
@@ -327,12 +327,14 @@ namespace GameLogic
             }
             else
             {
+                Console.WriteLine("Process Game after action");
                 ProceedGameAfterAction();
             }
         }
         
         public void ProceedGameAfterAction()
         {
+            Console.WriteLine("Process game after action");
             Table.InvokeTableUpdateHandler();
 
             if (EarlyShowdown() && PlayersHaveToCallNum() == 0 || IsRoundFinished())
@@ -642,7 +644,9 @@ namespace GameLogic
 
         private bool AllPlayersFolded()
         {
-            return GetUnfoldedPlayerCount() == 1;
+            var a = GetUnfoldedPlayerCount();
+            Console.WriteLine(a);
+            return a == 1;
         }
 
         public void RemoveFromAllPots(PlayerOnTable playerOnTable)

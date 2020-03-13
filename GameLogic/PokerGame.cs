@@ -38,11 +38,6 @@ namespace GameLogic
             Deck = new Deck();
         }
 
-        public void StartNextRound()
-        {
-            CurrentBettingRound = CurrentBettingRound.Next();
-        }
-
         public virtual bool AvailableToStart(CashTable table)
         {
             bool result = false;

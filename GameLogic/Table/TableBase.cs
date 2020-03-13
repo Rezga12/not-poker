@@ -136,7 +136,7 @@ namespace GameLogic.Table
         
         // TODO 
         // Tournament Table MAY have different behaviour
-        protected void InvokeStandFromSeat(PlayerOnTable playerOnTable, int tableId)
+        public void InvokeStandFromSeat(PlayerOnTable playerOnTable, int tableId)
         {
             StandFromSeatEvent?.Invoke(playerOnTable, tableId);
         }
