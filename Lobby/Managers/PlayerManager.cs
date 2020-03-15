@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using GameLogic;
 
@@ -6,21 +8,21 @@ namespace Lobby.Managers
 {
     public class PlayerManager
     {
-        private Dictionary<int, Player> Players { get; }
+        private ConcurrentDictionary<int, Player> Players { get; }
 
         public PlayerManager()
         {
-            Players = new Dictionary<int, Player>();
+            Players = new ConcurrentDictionary<int, Player>();
         }
 
         public void AddPlayer(int playerId, Player player)
         {
-            Players.Add(playerId, player);
+            Players.TryAdd(playerId, player);
         }
 
         public void RemovePlayer(int playerId)
         {
-            Players.Remove(playerId);
+            Players.TryRemove(playerId, out var player);
         }
 
         public Player GetPlayer(int playerId)

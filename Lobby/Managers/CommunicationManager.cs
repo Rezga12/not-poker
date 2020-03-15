@@ -1,27 +1,28 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Lobby.Models;
 
 namespace Lobby.Managers
 {
     public class CommunicationManager
     {
-        public Dictionary<string,ConnectedPlayer> Connections { get; }
-        public Dictionary<long, Dictionary<string, int>> ConnectedPlayersByTournament { get; }
-        public Dictionary<string, long> ConnectionIdPerTournamentLobby { get; }
+        public ConcurrentDictionary<string,ConnectedPlayer> Connections { get; }
+        public ConcurrentDictionary<long, ConcurrentDictionary<string, int>> ConnectedPlayersByTournament { get; }
+        public ConcurrentDictionary<string, long> ConnectionIdPerTournamentLobby { get; }
         
-        public Dictionary<int, string> PokerRoomConnections { get; }
-        public Dictionary<string, int> PokerRoomConnectionsReverse { get; }
+        public ConcurrentDictionary<int, string> PokerRoomConnections { get; }
+        public ConcurrentDictionary<string, int> PokerRoomConnectionsReverse { get; }
 
-        public Dictionary<long, Dictionary<int, string>> ConnectedPlayersByTournamentReverse { get; }
+        public ConcurrentDictionary<long, ConcurrentDictionary<int, string>> ConnectedPlayersByTournamentReverse { get; }
 
         public CommunicationManager()
         {
-            Connections = new Dictionary<string, ConnectedPlayer>();
-            ConnectedPlayersByTournament = new Dictionary<long, Dictionary<string, int>>();
-            ConnectedPlayersByTournamentReverse = new Dictionary<long, Dictionary<int, string>>();
-            ConnectionIdPerTournamentLobby = new Dictionary<string, long>();
-            PokerRoomConnections = new Dictionary<int, string>();
-            PokerRoomConnectionsReverse = new Dictionary<string, int>();
+            Connections = new ConcurrentDictionary<string, ConnectedPlayer>();
+            ConnectedPlayersByTournament = new ConcurrentDictionary<long, ConcurrentDictionary<string, int>>();
+            ConnectedPlayersByTournamentReverse = new ConcurrentDictionary<long, ConcurrentDictionary<int, string>>();
+            ConnectionIdPerTournamentLobby = new ConcurrentDictionary<string, long>();
+            PokerRoomConnections = new ConcurrentDictionary<int, string>();
+            PokerRoomConnectionsReverse = new ConcurrentDictionary<string, int>();
         }
 
         public void AddConnection(string connectionId, ConnectedPlayer playerOnTable)
@@ -33,14 +34,14 @@ namespace Lobby.Managers
         {
             if (Connections.ContainsKey(connectionId))
             {
-                Connections.Remove(connectionId);
+                Connections.TryRemove(connectionId, out var connection);
             }
         }
 
         public void AddTournament(long tournamentId)
         {
-            ConnectedPlayersByTournament[tournamentId] = new Dictionary<string, int>();
-            ConnectedPlayersByTournamentReverse[tournamentId] = new Dictionary<int, string>();
+            ConnectedPlayersByTournament[tournamentId] = new ConcurrentDictionary<string, int>();
+            ConnectedPlayersByTournamentReverse[tournamentId] = new ConcurrentDictionary<int, string>();
         }
 
         public void AddTournamentConnection(long tournamentId, int playerId, string connectionId)
@@ -53,23 +54,22 @@ namespace Lobby.Managers
         public void RemoveTournamentConnection(string connectionId)
         {
             var tournamentId = ConnectionIdPerTournamentLobby[connectionId];
-            var playerId = ConnectedPlayersByTournament[tournamentId][connectionId];
-            ConnectedPlayersByTournament[tournamentId].Remove(connectionId);
-            ConnectedPlayersByTournamentReverse[tournamentId].Remove(playerId);
+            ConnectedPlayersByTournament[tournamentId].TryRemove(connectionId, out var playerId);
+            ConnectedPlayersByTournamentReverse[tournamentId].TryRemove(playerId, out var connection);
 
         }
 
         public void AddConnectionToPokerRoom(int playerId, string connectionId)
         {
-            PokerRoomConnections.Add(playerId, connectionId);
-            PokerRoomConnectionsReverse.Add(connectionId, playerId);
+            PokerRoomConnections.TryAdd(playerId, connectionId);
+            PokerRoomConnectionsReverse.TryAdd(connectionId, playerId);
         }
 
         public void RemoveConnectionFromPokerRoom(string connectionId)
         {
             var playerId = PokerRoomConnectionsReverse[connectionId];
-            PokerRoomConnections.Remove(playerId);
-            PokerRoomConnectionsReverse.Remove(connectionId);
+            PokerRoomConnections.TryRemove(playerId, out var obj1);
+            PokerRoomConnectionsReverse.TryRemove(connectionId, out var obj2);
         }
     }
 }

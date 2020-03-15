@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -14,6 +15,10 @@ namespace GameLogic.Tournament.Engine
     public class BaseTournament
     {
         public delegate void TableCreated(TournamentTable table, BaseTournament tournament);
+
+        public delegate void PlayerReassigned(BaseTournament tournament, PlayerOnTable playerOnTable);
+
+        public event PlayerReassigned PlayerReassignedEvent;
         public event TableCreated TableCreatedEvent;
 
         public delegate Task TournamentLobbyUpdate(BaseTournament tournament);
@@ -30,16 +35,18 @@ namespace GameLogic.Tournament.Engine
 
         public TournamentConfig TournamentConfig { get; set; }
         public BlindStructure BlindStructure { get; set; }
-        public Dictionary<int, PlayerOnTable> RegisteredPlayers { get; set; }
+        public ConcurrentDictionary<int, PlayerOnTable> RegisteredPlayers { get; set; }
         public Dictionary<int, TournamentTable> TournamentTables { get; set; }
         public Timer InitTimer{ get; set; }
         public Timer LevelTimer { get; set; }
         public List<PlayerOnTable> TempLooserList { get; set; }
         public List<Player> LeaderBoard { get; set; }
+        
+        private object _registerLock = new object();
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
-            RegisteredPlayers = new Dictionary<int, PlayerOnTable>();
+            RegisteredPlayers = new ConcurrentDictionary<int, PlayerOnTable>();
             Game = pokerGame;
             TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
             BlindStructure = new BlindStructure(TournamentConfig.Levels);
@@ -77,13 +84,16 @@ namespace GameLogic.Tournament.Engine
             {
                 return false;
             }
-
+            
             player.TotalAmount -= TournamentConfig.BuyInAmount;
             PrizePool += TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
             var playerOnTable = new PlayerOnTable(player, TournamentConfig.StartingChips);
-            RegisteredPlayers.Add(player.Id, playerOnTable);
-            
-            NumEntries++;
+            RegisteredPlayers.TryAdd(player.Id, playerOnTable);
+
+            lock (_registerLock)
+            {
+                NumEntries++;
+            }
 
             return true;
         }
@@ -98,7 +108,7 @@ namespace GameLogic.Tournament.Engine
             
             player.TotalAmount += TournamentConfig.BuyInAmount;
             PrizePool -= TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
-            RegisteredPlayers.Remove(player.Id);
+            RegisteredPlayers.TryRemove(player.Id, out var removedPlayer);
             NumEntries--;
             
             return true;
@@ -142,12 +152,16 @@ namespace GameLogic.Tournament.Engine
                 playersToSit = playersToSit.Skip(playerCount).ToList();
                 TournamentTables.Add(table.Id, table);
                 TableCreatedEvent?.Invoke(table, this);
-                table.RunIfPossible();
             }
 
             LevelTimer.Start();
             TournamentLobbyUpdateEvent?.Invoke(this);
             TournamentStartedEvent?.Invoke(this);
+
+            foreach (var table in TournamentTables.Values)
+            {
+                table.RunIfPossible();
+            }
         }
 
         public void LeaveTournament(PlayerOnTable playerOnTable)
@@ -265,6 +279,8 @@ namespace GameLogic.Tournament.Engine
             newSeat.SitPlayer(newPlayerOnTable);
             newPlayerOnTable.AddSeat(newSeat);
             newPlayerOnTable.Player.PlayerOnTables.Add(newPlayerOnTable);
+            
+            PlayerReassignedEvent?.Invoke(this, newPlayerOnTable);
         }
         
         /*

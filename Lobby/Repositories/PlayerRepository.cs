@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using GameLogic;
 using Lobby.Models;
@@ -7,13 +8,13 @@ namespace Lobby.Repositories
 {
     public class PlayerRepository
     {
-        private Dictionary<string, PlayerInfoModel> Players;
-        private Dictionary<string, int> Usernames;
+        private ConcurrentDictionary<string, PlayerInfoModel> Players;
+        private ConcurrentDictionary<string, int> Usernames;
 
         public PlayerRepository()
         {
-            Players = new Dictionary<string, PlayerInfoModel>();
-            Usernames = new Dictionary<string, int>();
+            Players = new ConcurrentDictionary<string, PlayerInfoModel>();
+            Usernames = new ConcurrentDictionary<string, int>();
             
             Usernames["rezga"] = 1;
             Usernames["gio"] = 2;

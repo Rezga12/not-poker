@@ -26,9 +26,21 @@ namespace Lobby.Managers
             var tournament = new SitAndGoTournament(1, new NoLimitTexasHoldem(new Stakes(10,20,0), false, false));
             tournament.TableCreatedEvent += TournamentTableCreatedHandler;
             tournament.TournamentLobbyUpdateEvent += TournamentLobbyUpdateHandler;
-            tournament.TournamentStartedEvent += TournamentStartEvent;
+            tournament.TournamentStartedEvent += TournamentStartEventHandler;
+            tournament.PlayerReassignedEvent += PlayerReassignedHandler;
             
             AddTournament(tournament);
+        }
+
+        private void PlayerReassignedHandler(BaseTournament tournament, PlayerOnTable playerOnTable)
+        {
+            var connectionId = GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id][playerOnTable.Player.Id];
+            var model = new PlayerReassignedModel()
+            {
+                TableId = playerOnTable.Seat.Table.Id,
+            };
+            
+            GameManager.HubContext.Clients.Client(connectionId).SendAsync("PlayerReassigned", model);
         }
 
         public List<BaseTournament> GetTournamentList()
@@ -57,8 +69,9 @@ namespace Lobby.Managers
             await PokerHub.UpdateTournamentList(tournament.Id);
         }
 
-        private async Task TournamentStartEvent(BaseTournament tournament)
+        private async Task TournamentStartEventHandler(BaseTournament tournament)
         {
+            Console.WriteLine("TOurnament start event!: " + tournament.RegisteredPlayers.Count);
             foreach (var playerId in tournament.RegisteredPlayers.Keys)
             {
                 if (GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id].ContainsKey(playerId))

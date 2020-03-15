@@ -68,6 +68,7 @@ namespace Lobby.Hubs
 
         public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
         {
+            Console.WriteLine($"request: {loginRequest.SessionId}");
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(loginRequest.SessionId);
 
             if (playerInfo == null)
@@ -76,7 +77,7 @@ namespace Lobby.Hubs
             }
             
             playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(loginRequest.SessionId);
-
+            Console.WriteLine("null?" + (playerInfo == null));
             if (!GameManager.PlayerManager.HasPlayer(playerInfo.Id))
             {
                 var player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
@@ -350,11 +351,6 @@ namespace Lobby.Hubs
             GameManager.CommunicationManager.AddTournamentConnection(requestModel.TournamentId, playerInfo.Id, Context.ConnectionId);
             await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");
             await Groups.AddToGroupAsync(Context.ConnectionId, "user" + playerInfo.Id);
-            
-            foreach (var v in GameManager.CommunicationManager.ConnectionIdPerTournamentLobby)
-            {
-                Console.WriteLine(v);
-            }
 
             return ResponseGenerator.GetTournamentInfo(resultTournament, playerInfo.Id);
         }
@@ -403,10 +399,10 @@ namespace Lobby.Hubs
         {
             var tournament = GameManager.TournamentManager.GetTournament(tournamentId);
             var tournamentMap = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
-            foreach (var entry in tournamentMap)
+            foreach (var key in tournamentMap.Keys)
             {
-                await GameManager.HubContext.Clients.Client(entry.Key).SendAsync("TournamentInfoUpdate",
-                    ResponseGenerator.GetTournamentInfo(tournament, entry.Value));
+                await GameManager.HubContext.Clients.Client(key).SendAsync("TournamentInfoUpdate",
+                    ResponseGenerator.GetTournamentInfo(tournament, tournamentMap[key]));
             }
         }
         
@@ -417,11 +413,6 @@ namespace Lobby.Hubs
             var contains =
                 GameManager.CommunicationManager.Connections.TryGetValue(connectionId, out var connectedPlayer);
             GameManager.CommunicationManager.RemoveConnection(Context.ConnectionId);
-
-            foreach (var v in GameManager.CommunicationManager.ConnectionIdPerTournamentLobby)
-            {
-                Console.WriteLine(v);
-            }
             
             if (GameManager.CommunicationManager.ConnectionIdPerTournamentLobby.ContainsKey(connectionId))
             {

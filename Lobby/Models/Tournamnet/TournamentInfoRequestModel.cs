@@ -1,4 +1,4 @@
-﻿namespace Lobby.Models.Tournament
+﻿namespace Lobby.Models.Tournamnet
 {
     public class TournamentInfoRequestModel
     {
