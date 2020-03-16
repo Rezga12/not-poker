@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -41,8 +42,10 @@ namespace GameLogic.Tournament.Engine
         public Timer LevelTimer { get; set; }
         public List<PlayerOnTable> TempLooserList { get; set; }
         public List<Player> LeaderBoard { get; set; }
+        public int ActivePlayerNum { get; set; }
         
-        private object _registerLock = new object();
+        private readonly object _registerLock = new object();
+        private readonly object _handFinishedLock = new object(); 
         public BaseTournament(long id, PokerGame pokerGame)
         {
             Id = id;
@@ -73,6 +76,7 @@ namespace GameLogic.Tournament.Engine
             TournamentTables = new Dictionary<int, TournamentTable>();
             TempLooserList = new List<PlayerOnTable>();
             LeaderBoard = new List<Player>();
+
         }
 
         public virtual bool RegisterPlayer(Player player)
@@ -141,6 +145,8 @@ namespace GameLogic.Tournament.Engine
         {
             var startingTablePlayerCountList = CalculateStartingTableDistributions();
             var playersToSit = RegisteredPlayers.Values.ToList();
+            ActivePlayerNum = RegisteredPlayers.Count;
+
             for (var i = 0; i < startingTablePlayerCountList.Count; i++)
             {
                 var playerCount = startingTablePlayerCountList[i];
@@ -168,6 +174,7 @@ namespace GameLogic.Tournament.Engine
         {
             TempLooserList.Add(playerOnTable);
             playerOnTable.StartingStack = 0;
+            ActivePlayerNum--;
         }
 
         public void DistributeDefeatedPlayersOnLeaderBoard()
@@ -183,22 +190,26 @@ namespace GameLogic.Tournament.Engine
 
         public void TableHandFinished(TournamentTable table)
         {
-            table.ClearLooserPlayers();
-            DistributeDefeatedPlayersOnLeaderBoard();
-            
-            if (IsTournamentFinished())
+            lock (_handFinishedLock)
             {
-                table.ClearTable();
+                table.ClearLooserPlayers();
                 DistributeDefeatedPlayersOnLeaderBoard();
+                var numPlayerList = TournamentTables.Values.Select(t => t.NumPlayers).Sum();
 
-                PrintWinnerList();
-                
-                table.InvokeTableUpdateHandler();
-            }
-            else
-            {
-                ReAssignPlayersIfNecessary(table);
-                table.RunIfPossible();
+                if (IsTournamentFinished())
+                {
+                    table.ClearTable();
+                    DistributeDefeatedPlayersOnLeaderBoard();
+
+                    PrintWinnerList();
+
+                    table.InvokeTableUpdateHandler();
+                }
+                else
+                {
+                    ReAssignPlayersIfNecessary(table);
+                    table.RunIfPossible();
+                }
             }
 
             TournamentLobbyUpdateEvent?.Invoke(this);
@@ -206,11 +217,11 @@ namespace GameLogic.Tournament.Engine
 
         private void ReAssignPlayersIfNecessary(TournamentTable table)
         {
-            var totalPlayerNum = TournamentTables.Values.Sum(tb => tb.NumPlayers);
+            //var totalPlayerNum = TournamentTables.Values.Sum(tb => tb.NumPlayers);
             var tableList = TournamentTables.Values.OrderBy(tb => tb.NumPlayers).ToList();
             
             //case for reducing table number
-            if ((TournamentTables.Count - 1) * TournamentConfig.MaxPlayersPerTable >= totalPlayerNum)
+            if ((TournamentTables.Count - 1) * TournamentConfig.MaxPlayersPerTable >= ActivePlayerNum)
             {
                 BreakTable(table);
             }
@@ -219,17 +230,25 @@ namespace GameLogic.Tournament.Engine
             {
                 SplitTable(table, tableList);
             }
+
         }
         
         // TODO Remove From table manager aswell
         private void BreakTable(TournamentTable table)
         {
             TournamentTables.Remove(table.Id);
+            var count = table.NumPlayers;
             var tableList = TournamentTables.Values.OrderBy(t => t.NumPlayers).ToList();
-            var incrementMapList = GetTablePlayerIncrementList(tableList.Select(t => t.NumPlayers).ToList(), table.NumPlayers);
+            var numPlayerList = tableList.Select(t => t.NumPlayers).ToList();
+            var incrementMapList = GetTablePlayerIncrementList(numPlayerList, table.NumPlayers);
 
             for (var i=0;i<incrementMapList.Count;i++)
             {
+                if (table.NumPlayers < incrementMapList[i])
+                {
+                    Console.WriteLine("error");
+                }
+
                 TransferPlayers(table, tableList[i], incrementMapList[i]);
             }
         }
@@ -298,7 +317,11 @@ namespace GameLogic.Tournament.Engine
             {
                 for (var i=0;i<numPlayerList.Count;i++)
                 {
-                    brokenTablePLayerNum--;
+                    if (--brokenTablePLayerNum < 0)
+                    {
+                        break;
+                    }
+
                     result[i]++;
                     numPlayerList[i]++;
                     if (i == numPlayerList.Count - 1 || numPlayerList[i] <= numPlayerList[i+1])

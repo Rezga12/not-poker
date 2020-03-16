@@ -347,6 +347,11 @@ namespace Lobby.Hubs
                 // TODO send some exception or smth
                 return new TournamentInfoModel();
             }
+
+            if (playerInfo is null)
+            {
+                System.Diagnostics.Debug.WriteLine("---- is null " + RepositoryManager.PlayerRepository.Players.Count);
+            }
             
             GameManager.CommunicationManager.AddTournamentConnection(requestModel.TournamentId, playerInfo.Id, Context.ConnectionId);
             await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");

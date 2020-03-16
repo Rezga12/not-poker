@@ -11,7 +11,7 @@ function startHandler(){
     const connections = [];
     for(let i=0;i<number;i++){
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("https://localhost:5001/PokerHub")
+            .withUrl("/PokerHub")
             .configureLogging(signalR.LogLevel.Information)
             .build();
 
@@ -28,7 +28,7 @@ function startHandler(){
     }
 
     const tourneyConnection = new signalR.HubConnectionBuilder()
-        .withUrl("https://localhost:5001/PokerHub")
+        .withUrl("/PokerHub")
         .configureLogging(signalR.LogLevel.Information)
         .build();
 

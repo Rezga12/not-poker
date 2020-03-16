@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using GameLogic;
 using Lobby.Models;
 
@@ -8,7 +9,7 @@ namespace Lobby.Repositories
 {
     public class PlayerRepository
     {
-        private ConcurrentDictionary<string, PlayerInfoModel> Players;
+        public ConcurrentDictionary<string, PlayerInfoModel> Players { get; set; }
         private ConcurrentDictionary<string, int> Usernames;
 
         public PlayerRepository()
@@ -38,16 +39,12 @@ namespace Lobby.Repositories
         {    
             var result = true;
             var playerId = username.GetHashCode();
-            Console.WriteLine($"user: {username}, playerId: {playerId}");
 
-            if (result)
+            var added = Players.TryAdd(sessionId, new PlayerInfoModel()
             {
-                Players[sessionId] = new PlayerInfoModel()
-                {
-                    Id = playerId,
-                    Name = username,
-                };
-            }
+                Id = playerId,
+                Name = username,
+            });
 
             return result;
         }

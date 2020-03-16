@@ -52,6 +52,9 @@ export default class ConnectedPlayer{
     
     handleYourTurn = (info) => {
         setTimeout(() => {
+
+            const rand = Math.round(Math.random() * 10) % 2;
+
             if(info.muckQuestion){
                 const model = {
                     TableId : this.tableId,
@@ -59,9 +62,13 @@ export default class ConnectedPlayer{
                     ActionType : 6,
                 };
 
+                if (rand === 1) {
+                    model.ActionType = 7;
+                }
+
                 this.tableConnection.invoke("PlayerAction", model).then();
             }else{
-                const rand = Math.round(Math.random() * 10) % 2;
+                
                 const model = {
                     TableId : this.tableId,
                     SessionId : this.username,
@@ -79,7 +86,7 @@ export default class ConnectedPlayer{
                 }
                 this.tableConnection.invoke("PlayerAction", model).then();
             }
-        },5000);
+        },2000);
     };
 
 
