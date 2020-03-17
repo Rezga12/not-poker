@@ -7,7 +7,7 @@ function startHandler(){
     const input = document.getElementById("input-number");
     const number = parseInt(input.value);
 
-    const username = "rezga";
+    const username = document.getElementById("username").value;
     const connections = [];
     for(let i=0;i<number;i++){
         const connection = new signalR.HubConnectionBuilder()
@@ -21,8 +21,9 @@ function startHandler(){
             };
             connection.invoke("Login", data).then(response => {
                 connection.stop().then(() => {
-                    console.log("stopped");
+                  //  console.log("stopped");
                 });
+                
             }); 
         });
     }
@@ -49,7 +50,7 @@ function startHandler(){
 function createTournamentConnections(tId){
     const input = document.getElementById("input-number");
     const number = parseInt(input.value);
-    let username = "rezga";
+    const username = document.getElementById("username").value;
     for(let i=0;i<number;i++){
         const player = new ConnectedPlayer(username + i);    
         player.registerOnTournament(tId);

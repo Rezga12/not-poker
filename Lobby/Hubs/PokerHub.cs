@@ -10,8 +10,6 @@ using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Game;
-using Lobby.Models.Table;
-using Lobby.Models.Tournament;
 using Lobby.Models.Tournament.Register;
 using Lobby.Models.Tournament.Unregister;
 using Lobby.Models.Tournamnet;
@@ -334,6 +332,7 @@ namespace Lobby.Hubs
 
         public List<TournamentInfoModel> GetTournamentList()
         {
+            // Console.WriteLine(ThreadPool.GetMaxThreads(out int maxThreads, out int completionPortTreads));
             return GameManager.TournamentManager.GetTournamentList().Select(ResponseGenerator.GetTournamentInfo).ToList();
         }
 
@@ -373,7 +372,7 @@ namespace Lobby.Hubs
                 return response;
             }
 
-            await UpdateTournamentList(requestModel.TournamentId);
+            // await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
@@ -392,7 +391,7 @@ namespace Lobby.Hubs
                 return response;
             }
 
-            await UpdateTournamentList(requestModel.TournamentId);
+            // await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
@@ -406,8 +405,12 @@ namespace Lobby.Hubs
             var tournamentMap = GameManager.CommunicationManager.ConnectedPlayersByTournament[tournament.Id];
             foreach (var key in tournamentMap.Keys)
             {
-                await GameManager.HubContext.Clients.Client(key).SendAsync("TournamentInfoUpdate",
-                    ResponseGenerator.GetTournamentInfo(tournament, tournamentMap[key]));
+                var success = tournamentMap.TryGetValue(key, out var connectionId);
+                if (success)
+                {
+                    await GameManager.HubContext.Clients.Client(key).SendAsync("TournamentInfoUpdate",
+                        ResponseGenerator.GetTournamentInfo(tournament, tournamentMap[key]));
+                }
             }
         }
         

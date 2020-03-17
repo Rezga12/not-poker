@@ -51,7 +51,13 @@ namespace Lobby
             });
             
             services.AddControllers();
-            services.AddSignalR();
+            services.AddSignalR().AddMessagePackProtocol(options =>
+            {
+                options.FormatterResolvers = new List<MessagePack.IFormatterResolver>()
+                {
+                    MessagePack.Resolvers.StandardResolver.Instance
+                };
+            });
 
             services.AddDistributedMemoryCache();  
             services.AddSession(options => {  

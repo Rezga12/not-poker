@@ -66,7 +66,7 @@ namespace Lobby.Managers
 
         private async Task TournamentLobbyUpdateHandler(BaseTournament tournament)
         {
-            await PokerHub.UpdateTournamentList(tournament.Id);
+            // await PokerHub.UpdateTournamentList(tournament.Id);
         }
 
         private async Task TournamentStartEventHandler(BaseTournament tournament)

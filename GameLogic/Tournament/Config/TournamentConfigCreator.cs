@@ -21,7 +21,7 @@ namespace GameLogic.Tournament.Config
         
         public static TournamentConfig GetTournamentMethod()
         {
-            var myJsonString = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
+            var myJsonString = File.ReadAllText("tournamentConfig.json");
             var json = JToken.Parse(myJsonString);
 
             var jsonLevels = json[LevelField].Value<JArray>().Select(e => e.Value<JArray>().ToList()).ToList();
