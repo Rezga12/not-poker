@@ -16,8 +16,11 @@ namespace Lobby.Managers
         
         public static TournamentManager TournamentManager { get; set; }
 
+        public static AchievementManager AchievementManager { get; set; }
+
         static GameManager()
         {
+            AchievementManager = new AchievementManager();
             TableManager = new TableManager();
             PlayerManager = new PlayerManager();
             CommunicationManager = new CommunicationManager();

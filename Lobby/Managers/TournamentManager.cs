@@ -71,7 +71,6 @@ namespace Lobby.Managers
 
         private async Task TournamentStartEventHandler(BaseTournament tournament)
         {
-            Console.WriteLine("TOurnament start event!: " + tournament.RegisteredPlayers.Count);
             foreach (var playerId in tournament.RegisteredPlayers.Keys)
             {
                 if (GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id].ContainsKey(playerId))
@@ -84,7 +83,6 @@ namespace Lobby.Managers
                     
                     
                     var tournamentLobbyConnectionId = GameManager.CommunicationManager.ConnectedPlayersByTournamentReverse[tournament.Id][playerId];
-                    Console.WriteLine("tourn lobby: " + tournamentLobbyConnectionId);
                     await GameManager.HubContext.Clients.Client(tournamentLobbyConnectionId)
                         .SendAsync("TournamentStart", tournamentStartModel);
                     
@@ -97,7 +95,6 @@ namespace Lobby.Managers
                     };
                     
                     var pokerRoomConnectionId = GameManager.CommunicationManager.PokerRoomConnections[playerId];
-                    Console.WriteLine("poker room c: " + pokerRoomConnectionId);
                     await GameManager.HubContext.Clients.Client(pokerRoomConnectionId)
                         .SendAsync("TournamentStart", tournamentStartModel);
                 }

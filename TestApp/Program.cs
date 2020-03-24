@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
 using GameLogic.Tournament.Config;
@@ -63,13 +65,33 @@ namespace TestApp
             return result;
         }
 
-        static void Main(string[] args)
+        static async Task V()
+        {
+            await Task.Run(() =>
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    Console.WriteLine(4);
+                    Thread.Sleep(10);
+                }
+            });
+        }
+
+        static async Task Main(string[] args)
         {
             //var fileText = File.ReadAllText("C:/Users/BS-Dev/Desktop/poker 4/not-poker/Lobby/tournamentConfig.json");
             //var myJson = JObject.Parse(fileText);
             
 
-            var res = BaseTournament.GetTablePlayerIncrementList(new List<int>(){2,3,3,6},6);
+            //var res = BaseTournament.GetTablePlayerIncrementList(new List<int>(){2,3,3,6},6);
+
+            await V();
+            
+            for (int i=0;i<=100;i++)
+            {
+                Console.WriteLine(1);
+                Thread.Sleep(10);
+            }
 
             
         }

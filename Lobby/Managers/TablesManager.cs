@@ -84,6 +84,8 @@ namespace Lobby.Managers
 
         public void AddTable(TableBase table)
         {
+            table.AddObserver(GameManager.AchievementManager);
+            
             table.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             table.TableUpdateEvent += async () => await GameInitializedEventHandler(table);
             table.StandFromSeatEvent += async (playerOnTable, tableId) => await StandFromSeat(playerOnTable, tableId);

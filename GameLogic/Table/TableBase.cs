@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Timers;
+using GameLogic.Achievement.Interfaces;
 using GameLogic.Enums;
 
 namespace GameLogic.Table
 {
-    public abstract class TableBase
+    public abstract class TableBase : ISubject
     {
         protected int _minBigBlindsToSit = 0;
         protected int _maxBigBlindsToSit = 0;
@@ -25,7 +27,16 @@ namespace GameLogic.Table
         public event ApplyOnStandUpPlayer StandFromSeatEvent;
 
         public int Id { get; }
-        
+        public void AddObserver(IObserver observer)
+        {
+            _observers.Add(observer);
+        }
+
+        public void RemoveObserver(int id)
+        {
+            throw new NotImplementedException();
+        }
+
         public TableState TableState { get; protected set; }
 
         public int TimeToAct { get; set; } = 15000;
@@ -47,6 +58,8 @@ namespace GameLogic.Table
         public int MaxStack { get; set; }
         public int MinStack { get; set; }
 
+        private List<IObserver> _observers;
+
         protected TableBase(int id, string name, PokerGame gameType, int maxSeats)
         {
             Id = id;
@@ -62,6 +75,8 @@ namespace GameLogic.Table
 
             DealerSeat = null;
             Seats = GetInitializedSeats(maxSeats);
+
+            _observers = new List<IObserver>();
         }
         
         public abstract void RunIfPossible();
@@ -106,11 +121,20 @@ namespace GameLogic.Table
         {
             MainTimer.Start();
         }
+
+        private void BindObserversToHand()
+        {
+            foreach (var observer in _observers)
+            {
+                CurrentHand.Observers += observer.OnNotify;
+            }
+        }
         
         protected void Run()
         {
             TableState = TableState.GameInProgress;
             CurrentHand = new Hand(this, PokerGame);
+            BindObserversToHand();
             
             CurrentHand.Start();
         }

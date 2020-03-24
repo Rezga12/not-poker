@@ -9,6 +9,7 @@ using GameLogic.Enums;
 using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
+using Lobby.Models.Achievements;
 using Lobby.Models.Game;
 using Lobby.Models.Tournament.Register;
 using Lobby.Models.Tournament.Unregister;
@@ -79,6 +80,7 @@ namespace Lobby.Hubs
             if (!GameManager.PlayerManager.HasPlayer(playerInfo.Id))
             {
                 var player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
+                player.Achievements.AddRange(GameManager.AchievementManager.GetAvailableAchievements());
                 GameManager.PlayerManager.AddPlayer(playerInfo.Id, player);
             }
 
@@ -396,9 +398,7 @@ namespace Lobby.Hubs
             response.Success = true;
             return response;
         }
-        
-        
-        
+
         public static async Task UpdateTournamentList(long tournamentId)
         {
             var tournament = GameManager.TournamentManager.GetTournament(tournamentId);
@@ -412,6 +412,14 @@ namespace Lobby.Hubs
                         ResponseGenerator.GetTournamentInfo(tournament, tournamentMap[key]));
                 }
             }
+        }
+
+        public List<AchievementInfoModel> GetAchievements(BasicRequestModel requestModel)
+        {
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
+            return player.Achievements.Select(ResponseGenerator.GetAchievementInfoModel).ToList();
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

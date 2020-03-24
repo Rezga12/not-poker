@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GameLogic.Achievement.Enums;
 using GameLogic.Enums;
 using GameLogic.Table;
 
@@ -8,6 +9,9 @@ namespace GameLogic
 {
     public class Hand
     {
+        public delegate void NotifyObserver(PlayerOnTable playerOnTable, EventType eventType);
+        public event NotifyObserver Observers;
+        
         public PlayerOnTable Dealer { get; set; }
 
         public PlayerOnTable SmallBlindPlayer { get; set; }
@@ -295,6 +299,9 @@ namespace GameLogic
                 {
                     var container = new CombinationContainer(PokerGame.WindowCards, player.HoleCards);
                     player.Combination = container.Combination;
+                    
+                    // TODO notify observers here
+                    Observers?.Invoke(player, EventType.CombinationChanged);
                 }
             });
         }

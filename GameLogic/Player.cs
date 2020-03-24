@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using GameLogic.Achievement.Interfaces;
 using GameLogic.Enums;
 
 namespace GameLogic
@@ -14,6 +15,8 @@ namespace GameLogic
         public int TotalAmount { get; set; }
 
         public List<PlayerOnTable> PlayerOnTables { get; }
+        
+        public List<IAchievement> Achievements { get; }
 
         public Player(int id, string nickName, int totalAmount, List<PlayerOnTable> playerOnTables)
         {
@@ -21,6 +24,8 @@ namespace GameLogic
             Nickname = nickName;
             TotalAmount = totalAmount;
             PlayerOnTables = playerOnTables;
+            
+            Achievements = new List<IAchievement>();
         }
 
         public bool TakeSeat(Seat seat, int chipAmount)

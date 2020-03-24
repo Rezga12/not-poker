@@ -4,12 +4,14 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using GameLogic;
+using GameLogic.Achievement.Interfaces;
 using GameLogic.Enums;
 using GameLogic.Table;
 using GameLogic.Tournament;
 using GameLogic.Tournament.Engine;
 using Lobby.Managers;
 using Lobby.Models;
+using Lobby.Models.Achievements;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
@@ -96,17 +98,6 @@ namespace Lobby.Communication
             }
 
             return result;
-        }
-
-        public static CashTableInfoModel GetCashTableInfoModel(CashTable table, int playerId = -1)
-        {
-            var tableModel = GetTableInfoModel(table, playerId);
-            var resultModel = (CashTableInfoModel) tableModel;
-
-            resultModel.MaxBuyIn = table.MaxBuyIn;
-            resultModel.MinBuyIn = table.MinBuyIn;
-
-            return resultModel;
         }
 
         public static TableInfoModel GetTableInfoModel(TableBase table, int playerId = -1)
@@ -216,6 +207,16 @@ namespace Lobby.Communication
             }
 
             return result;
+        }
+
+        public static AchievementInfoModel GetAchievementInfoModel(IAchievement achievement)
+        {
+            return new AchievementInfoModel()
+            {
+                Id = achievement.Id,
+                Name = achievement.Title,
+                Level = achievement.Level,
+            };
         }
     }
 }

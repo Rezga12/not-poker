@@ -17,7 +17,13 @@ CashConnection.start().then(() => {
     });
     
     CashConnection.on("TournamentStart", (info) => {
-        window.open(`tournament.html?username=${sessionId}&tournamentId=${info.tournamentId}&tableId=${info.tableId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+        window.open(`tournament.html?username=${sessionId}&tournamentId=${info.tournamentId}&tableId=${info.tableId}`,'',
+            'resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+    });
+    
+    CashConnection.on("AchievementUnlocked", (achievement) => {
+        console.log("achievement unlocked", achievement);
+        getAchievements();
     });
 
     tournament.addEventListener('click', () => RequestTournaments());
@@ -34,7 +40,35 @@ function login(){
     promise.then((response) => {
         if(response.success){
             loginSuccess();
+            getAchievements();
         }
+    });
+}
+
+const imgs = {
+    "1" : "./assets/two_pairs.png",
+    "2" : "./assets/three_of_a_kind.jpg",
+};
+
+function getAchievements(){
+    const model = {
+        sessionId : sessionId
+    };
+    
+    CashConnection.invoke("GetAchievements", model).then((info) => {
+        const container = document.getElementById('achievement-list');
+        container.innerHTML = '';
+        
+        info.forEach(achievement => {
+            const markup = `<div class="player-list-item ${achievement.level === 0 ? 'achievement-locked' : ''}">
+                                <div class="item item-country">
+                                    <img class='achievement-icon' src="${imgs[achievement.id]}" />
+                                </div>
+                                <div class="item item-player">${achievement.name}</div>
+                            </div>`;
+            
+            container.innerHTML += markup;
+        });
     });
 }
 
