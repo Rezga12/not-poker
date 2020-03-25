@@ -164,6 +164,9 @@
 
 .balance-amount{
     font-size: 18px;
+    
+    display: flex;
+    justify-content: center;
 }
 
 .user{

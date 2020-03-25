@@ -8,9 +8,10 @@ namespace GameLogic.Achievement.Interfaces
         int Id { get; }
         string Title { get; }
         int Level { get; }
+        int Reward { get; }
         AchievementType Type { get; }
         
         bool CheckAchievement(Combination combination);
-        void UnlockNextLevel();
+        void UnlockNextLevel(PlayerOnTable playerOnTable);
     }
 }

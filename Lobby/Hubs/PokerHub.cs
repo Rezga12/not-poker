@@ -11,10 +11,14 @@ using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Achievements;
 using Lobby.Models.Game;
+using Lobby.Models.Shop;
 using Lobby.Models.Tournament.Register;
 using Lobby.Models.Tournament.Unregister;
 using Lobby.Models.Tournamnet;
 using Lobby.Repositories;
+using Lobby.Repositories.Implementations;
+using Lobby.Repositories.Interfaces;
+using Lobby.Repositories.Models;
 using Microsoft.AspNetCore.SignalR;
 using Timer = System.Timers.Timer;
 
@@ -420,6 +424,46 @@ namespace Lobby.Hubs
             var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
 
             return player.Achievements.Select(ResponseGenerator.GetAchievementInfoModel).ToList();
+        }
+
+        public ShopInfoModel GetShopItems(BasicRequestModel requestModel)
+        {
+            IShopRepository repo = new ShopRepositoryMock();
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+
+            return new ShopInfoModel()
+            {
+                Points = player.Points,
+                ShopItems = repo.GetShopItems(),
+            };
+        }
+
+        public BuyResponseModel BuyShopItem(ShopPurchaseRequest request)
+        {
+            IShopRepository repo = new ShopRepositoryMock();
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(request.SessionId);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            var result = new BuyResponseModel();
+
+            if (!repo.ContainsItem(request.ItemId))
+            {
+                return result;
+            }
+            
+            var item = repo.GetItem(request.ItemId);
+            
+            if (item.Price > player.Points)
+            {
+                return result;
+            }
+
+            player.Points -= item.Price;
+            result.NewBalance = player.Points;
+            result.Success = true;
+
+            return result;
         }
         
         public override Task OnDisconnectedAsync(Exception exception)

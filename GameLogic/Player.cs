@@ -14,6 +14,8 @@ namespace GameLogic
 
         public int TotalAmount { get; set; }
 
+        public int Points { get; set; }
+
         public List<PlayerOnTable> PlayerOnTables { get; }
         
         public List<IAchievement> Achievements { get; }
@@ -23,6 +25,7 @@ namespace GameLogic
             Id = id;
             Nickname = nickName;
             TotalAmount = totalAmount;
+            Points = 100;
             PlayerOnTables = playerOnTables;
             
             Achievements = new List<IAchievement>();

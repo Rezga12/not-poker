@@ -3,6 +3,8 @@ let sessionId = findGetParameter('sessionId');
 let CashConnection;
 let TournamentConnection;
 
+const shopButton = document.getElementById('shop');
+
 CashConnection = new signalR.HubConnectionBuilder()
     .withUrl("/PokerHub")
     .configureLogging(signalR.LogLevel.Information)
@@ -28,7 +30,11 @@ CashConnection.start().then(() => {
 
     tournament.addEventListener('click', () => RequestTournaments());
     cashButton.addEventListener('click', () => requestTableList())
-    
+
+    shopButton.addEventListener('click', () => {
+        window.open(`shop.html?username=${sessionId}`,'',
+            'resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=900,height=600,left=0,top=0,status');
+    })
 });
 
 function login(){
@@ -65,6 +71,7 @@ function getAchievements(){
                                     <img class='achievement-icon' src="${imgs[achievement.id]}" />
                                 </div>
                                 <div class="item item-player">${achievement.name}</div>
+                                <div class="item-points">${achievement.reward}p</div>
                             </div>`;
             
             container.innerHTML += markup;

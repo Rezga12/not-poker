@@ -216,6 +216,7 @@ namespace Lobby.Communication
                 Id = achievement.Id,
                 Name = achievement.Title,
                 Level = achievement.Level,
+                Reward = achievement.Reward,
             };
         }
     }

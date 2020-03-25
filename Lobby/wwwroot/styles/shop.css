@@ -1,0 +1,166 @@
+﻿
+body {
+    margin: 0;
+}
+
+.container {
+    background: #1e252e;
+
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+
+    font-family: 'Baloo Da 2', cursive;
+}
+
+.item-list {
+
+    width: 90%;
+    height: 75%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    overflow-y: scroll;
+}
+
+.lower-panel {
+    border: 1px solid white;
+
+    width: 90%;
+    height: 20%;
+}
+
+.list-item {
+    display: flex;
+    flex-direction: row;
+
+    min-height: 35%;
+    width: 90%;
+
+
+    background: #2a2e3b;
+
+    margin-top: 5px;
+    margin-bottom: 5px;
+
+    cursor: pointer;
+
+    border: 1px solid rgba(30, 30, 30, 0.96);
+    border-radius: 4px;
+
+    transition: background-color .4s;
+}
+
+.selected{
+    background: #424b5d;
+}
+
+.selected:hover{
+    background: #4f5d70;
+}
+
+.unselected:hover {
+    background: rgba(49, 58, 71, 0.85);
+}
+
+.image {
+    width: 30%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+img {
+    border-radius: 4px;
+    height: 90%;
+    max-width: 90%;
+    border: 2px solid #191b25;
+}
+
+.desc-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: start;
+    margin-left: 15px;
+
+    width: 70%;
+}
+
+.description {
+
+    color: #b9b9b9;
+    font-size: 18px;
+    width: 80%;
+}
+
+.title {
+    font-size: 25px;
+    color: whitesmoke;
+}
+
+.price {
+    color: #fffb8f;
+
+    font-size: 30px;
+}
+
+.lower-panel{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.button{
+    margin-left: 10%;
+    width: 20%;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40%;
+    border-radius: 30px;
+    font-size: 25px;
+    
+}
+
+.enabled:hover{
+    background-color: rgba(4, 216, 66, 0.85);
+}
+
+.disabled{
+    background-color: #2a2e3b;
+    color: #454c5f;
+}
+
+.enabled{
+    background-color: #04ad38;
+    transition: background-color .4s;
+
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+}
+
+.money-container{
+    
+    width: 20%;
+    margin-right: 10%;
+}
+
+.money-text{
+    color: #d5d5d5;
+    font-size: 25px;
+}
+
+.amount{
+    color: #d5d5d5;
+    font-size: 30px;
+}

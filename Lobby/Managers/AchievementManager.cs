@@ -40,7 +40,7 @@ namespace Lobby.Managers
             {
                 if (achievement.CheckAchievement(playerOnTable.Combination))
                 {
-                    achievement.UnlockNextLevel();
+                    achievement.UnlockNextLevel(playerOnTable);
 
                     if (GameManager.CommunicationManager.PokerRoomConnections.TryGetValue(playerOnTable.Player.Id,
                         out var connectionId))
@@ -57,8 +57,8 @@ namespace Lobby.Managers
         {
             var result = new List<IAchievement>
             {
-                new CombinationAchievement(1, Combination.TwoPair, "Get Two Pair"),
-                new CombinationAchievement(2, Combination.ThreeOfAKind, "GEt three of a kind"),
+                new CombinationAchievement(1, Combination.TwoPair, "Get Two Pair In a Hand",20),
+                new CombinationAchievement(2, Combination.ThreeOfAKind, "Get Three Of a Kind In a Hand", 35),
             };
 
             return result;
