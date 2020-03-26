@@ -37,7 +37,7 @@ namespace GameLogic.Table
             throw new NotImplementedException();
         }
 
-        public TableState TableState { get; protected set; }
+        public TableState TableState { get; set; }
 
         public int TimeToAct { get; set; } = 15000;
         
@@ -98,7 +98,11 @@ namespace GameLogic.Table
         public virtual void PlayerOccupiedSeatHandler()
         {
         }
-        
+
+        public virtual long GetRemainingBreakTime()
+        {
+            return 0;
+        }
         
         protected int GetReadyPlayerCount()
         {

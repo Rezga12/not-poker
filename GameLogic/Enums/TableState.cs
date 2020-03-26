@@ -5,6 +5,7 @@
         None,
         WaitingGame,
         GameInProgress,
+        GameOnBreak,
         GameStopped,
     }
 }

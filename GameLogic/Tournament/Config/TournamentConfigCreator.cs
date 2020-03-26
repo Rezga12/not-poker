@@ -18,16 +18,21 @@ namespace GameLogic.Tournament.Config
         private const string MaxPlayersField = "maxPlayers";
         private const string LevelField = "levels";
         private const string AwardField = "awards";
+        private const string BreakField = "breaks";
         
         public static TournamentConfig GetTournamentMethod()
         {
-            var myJsonString = File.ReadAllText("tournamentConfig.json");
+            var myJsonString = File.ReadAllText("C:/Users/rezga/Desktop/not-poker/Lobby/tournamentConfig.json");
             var json = JToken.Parse(myJsonString);
 
             var jsonLevels = json[LevelField].Value<JArray>().Select(e => e.Value<JArray>().ToList()).ToList();
             var jsonAwards = json[AwardField].Value<JArray>().Select(e => e.Value<JArray>()).ToList();
+            var jsonBreaks = json[BreakField].Value<JArray>().Select(e => e.Value<JArray>()).ToList();
+            
             var levelList = new List<Level>();
             var awardList = new List<Award>();
+            var breakList = new List<Break>();
+            
             for (var i=0;i<jsonLevels.Count;i++)
             {
                 var levelModel = jsonLevels[i];
@@ -51,6 +56,18 @@ namespace GameLogic.Tournament.Config
                 
                 awardList.Add(award);
             }
+
+            for (var i=0;i<jsonBreaks.Count;i++)
+            {
+                var jsonModel = jsonBreaks[i];
+                var _break = new Break()
+                {
+                    DurationMs = (long)jsonModel[1],
+                    StartIntervalMs = (long)jsonModel[0],
+                };
+                
+                breakList.Add(_break);
+            }
             
             var result = new TournamentConfig()
             {
@@ -62,6 +79,7 @@ namespace GameLogic.Tournament.Config
                 StartingChips = json[StartingChipsField].Value<int>(),
                 Levels = levelList,
                 Awards = awardList,
+                Breaks = breakList,
             };
 
             return result;

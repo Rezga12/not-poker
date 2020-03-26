@@ -15,7 +15,6 @@ using Lobby.Models.Achievements;
 using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
-using Lobby.Models.Table;
 using Lobby.Models.Tournament;
 using Lobby.Models.Tournamnet;
 
@@ -153,6 +152,8 @@ namespace Lobby.Communication
                 NumPlayers = table.NumPlayers,
                 MaxStack = table.MaxStack,
                 MinStack = table.MinStack,
+                BreakTimeRemaining = table.GetRemainingBreakTime(),
+                IsBreak = table.TableState == TableState.GameOnBreak,
             };
 
             return result;

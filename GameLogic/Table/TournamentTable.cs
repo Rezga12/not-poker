@@ -113,5 +113,10 @@ namespace GameLogic.Table
             var random = _random.Next(0, seats.Count);
             return seats[random];
         }
+
+        public override long GetRemainingBreakTime()
+        {
+            return Tournament.BreakStructure.GetRemainingTime();
+        }
     }
 }

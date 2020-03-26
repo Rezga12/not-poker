@@ -25,5 +25,7 @@ namespace GameLogic.Tournament.Config
 
         public List<Level> Levels { get; set; }
         public List<Award> Awards { get; set; }
+        
+        public List<Break> Breaks { get; set; }
     }
 }

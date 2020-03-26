@@ -6,6 +6,7 @@ namespace Lobby.Models
 {
     public class TableInfoModel
     {
+        public bool IsBreak { get; set; }
         public bool IsSitting { get; set; }
         
         public bool IsReserving { get; set; }
@@ -48,5 +49,7 @@ namespace Lobby.Models
 
         public int MaxStack { get; set; }
         public int MinStack { get; set; }
+
+        public long BreakTimeRemaining { get; set; }
     }
 }

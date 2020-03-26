@@ -73,25 +73,28 @@ body {
     align-items: center;
 }
 
-/* Setting Elements */
-
-
-/*
-#stage {
-    max-width: initial !important;
-    min-width: initial !important;
-    max-height: initial !important;
-    min-height: initial !important;
+.break-window{
+    font-family: 'Raleway', sans-serif;
+    position: absolute;
+    
+    border: 1px solid #191b25;
+    
+    background: #2a2e3b;
+    width: 30%;
+    height: 15%;
+    border-radius: 3px;
+    box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.74);
+    
+    top:30%;
+    left: 35%;
+    
+    z-index: 10;
+    
+    color: #e1e4ff;
+    
+    display: none;
+    flex-direction: column;
+    
+    justify-content: space-evenly;
+    align-items: center;
 }
-
-#stage {
-    height: 100vh !important;
-    width: calc(100vh * (1920/862)) !important;
-}
-
-@media (max-aspect-ratio: 1920/862) {
-    #stage {
-        height: calc(100vw / (1920/862)) !important;
-        width: 100vw !important;
-    }
-}*/

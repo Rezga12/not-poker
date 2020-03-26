@@ -17,6 +17,8 @@ export class Game extends PIXI.Container {
         this.dealer = new Dealer();
         this.playerChips = new PlayerChips();
         this.pokerHandRank = new PIXI.Text("");
+        this.interval = -1;
+        this.time = 0;
         this.combination = [
             'None',
             'High Card',
@@ -154,7 +156,41 @@ export class Game extends PIXI.Container {
         this.keypad.update(e.isUserTurn);
         this.updateWinnersContainer(e.winners);
         this.updatePokerHandRank(e.combination);
+
+        const breakWindow = document.getElementById('break-window');
+        
+        if(e.isBreak){
+            breakWindow.style.display = 'flex';
+            this.time = e.breakTimeRemaining;
+            this.updateTime(this.time);
+            
+            // start job
+            if(this.interval === -1){
+                this.interval = setInterval(() => {
+                    this.time -= 1000;
+                    console.log(this.time);
+                    this.updateTime(this.time);
+                },1000);
+            }
+            
+        }else{
+            breakWindow.style.display = 'none';
+            if(this.interval !== -1){
+                clearInterval(this.interval);
+                this.interval = -1;
+            }
+        }
     }
+    
+    updateTime(time){
+        let seconds = Math.round(time / 1000);
+        const minutes = Math.floor(seconds / 60);
+        seconds -= minutes * 60;
+        
+        const label = document.getElementById('break-label');
+        label.innerText = `Break Will End in ${minutes}m ${seconds}sec`;
+    }
+    
     setGameState(state) {
     }
     updateWinnersContainer(winners) {

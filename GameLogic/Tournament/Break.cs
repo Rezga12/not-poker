@@ -1,12 +1,8 @@
-﻿﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace PokerTournamentLibrary
+﻿namespace GameLogic.Tournament
 {
-    public struct Break
+    public class Break
     {
         public long DurationMs { get; set; }
-        public long TimeBetweenBreaksMs { get; set; }
+        public long StartIntervalMs { get; set; }
     }
 }

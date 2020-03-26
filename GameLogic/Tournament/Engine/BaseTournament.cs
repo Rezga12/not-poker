@@ -36,6 +36,7 @@ namespace GameLogic.Tournament.Engine
 
         public TournamentConfig TournamentConfig { get; set; }
         public BlindStructure BlindStructure { get; set; }
+        public BreakStructure BreakStructure { get; }
         public ConcurrentDictionary<int, PlayerOnTable> RegisteredPlayers { get; set; }
         public Dictionary<int, TournamentTable> TournamentTables { get; set; }
         public Timer InitTimer{ get; set; }
@@ -53,6 +54,10 @@ namespace GameLogic.Tournament.Engine
             Game = pokerGame;
             TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
             BlindStructure = new BlindStructure(TournamentConfig.Levels);
+            
+            BreakStructure = new BreakStructure(TournamentConfig.Breaks);
+            BreakStructure.BreakFinishedEvent += HandleBreakFinished;
+            BreakStructure.BreakStartedEvent += HandleBreakStarted;
             
             InitTimer = new Timer()
             {
@@ -78,6 +83,7 @@ namespace GameLogic.Tournament.Engine
             LeaderBoard = new List<Player>();
 
         }
+
 
         public virtual bool RegisterPlayer(Player player)
         {
@@ -164,10 +170,10 @@ namespace GameLogic.Tournament.Engine
             TournamentLobbyUpdateEvent?.Invoke(this);
             TournamentStartedEvent?.Invoke(this);
 
-            foreach (var table in TournamentTables.Values)
-            {
-                table.RunIfPossible();
-            }
+            RunTournamentTables();
+            
+            // break timer start
+            BreakStructure.StartCountdownToNextBreak();
         }
 
         public void LeaveTournament(PlayerOnTable playerOnTable)
@@ -188,13 +194,30 @@ namespace GameLogic.Tournament.Engine
             TempLooserList.Clear();
         }
 
+        private void RunTournamentTables()
+        {
+            foreach (var table in TournamentTables.Values)
+            {
+                table.RunIfPossible();
+            }
+        }
+
+        private void HandleBreakFinished()
+        {
+            RunTournamentTables();
+        }
+        
+        private void HandleBreakStarted()
+        {
+            Console.WriteLine("break started for tuournament!");
+        }
+
         public void TableHandFinished(TournamentTable table)
         {
             lock (_handFinishedLock)
             {
                 table.ClearLooserPlayers();
                 DistributeDefeatedPlayersOnLeaderBoard();
-                var numPlayerList = TournamentTables.Values.Select(t => t.NumPlayers).Sum();
 
                 if (IsTournamentFinished())
                 {
@@ -208,7 +231,22 @@ namespace GameLogic.Tournament.Engine
                 else
                 {
                     ReAssignPlayersIfNecessary(table);
-                    table.RunIfPossible();
+
+                    if (!BreakStructure.Break)
+                    {
+                        table.RunIfPossible();
+                    }
+                    else
+                    {
+                        // ToDo notify table about the break.
+                        if (table.NumPlayers != 0)
+                        {
+                            table.TableState = TableState.GameOnBreak;
+                            Console.WriteLine("one table broke");
+                        }
+                        
+                        table.InvokeTableUpdateHandler();
+                    }
                 }
             }
 
@@ -253,7 +291,6 @@ namespace GameLogic.Tournament.Engine
             }
         }
         
-        // TODO
         // Relocate part of players from one table to other ones.
         private void SplitTable(TournamentTable table, List<TournamentTable> tableList)
         {
@@ -333,6 +370,8 @@ namespace GameLogic.Tournament.Engine
 
             return result;
         }
+        
+        
 
         // TODO different finishing rules for different kinds of tournament
         // May be taken from tournament config

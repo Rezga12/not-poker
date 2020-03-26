@@ -262,8 +262,7 @@ namespace GameLogic
         {
             return Seat.Table.CurrentHand.CurrentBetAmount - CurrentRoundBetAmount + Seat.Table.CurrentHand.MinRaise;
         }
-
-
+        
         public bool Equals(PlayerOnTable x, PlayerOnTable y)
         {
             return x?.Player.Id == y?.Player.Id;
@@ -288,7 +287,7 @@ namespace GameLogic
 
         public long GetTimeToAct()
         {
-            var result = Seat.Table.TimeToAct- _stopwatch.ElapsedMilliseconds;
+            var result = Seat.Table.TimeToAct - _stopwatch.ElapsedMilliseconds;
             return result < 0 ? 0 : result;
         }
 

@@ -308,10 +308,8 @@ namespace GameLogic
 
         public void ContinueGame()
         {
-            Console.WriteLine("Continue Game!");
             if (PokerGame.CurrentBettingRound == BettingRound.Showdown)
             {
-                Console.WriteLine("Showdown ?");
                 PlayerToAct = GetNextPlayerToOpenCards();
                 if (!PlayerToAct.CardsClosed)
                 {
@@ -334,14 +332,12 @@ namespace GameLogic
             }
             else
             {
-                Console.WriteLine("Process Game after action");
                 ProceedGameAfterAction();
             }
         }
         
         public void ProceedGameAfterAction()
         {
-            Console.WriteLine("Process game after action");
             Table.InvokeTableUpdateHandler();
 
             if (EarlyShowdown() && PlayersHaveToCallNum() == 0 || IsRoundFinished())

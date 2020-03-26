@@ -6,7 +6,11 @@
   "maxPlayersPerTable" : 6,
   "timeBankInMs" : 15000,
   "AwardStructurePercentage" : [0.65, 0.35],
-  "maxPlayers" :30,
+  "maxPlayers": 15,
+  "breaks": [
+    [10000, 80000],
+    [20000, 80000]
+  ],
   "type" : "Sit&Go",
   "levels" : [
     [10, 20, 3, 10000],
