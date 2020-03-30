@@ -23,13 +23,23 @@ namespace Lobby.Managers
         {
             Tournaments = new Dictionary<long, BaseTournament>();
 
-            var tournament = new SitAndGoTournament(1, new NoLimitTexasHoldem(new Stakes(10,20,0), false, false));
+            var tournament = new SitAndGoTournament(1, 
+                new NoLimitTexasHoldem(new Stakes(10,20,0), false, false),
+                "C:/Users/rezga/Desktop/not-poker/Lobby/tournamentConfig.json");
             tournament.TableCreatedEvent += TournamentTableCreatedHandler;
             tournament.TournamentLobbyUpdateEvent += TournamentLobbyUpdateHandler;
             tournament.TournamentStartedEvent += TournamentStartEventHandler;
             tournament.PlayerReassignedEvent += PlayerReassignedHandler;
             
+            var tournament2 = new ScheduledTournament(2, new NoLimitTexasHoldem(new Stakes(10, 20, 0), false, false),
+                "C:/Users/rezga/Desktop/not-poker/Lobby/scheduledTournamentConfig.json");
+            tournament2.TableCreatedEvent += TournamentTableCreatedHandler;
+            tournament2.TournamentLobbyUpdateEvent += TournamentLobbyUpdateHandler;
+            tournament2.TournamentStartedEvent += TournamentStartEventHandler;
+            tournament2.PlayerReassignedEvent += PlayerReassignedHandler;
+            
             AddTournament(tournament);
+            AddTournament(tournament2);
         }
 
         private void PlayerReassignedHandler(BaseTournament tournament, PlayerOnTable playerOnTable)
@@ -52,6 +62,7 @@ namespace Lobby.Managers
         {
             Tournaments.Add(tournament.Id, tournament);
             GameManager.CommunicationManager.AddTournament(tournament.Id);
+            tournament.Start();
         }
 
         public BaseTournament GetTournament(long tournamentId)
@@ -66,7 +77,7 @@ namespace Lobby.Managers
 
         private async Task TournamentLobbyUpdateHandler(BaseTournament tournament)
         {
-            // await PokerHub.UpdateTournamentList(tournament.Id);
+            await PokerHub.UpdateTournamentList(tournament.Id);
         }
 
         private async Task TournamentStartEventHandler(BaseTournament tournament)

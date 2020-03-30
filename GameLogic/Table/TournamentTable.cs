@@ -110,6 +110,11 @@ namespace GameLogic.Table
         public Seat GetRandomEmptySeat()
         {
             var seats = Seats.Where(s => s.Status == SeatState.IsEmpty).ToList();
+            if (seats.Count == 0)
+            {
+                return null;
+            }
+            
             var random = _random.Next(0, seats.Count);
             return seats[random];
         }

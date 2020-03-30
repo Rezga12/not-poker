@@ -58,6 +58,9 @@ namespace GameLogic
 
         public int StartingStack { get; set; }
 
+        public bool AddOnPossible { get; set; }
+        public bool ReEntryPossible { get; set; }
+
         public PlayerOnTable(Player player, int chipAmount, Seat seat = null)
         {
             Player = player;

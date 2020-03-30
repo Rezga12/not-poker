@@ -1,18 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Achievement.Interfaces;
 using GameLogic.Enums;
 using GameLogic.Table;
-using GameLogic.Tournament;
 using GameLogic.Tournament.Engine;
-using Lobby.Managers;
 using Lobby.Models;
 using Lobby.Models.Achievements;
-using Lobby.Models.Betting;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
 using Lobby.Models.Tournament;
@@ -78,6 +72,15 @@ namespace Lobby.Communication
                 Players = tournament.RegisteredPlayers.Values.Select(GetTournamentPlayerModel).ToList(),
                 Tables = tournament.TournamentTables.Values.Select(GetTableInfoModel).ToList(),
                 UserRegistered = tournament.RegisteredPlayers.ContainsKey(userId),
+                TimeLeft = tournament.GetTimeLeft(),
+                StartType = tournament.TournamentStartType,
+                MaxPlayers = tournament.TournamentConfig.MaxPlayers,
+                MinPlayers = tournament.TournamentConfig.MinPlayers,
+                UnregisterAvailable = tournament.UnregisterAvailable,
+                State = tournament.State,
+                RegisterAvailable = tournament.RegistrationAvailable,
+                LateRegistrationTimeLeft = tournament.GetLateRegTimeLeft(),
+                UserCanReenter = tournament.CanUserReEnter(userId),
             };
         }
 
@@ -111,6 +114,7 @@ namespace Lobby.Communication
             var isSitOut = false;
             var currentCombination = Combination.None;
             var isReserving = false;
+            var canAddOn = false;
             
             foreach (var seat in table.Seats)
             {
@@ -121,6 +125,7 @@ namespace Lobby.Communication
                         isSitOut = true;
                         currentCombination = seat.PlayerOnTable.Combination;
                         isReserving = seat.Status == SeatState.IsReserved;
+                        canAddOn = seat.PlayerOnTable.AddOnPossible;
                         break;
                     }
                 }
@@ -154,6 +159,7 @@ namespace Lobby.Communication
                 MinStack = table.MinStack,
                 BreakTimeRemaining = table.GetRemainingBreakTime(),
                 IsBreak = table.TableState == TableState.GameOnBreak,
+                IsAddOnPossible = canAddOn,
             };
 
             return result;
@@ -217,6 +223,18 @@ namespace Lobby.Communication
                 Id = achievement.Id,
                 Name = achievement.Title,
                 Level = achievement.Level,
+                Reward = achievement.Reward,
+            };
+        }
+
+        public static AchievementUnlockModel GetUnlockModel(IAchievement achievement, Player player)
+        {
+            return new AchievementUnlockModel()
+            {
+                Id = achievement.Id,
+                Level = achievement.Level,
+                Name = achievement.Title,
+                Points = player.Points,
                 Reward = achievement.Reward,
             };
         }

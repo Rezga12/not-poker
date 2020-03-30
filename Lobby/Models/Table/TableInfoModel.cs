@@ -51,5 +51,6 @@ namespace Lobby.Models
         public int MinStack { get; set; }
 
         public long BreakTimeRemaining { get; set; }
+        public bool IsAddOnPossible { get; set; }
     }
 }

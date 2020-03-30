@@ -79,9 +79,7 @@ namespace TestApp
 
         static async Task Main(string[] args)
         {
-
-            var a = TournamentConfigCreator.GetTournamentMethod();
-            Console.WriteLine(a.Breaks.Count);
+            TournamentConfigCreator.GetTournamentMethod("C:/Users/rezga/Desktop/not-poker/Lobby/scheduledTournamentConfig.json");
         }
 
         private static void TestCombinations()

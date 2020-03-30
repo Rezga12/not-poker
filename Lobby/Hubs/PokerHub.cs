@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using GameLogic;
 using GameLogic.Enums;
+using GameLogic.Table;
 using Lobby.Communication;
 using Lobby.Managers;
 using Lobby.Models;
@@ -69,29 +70,36 @@ namespace Lobby.Hubs
             return response;
         }
 
-        public async Task<LoginResponseModel> Login(LoginRequestModel loginRequest)
+        public LoginResponseModel Login(LoginRequestModel loginRequest)
         {
-            Console.WriteLine($"request: {loginRequest.SessionId}");
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(loginRequest.SessionId);
 
-            if (playerInfo == null)
+            if (playerInfo is null)
             {
                 RepositoryManager.PlayerRepository.SavePlayerSession(loginRequest.SessionId, loginRequest.SessionId);
             }
             
             playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(loginRequest.SessionId);
-            Console.WriteLine("null?" + (playerInfo == null));
-            if (!GameManager.PlayerManager.HasPlayer(playerInfo.Id))
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            if (player is null)
             {
-                var player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
+                player = new Player(playerInfo.Id, playerInfo.Name, 100_000, new List<PlayerOnTable>());
                 player.Achievements.AddRange(GameManager.AchievementManager.GetAvailableAchievements());
                 GameManager.PlayerManager.AddPlayer(playerInfo.Id, player);
             }
 
             _ = Groups.AddToGroupAsync(Context.ConnectionId, "Lobby");
             GameManager.CommunicationManager.AddConnectionToPokerRoom(playerInfo.Id, Context.ConnectionId);
+            
+            var result = new LoginResponseModel()
+            {
+                Points = player.Points,
+                Success = true,
+                Username = player.Nickname,
+            };
 
-            return await Task.Run(() => new LoginResponseModel() {Success = true});
+            return result;
         }
 
         public async Task<SitTableResponseModel> SitOnTable(SitResponseModel sitResponseModel)
@@ -352,11 +360,6 @@ namespace Lobby.Hubs
                 // TODO send some exception or smth
                 return new TournamentInfoModel();
             }
-
-            if (playerInfo is null)
-            {
-                System.Diagnostics.Debug.WriteLine("---- is null " + RepositoryManager.PlayerRepository.Players.Count);
-            }
             
             GameManager.CommunicationManager.AddTournamentConnection(requestModel.TournamentId, playerInfo.Id, Context.ConnectionId);
             await Groups.AddToGroupAsync(Context.ConnectionId, $"tournament{requestModel.TournamentId}");
@@ -378,7 +381,25 @@ namespace Lobby.Hubs
                 return response;
             }
 
-            // await UpdateTournamentList(requestModel.TournamentId);
+            await UpdateTournamentList(requestModel.TournamentId);
+            
+            response.Success = true;
+            return response;
+        }
+
+        public async Task<RegisterResponseModel> TournamentReEnter(RegisterRequestModel requestModel)
+        {
+            var tournament = GameManager.TournamentManager.GetTournament(requestModel.TournamentId);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.Username);
+            var player = GameManager.PlayerManager.GetPlayer(playerInfo.Id);
+            
+            var response = new RegisterResponseModel();
+            if (tournament is null || player is null || !tournament.ReEnter(player))
+            {
+                return response;
+            }
+            
+            await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
@@ -392,12 +413,12 @@ namespace Lobby.Hubs
             
             var response = new UnregisterResponseModel();
             
-            if (tournament is null || player is null || !tournament.UnregisterPlayer(player))
+            if (tournament is null || player is null || !tournament.UnregisterPlayer(player.Id))
             {
                 return response;
             }
 
-            // await UpdateTournamentList(requestModel.TournamentId);
+            await UpdateTournamentList(requestModel.TournamentId);
             
             response.Success = true;
             return response;
@@ -416,6 +437,42 @@ namespace Lobby.Hubs
                         ResponseGenerator.GetTournamentInfo(tournament, tournamentMap[key]));
                 }
             }
+        }
+
+        public async Task<BasicResponseModel> AddOn(CancelSitModel requestModel)
+        {
+            Console.WriteLine("sessionid: " + requestModel.SessionId);
+            Console.WriteLine("tableId: " + requestModel.TableId);
+            
+            var canGetTable = GameManager.TableManager.Tables.TryGetValue(requestModel.TableId, out var table);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.SessionId);
+            
+            var result = new BasicResponseModel();
+
+            if (!canGetTable || playerInfo is null)
+            {
+                return result;
+            }
+
+            var tournament = ( (TournamentTable)table).Tournament;
+
+            if (!tournament.AddOn(playerInfo.Id))
+            {
+                Console.WriteLine("AddOn failed 2");
+                return result;
+            }
+            
+            result.Success = true;
+            var canGetPlayer = tournament.RegisteredPlayers.TryGetValue(playerInfo.Id, out var playerOnTable);
+            if (!canGetPlayer)
+            {
+                Console.WriteLine("AddOn failed 3");
+                return result;
+            }
+            
+            await UpdateInfoForTable(playerOnTable.Seat.Table.Id);
+
+            return result;
         }
 
         public List<AchievementInfoModel> GetAchievements(BasicRequestModel requestModel)
@@ -465,7 +522,7 @@ namespace Lobby.Hubs
 
             return result;
         }
-        
+
         public override Task OnDisconnectedAsync(Exception exception)
         {
             Console.WriteLine("on diconected async");

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel.Design.Serialization;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -28,6 +29,8 @@ namespace GameLogic.Tournament.Engine
         public event TournamentLobbyUpdate TournamentStartedEvent;
         
         public long Id { get; set; }
+
+        public TournamentStartType TournamentStartType { get; set; }
         public TournamentState State { get; set; }
         public int NumEntries { get; set; }
 
@@ -41,18 +44,30 @@ namespace GameLogic.Tournament.Engine
         public Dictionary<int, TournamentTable> TournamentTables { get; set; }
         public Timer InitTimer{ get; set; }
         public Timer LevelTimer { get; set; }
+
+        public Timer LateRegistrationTimer { get; set; }
+        private Stopwatch _lateRegistrationStopwatch;
         public List<PlayerOnTable> TempLooserList { get; set; }
         public List<Player> LeaderBoard { get; set; }
         public int ActivePlayerNum { get; set; }
+
+        public bool UnregisterAvailable { get; set; }
+        public bool RegistrationAvailable { get; set; }
+
+        public int PayoutPlacesIndex { get; set; }
+        
+
+        private int _tableIndexCounter;
         
         private readonly object _registerLock = new object();
         private readonly object _handFinishedLock = new object(); 
-        public BaseTournament(long id, PokerGame pokerGame)
+        
+        public BaseTournament(long id, PokerGame pokerGame, string configFIle)
         {
             Id = id;
             RegisteredPlayers = new ConcurrentDictionary<int, PlayerOnTable>();
             Game = pokerGame;
-            TournamentConfig = TournamentConfigCreator.GetTournamentMethod();
+            TournamentConfig = TournamentConfigCreator.GetTournamentMethod(configFIle);
             BlindStructure = new BlindStructure(TournamentConfig.Levels);
             
             BreakStructure = new BreakStructure(TournamentConfig.Breaks);
@@ -66,6 +81,14 @@ namespace GameLogic.Tournament.Engine
             };
             InitTimer.Elapsed += (sender, args) => InitializeTournament();
             
+            LateRegistrationTimer = new Timer()
+            {
+                Interval = TournamentConfig.LateRegistrationTime,
+                AutoReset = false,
+            };
+            LateRegistrationTimer.Elapsed += (sender, args) => LateRegistrationFinishedHandler();
+            _lateRegistrationStopwatch = new Stopwatch();
+            
             LevelTimer = new Timer()
             {
                 Interval = BlindStructure.CurrentLevelPeriod(),
@@ -75,53 +98,155 @@ namespace GameLogic.Tournament.Engine
             {
                 BlindStructure.ChangeLevel();
                 LevelTimer.Interval = BlindStructure.CurrentLevelPeriod();
-            }; 
-            
+            };
+
             State = TournamentState.Registering;
             TournamentTables = new Dictionary<int, TournamentTable>();
             TempLooserList = new List<PlayerOnTable>();
             LeaderBoard = new List<Player>();
 
+            UnregisterAvailable = true;
+            RegistrationAvailable = true;
+            _tableIndexCounter = 4;
         }
 
+        public virtual void Start()
+        {
+            
+        }
+        
+        public virtual long GetTimeLeft()
+        {
+            return 0;
+        }
 
         public virtual bool RegisterPlayer(Player player)
         {
-            // Cases of failure
-            if (RegisteredPlayers.ContainsKey(player.Id) || 
-                player.TotalAmount < TournamentConfig.BuyInAmount || 
-                State != TournamentState.Registering)
-            {
-                return false;
-            }
-            
-            player.TotalAmount -= TournamentConfig.BuyInAmount;
-            PrizePool += TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
-            var playerOnTable = new PlayerOnTable(player, TournamentConfig.StartingChips);
-            RegisteredPlayers.TryAdd(player.Id, playerOnTable);
-
             lock (_registerLock)
             {
+                // Cases of failure
+                if (!RegistrationAvailable ||
+                    RegisteredPlayers.ContainsKey(player.Id) || 
+                    player.TotalAmount < TournamentConfig.BuyInAmount)
+                {
+                    return false;
+                }
+                
+                player.TotalAmount -= TournamentConfig.BuyInAmount;
+                PrizePool += TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
+                var playerOnTable = new PlayerOnTable(player, TournamentConfig.StartingChips);
+                playerOnTable.AddOnPossible = TournamentConfig.AddOn;
+                RegisteredPlayers.TryAdd(player.Id, playerOnTable);
+
                 NumEntries++;
+
+                if (NumEntries > TournamentConfig.NumEntries[PayoutPlacesIndex] && PayoutPlacesIndex < TournamentConfig.NumEntries.Count - 1)
+                {
+                    PayoutPlacesIndex++;
+                }
+
+                // If late registration
+                if (State != TournamentState.Registering)
+                {
+                    var emptySitExists = SitPlayerOnMinimalTable(playerOnTable);
+
+                    if (!emptySitExists)
+                    {
+                        // Create New Table
+                        var table = GetNewTournamentTable();
+
+                        // Sit Registered Player On New Table
+                        var seat = table.GetRandomEmptySeat();
+                        SeatPlayer(seat, playerOnTable);
+                        
+                        TournamentTables.Add(table.Id, table);
+                        TableCreatedEvent?.Invoke(table, this);
+                    }
+                }
+                
             }
 
             return true;
         }
 
-        public bool UnregisterPlayer(Player player)
+        public bool ReEnter(Player player)
         {
-            if (!RegisteredPlayers.ContainsKey(player.Id) || 
-                State != TournamentState.Registering)
+            lock (_registerLock)
+            {
+                if (!RegistrationAvailable ||
+                    !RegisteredPlayers.ContainsKey(player.Id) || 
+                    player.TotalAmount < TournamentConfig.BuyInAmount)
+                {
+                    return false;
+                }
+
+                RegisteredPlayers.TryGetValue(player.Id, out var playerOnTable);
+
+                var emptySitExists = SitPlayerOnMinimalTable(playerOnTable);
+                playerOnTable.ReEntryPossible = false;
+                playerOnTable.Player.TotalAmount -= TournamentConfig.ReEntryPrice;
+                playerOnTable.ChipAmount = TournamentConfig.ReEntryAmount;
+
+                if (!emptySitExists)
+                {
+                    var table = GetNewTournamentTable();
+                    var seat = table.GetRandomEmptySeat();
+                    SeatPlayer(seat, playerOnTable);
+                        
+                    TournamentTables.Add(table.Id, table);
+                    TableCreatedEvent?.Invoke(table, this);
+                }
+
+                return true;
+            }
+        }
+
+        public bool UnregisterPlayer(int playerId)
+        {
+            lock (_registerLock)
+            {
+                if (!RegisteredPlayers.TryGetValue(playerId, out var player) || !UnregisterAvailable)
+                {
+                    return false;
+                }
+
+                player.Player.TotalAmount += TournamentConfig.BuyInAmount;
+                PrizePool -= TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
+                RegisteredPlayers.TryRemove(playerId, out var removedPlayer);
+                NumEntries--;
+                
+                if (PayoutPlacesIndex > 0 && NumEntries <= TournamentConfig.NumEntries[PayoutPlacesIndex - 1])
+                {
+                    PayoutPlacesIndex--;
+                }
+
+                return true;
+            }
+        }
+
+        private bool SitPlayerOnMinimalTable(PlayerOnTable playerOnTable)
+        {
+            var minimalTable = TournamentTables.Values.OrderBy(table => table.NumPlayers).First();
+            var seat = minimalTable.GetRandomEmptySeat();
+
+            if (seat is null)
             {
                 return false;
             }
-            
-            player.TotalAmount += TournamentConfig.BuyInAmount;
-            PrizePool -= TournamentConfig.BuyInAmount - TournamentConfig.TourneyRakeAmount;
-            RegisteredPlayers.TryRemove(player.Id, out var removedPlayer);
-            NumEntries--;
-            
+
+            SeatPlayer(seat, playerOnTable);
+
             return true;
+        }
+
+        private void SeatPlayer(Seat seat, PlayerOnTable playerOnTable)
+        {
+            seat.ReserveSeat(playerOnTable.Player);
+            seat.SitPlayer(playerOnTable);
+            playerOnTable.AddSeat(seat);
+            playerOnTable.Player.PlayerOnTables.Add(playerOnTable);
+            
+            PlayerReassignedEvent?.Invoke(this, playerOnTable);
         }
 
         private List<int> CalculateStartingTableDistributions()
@@ -149,31 +274,58 @@ namespace GameLogic.Tournament.Engine
 
         private void InitializeTournament()
         {
-            var startingTablePlayerCountList = CalculateStartingTableDistributions();
-            var playersToSit = RegisteredPlayers.Values.ToList();
-            ActivePlayerNum = RegisteredPlayers.Count;
-
-            for (var i = 0; i < startingTablePlayerCountList.Count; i++)
+            lock (_registerLock)
             {
-                var playerCount = startingTablePlayerCountList[i];
-                var table = new TournamentTable(4 + i, "TournamentTestTable", new NoLimitTexasHoldem(new Stakes(10, 20, 0), true, false), 
-                    TournamentConfig.MaxPlayersPerTable,
-                    this);
+                State = TournamentState.Running;
+                var startingTablePlayerCountList = CalculateStartingTableDistributions();
+                var playersToSit = RegisteredPlayers.Values.ToList();
+                ActivePlayerNum = RegisteredPlayers.Count;
+
+                foreach (var playerCount in startingTablePlayerCountList)
+                {
+                    var table = GetNewTournamentTable();
                 
-                table.SeatPlayers(playersToSit.Take(playerCount).ToList());
-                playersToSit = playersToSit.Skip(playerCount).ToList();
-                TournamentTables.Add(table.Id, table);
-                TableCreatedEvent?.Invoke(table, this);
+                    table.SeatPlayers(playersToSit.Take(playerCount).ToList());
+                    playersToSit = playersToSit.Skip(playerCount).ToList();
+                    TournamentTables.Add(table.Id, table);
+                    TableCreatedEvent?.Invoke(table, this);
+                }
+
+                LevelTimer.Start();
+                TournamentLobbyUpdateEvent?.Invoke(this);
+                TournamentStartedEvent?.Invoke(this);
+
+                RunTournamentTables();
+            
+                // break timer start
+                BreakStructure.StartCountdownToNextBreak();
+
+                if (TournamentConfig.LateRegistration)
+                {
+                    LateRegistrationTimer.Start();
+                    _lateRegistrationStopwatch.Start();
+                }
+                else
+                {
+                    RegistrationAvailable = false;
+                    _lateRegistrationStopwatch.Reset();
+                }
+            }
+        }
+
+        private TournamentTable GetNewTournamentTable()
+        {
+            var result = new TournamentTable(_tableIndexCounter++, $"Table-{_tableIndexCounter}", 
+                new NoLimitTexasHoldem(new Stakes(10, 20, 0), true, false), 
+                TournamentConfig.MaxPlayersPerTable,
+                this);
+
+            if (BreakStructure.Break)
+            {
+                result.TableState = TableState.GameOnBreak;
             }
 
-            LevelTimer.Start();
-            TournamentLobbyUpdateEvent?.Invoke(this);
-            TournamentStartedEvent?.Invoke(this);
-
-            RunTournamentTables();
-            
-            // break timer start
-            BreakStructure.StartCountdownToNextBreak();
+            return result;
         }
 
         public void LeaveTournament(PlayerOnTable playerOnTable)
@@ -189,9 +341,15 @@ namespace GameLogic.Tournament.Engine
             foreach (var looser in TempLooserList)
             {
                 LeaderBoard.Add(looser.Player);
+                looser.ReEntryPossible = TournamentConfig.ReEntry;
             }
             
             TempLooserList.Clear();
+        }
+
+        private bool HavePayoutsBegun()
+        {
+            return RegisteredPlayers.Count - TempLooserList.Count <= TournamentConfig.PlacesPaid[PayoutPlacesIndex] + 1;
         }
 
         private void RunTournamentTables()
@@ -214,10 +372,15 @@ namespace GameLogic.Tournament.Engine
 
         public void TableHandFinished(TournamentTable table)
         {
-            lock (_handFinishedLock)
+            lock (_registerLock)
             {
                 table.ClearLooserPlayers();
                 DistributeDefeatedPlayersOnLeaderBoard();
+
+                if (HavePayoutsBegun())
+                {
+                    RegistrationAvailable = false;
+                }
 
                 if (IsTournamentFinished())
                 {
@@ -253,6 +416,28 @@ namespace GameLogic.Tournament.Engine
             TournamentLobbyUpdateEvent?.Invoke(this);
         }
 
+        public bool AddOn(int playerId)
+        {
+            if (!BreakStructure.Break)
+            {
+                Console.WriteLine("isn't break");
+                return false;
+            }
+            
+            var result = RegisteredPlayers.TryGetValue(playerId, out var playerOnTable);
+
+            if (!result || !playerOnTable.AddOnPossible || playerOnTable.Seat.Table.TableState != TableState.GameOnBreak)
+            {
+                return false;
+            }
+
+            playerOnTable.Player.TotalAmount -= TournamentConfig.AddOnPrice;
+            playerOnTable.ChipAmount += TournamentConfig.AddOnChips;
+            playerOnTable.AddOnPossible = false;
+
+            return true;
+        }
+
         private void ReAssignPlayersIfNecessary(TournamentTable table)
         {
             //var totalPlayerNum = TournamentTables.Values.Sum(tb => tb.NumPlayers);
@@ -275,18 +460,12 @@ namespace GameLogic.Tournament.Engine
         private void BreakTable(TournamentTable table)
         {
             TournamentTables.Remove(table.Id);
-            var count = table.NumPlayers;
             var tableList = TournamentTables.Values.OrderBy(t => t.NumPlayers).ToList();
             var numPlayerList = tableList.Select(t => t.NumPlayers).ToList();
             var incrementMapList = GetTablePlayerIncrementList(numPlayerList, table.NumPlayers);
 
             for (var i=0;i<incrementMapList.Count;i++)
             {
-                if (table.NumPlayers < incrementMapList[i])
-                {
-                    Console.WriteLine("error");
-                }
-
                 TransferPlayers(table, tableList[i], incrementMapList[i]);
             }
         }
@@ -303,8 +482,7 @@ namespace GameLogic.Tournament.Engine
                 TransferPlayers(table, list[i], incrementMapList[i]);
             }
         }
-        
-        
+
         /*
          * Transferring number of specified players from one table to another.
          * sourceTable should be in waiting state
@@ -314,6 +492,11 @@ namespace GameLogic.Tournament.Engine
             while (numPlayers-- > 0)
             {
                 TransferRandomPlayer(sourceTable, destTable);
+            }
+
+            if (!BreakStructure.Break && destTable.TableState == TableState.WaitingGame)
+            {
+                destTable.RunIfPossible();
             }
 
             destTable.InvokeTableUpdateHandler();
@@ -330,13 +513,8 @@ namespace GameLogic.Tournament.Engine
             sourceTable.InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id);
 
             var newSeat = destTable.GetRandomEmptySeat();
-            var newPlayerOnTable = new PlayerOnTable(playerOnTable.Player, playerOnTable.ChipAmount);
-            newSeat.ReserveSeat(newPlayerOnTable.Player);
-            newSeat.SitPlayer(newPlayerOnTable);
-            newPlayerOnTable.AddSeat(newSeat);
-            newPlayerOnTable.Player.PlayerOnTables.Add(newPlayerOnTable);
-            
-            PlayerReassignedEvent?.Invoke(this, newPlayerOnTable);
+            playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+            SeatPlayer(newSeat, playerOnTable);
         }
         
         /*
@@ -370,8 +548,15 @@ namespace GameLogic.Tournament.Engine
 
             return result;
         }
-        
-        
+
+        private void LateRegistrationFinishedHandler()
+        {
+            lock (_registerLock)
+            {
+                RegistrationAvailable = false;
+                _lateRegistrationStopwatch.Reset();
+            }
+        }
 
         // TODO different finishing rules for different kinds of tournament
         // May be taken from tournament config
@@ -387,17 +572,58 @@ namespace GameLogic.Tournament.Engine
             Console.WriteLine("---- LEADERBOARD ----");
             NumberFormatInfo setPrecision = new NumberFormatInfo();
             setPrecision.NumberDecimalDigits = 2;
+            var awardPercentages = GetAwardPercentageList();
             for (var i=LeaderBoard.Count-1;i>=0;i--)
             {
                 var place = LeaderBoard.Count - i - 1;
                 decimal reward = 0;
-                if (TournamentConfig.Awards.Count > place)
+                if (awardPercentages.Count > place)
                 {
-                    reward = PrizePool * TournamentConfig.Awards[place].AwardPercentage;
+                    reward = PrizePool * (decimal)awardPercentages[place];
                 }
                     
                 Console.WriteLine($"{LeaderBoard.Count-i}. {LeaderBoard[i].Nickname} ::: ${(reward).ToString("N", setPrecision)}");
             }
+        }
+
+        private List<double> GetAwardPercentageList()
+        {
+            for (int i=0;i<TournamentConfig.NumEntries.Count;i++)
+            {
+                if (RegisteredPlayers.Count < TournamentConfig.NumEntries[i])
+                {
+                    return TournamentConfigCreator.PrizePoolDistribution(RegisteredPlayers.Count,
+                        TournamentConfig.PlacesPaid[i]);
+                }
+            }
+            
+            return TournamentConfigCreator.PrizePoolDistribution(RegisteredPlayers.Count,
+                TournamentConfig.PlacesPaid[^1]);
+        }
+
+        protected void TournamentInfoUpdate()
+        {
+            TournamentLobbyUpdateEvent?.Invoke(this);
+        }
+
+        public long GetLateRegTimeLeft()
+        {
+            return TournamentConfig.LateRegistrationTime - _lateRegistrationStopwatch.ElapsedMilliseconds;
+        }
+
+        public bool CanUserReEnter(int userId)
+        {
+            var result = RegisteredPlayers.TryGetValue(userId, out var playerOnTable);
+            if (!result)
+            {
+                return false;
+            }
+
+            return State == TournamentState.Running && 
+                   playerOnTable.ChipAmount <= 0 && 
+                   TournamentConfig.ReEntry && 
+                   RegistrationAvailable && 
+                   playerOnTable.ReEntryPossible;
         }
     }
 }

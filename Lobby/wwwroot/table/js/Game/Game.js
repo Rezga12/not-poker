@@ -111,7 +111,7 @@ export class Game extends PIXI.Container {
         this.connector.on(ServerEvent.TableListUpdate, this.onTableListpdate);
         this.connector.on(ServerEvent.UserTurn, this.onUserTurn);
         this.connector.on("OnStandUp", () => {
-            
+            window.close();
         });
         this.connector.login();
         this.addChild(table, this.dealer, this.playerChips, this.players, this.communityCards, this.keypad);
@@ -160,9 +160,20 @@ export class Game extends PIXI.Container {
         const breakWindow = document.getElementById('break-window');
         
         if(e.isBreak){
+            const but = document.getElementById('add-on-button');
+            but.style.display = e.isAddOnPossible ? 'flex' : 'none';
             breakWindow.style.display = 'flex';
             this.time = e.breakTimeRemaining;
             this.updateTime(this.time);
+            but.addEventListener('click', ()=>{
+                const data = { 
+                    TableId: parseInt(this.connector.getQueryVariable("tableId")), 
+                    SessionId: this.connector.sessionID ,
+                };
+                this.connector.connection.invoke("AddOn",data).then((info) => {
+                    console.log("addOn: ", info.success);
+                });
+            });
             
             // start job
             if(this.interval === -1){

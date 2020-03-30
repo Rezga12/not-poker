@@ -41,13 +41,13 @@ namespace Lobby.Managers
                 if (achievement.CheckAchievement(playerOnTable.Combination))
                 {
                     achievement.UnlockNextLevel(playerOnTable);
-
+                    
                     if (GameManager.CommunicationManager.PokerRoomConnections.TryGetValue(playerOnTable.Player.Id,
                         out var connectionId))
                     {
                         Task.Run(async () => await GameManager.HubContext.Clients.Client(connectionId).SendAsync(
                             "AchievementUnlocked",
-                            ResponseGenerator.GetAchievementInfoModel(achievement)));
+                            ResponseGenerator.GetUnlockModel(achievement,playerOnTable.Player)));
                     }
                 }
             }

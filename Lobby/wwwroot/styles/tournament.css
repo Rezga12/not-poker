@@ -1,5 +1,6 @@
 ﻿body{
     margin: 0;
+    font-family: 'Open Sans', sans-serif;
 }
 
 .main-container{
@@ -9,11 +10,43 @@
     height: 100vh;
     
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+}
+
+.header{
+    height: 15%;
+    
+    color: whitesmoke;
+}
+
+.left-header{
+    margin-left: 2%;
+    height: 100%;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
+.tournament-name{
+    font-size: 25px;
+}
+
+.tournament-type{
+    font-size: 15px;
+    color: #cadff5;
+}
+
+.starts-in{
+    font-size: 15px;
+    color: #cadff5;
+}
+
+.label{
+    color: #fff3b4;
 }
 
 .upper-panel{
-    flex:1;
     height: 60%;
     
     display: flex;
@@ -112,8 +145,6 @@
     transition: background-color .2s;
 }
 
-
-
 .register{
     background: #04ad38;
 }
@@ -171,3 +202,4 @@
 .table-list-item:hover{
     background: #4b4c57;
 }
+

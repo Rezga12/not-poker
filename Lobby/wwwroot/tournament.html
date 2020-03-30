@@ -4,11 +4,21 @@
     <meta charset="UTF-8">
     <title>tournament lobby</title>
     <link rel="stylesheet" href="styles/tournament.css">
-
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
     <script src="lib/signalr.min.js"></script>
 </head>
 <body>
     <div class="main-container">
+        <div class="header">
+            <div class="left-header">
+                <div class="tournament-name" id="tourney-name">Test Tourney</div>
+                <div class="tournament-type" id="tourney-type">Type: Sit & Go</div>
+                <div class="tournament-type" id="tournament-state">State: Cancelled</div>
+                <div class="starts-in" id="starts-in">
+                    <label id="title-label">Starts In:</label> <label class="label" id="label">1h 3m 45sec</label>
+                </div>
+            </div>
+        </div>
         <div class="upper-panel">
             <div class="player-list-container ">
                 <div class="player-list-title">Players</div>
@@ -19,6 +29,7 @@
                 <div class="player-list" id="player-list"></div>
                 <div class="button-container">
                     <div class="button register" id="button">Register</div>
+                    <div class="button register" id="re-entry-button">Re-Entry</div>
                 </div>
             </div>
             <div class="table-list-container">

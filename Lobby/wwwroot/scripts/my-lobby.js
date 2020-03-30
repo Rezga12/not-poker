@@ -3,6 +3,9 @@ let sessionId = findGetParameter('sessionId');
 let CashConnection;
 let TournamentConnection;
 
+const usernameField = document.getElementById('username');
+const pointAmount = document.getElementById('point-amount');
+
 const shopButton = document.getElementById('shop');
 
 CashConnection = new signalR.HubConnectionBuilder()
@@ -25,11 +28,13 @@ CashConnection.start().then(() => {
     
     CashConnection.on("AchievementUnlocked", (achievement) => {
         console.log("achievement unlocked", achievement);
+        pointAmount.innerText = achievement.points;
         getAchievements();
     });
+    
 
     tournament.addEventListener('click', () => RequestTournaments());
-    cashButton.addEventListener('click', () => requestTableList())
+    cashButton.addEventListener('click', () => requestTableList());
 
     shopButton.addEventListener('click', () => {
         window.open(`shop.html?username=${sessionId}`,'',
@@ -47,6 +52,9 @@ function login(){
         if(response.success){
             loginSuccess();
             getAchievements();
+            
+            usernameField.innerText = response.username;
+            pointAmount.innerText = response.points;
         }
     });
 }

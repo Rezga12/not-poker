@@ -4,6 +4,7 @@ namespace GameLogic.Tournament
 {
     public class AwardStructure
     {
-        List<Entry> Entries { get; set; }
+        public int PlacesPaid { get; set; }
+        
     }
 }

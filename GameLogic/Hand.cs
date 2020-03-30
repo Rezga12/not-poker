@@ -83,6 +83,7 @@ namespace GameLogic
         private PlayerOnTable GetNextPlayerToOpenCards()
         {
             var nextPlayer = PlayerToAct;
+            Console.WriteLine(nextPlayer == null);
             var firstNumber = nextPlayer.Seat.Number;
 
             do
@@ -316,6 +317,7 @@ namespace GameLogic
                     PlayerToAct = null;
                     CashOutWinners();
                     Table.MainTimer.Start();
+                    PrepareActivePlayers();
                 }
                 else
                 {

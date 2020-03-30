@@ -136,6 +136,8 @@ namespace GameLogic.Table
         
         protected void Run()
         {
+            MaxStack = 0;
+            MinStack = int.MaxValue;
             TableState = TableState.GameInProgress;
             CurrentHand = new Hand(this, PokerGame);
             BindObserversToHand();

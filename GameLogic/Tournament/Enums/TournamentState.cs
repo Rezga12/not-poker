@@ -7,7 +7,6 @@
         Canceled,
         Registering,
         Seating,
-        LateRegistration,
         Running,
         Completed
     }

@@ -5,9 +5,9 @@ namespace GameLogic.Tournament.Engine
 {
     public class SitAndGoTournament :  BaseTournament
     {
-        public SitAndGoTournament(long id, PokerGame pokerGame) : base(id, pokerGame)
+        public SitAndGoTournament(long id, PokerGame pokerGame, string configFile) : base(id, pokerGame, configFile)
         {
-            
+            TournamentStartType = TournamentStartType.SitAndGo;
         }
 
         public override bool RegisterPlayer(Player player)
@@ -16,11 +16,12 @@ namespace GameLogic.Tournament.Engine
 
             if (success)
             {
-                Console.WriteLine(NumEntries);
+                Console.WriteLine("num entries: " + NumEntries);
                 if (NumEntries == TournamentConfig.MaxPlayers)
                 {
                     State = TournamentState.Seating;
                     InitTimer.Start();
+                    TournamentInfoUpdate();
                 }
             }
 
