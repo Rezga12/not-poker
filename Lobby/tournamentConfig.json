@@ -29,5 +29,6 @@
 
   "lateRegistration": false,
   "addOn": false,
-  "reEntry": false
+  "reEntry": false,
+  "reBuy": false
 }

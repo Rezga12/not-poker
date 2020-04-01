@@ -13,6 +13,7 @@ using Lobby.Models;
 using Lobby.Models.Achievements;
 using Lobby.Models.Game;
 using Lobby.Models.Shop;
+using Lobby.Models.Table;
 using Lobby.Models.Tournament.Register;
 using Lobby.Models.Tournament.Unregister;
 using Lobby.Models.Tournamnet;
@@ -441,9 +442,6 @@ namespace Lobby.Hubs
 
         public async Task<BasicResponseModel> AddOn(CancelSitModel requestModel)
         {
-            Console.WriteLine("sessionid: " + requestModel.SessionId);
-            Console.WriteLine("tableId: " + requestModel.TableId);
-            
             var canGetTable = GameManager.TableManager.Tables.TryGetValue(requestModel.TableId, out var table);
             var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.SessionId);
             
@@ -471,6 +469,39 @@ namespace Lobby.Hubs
             }
             
             await UpdateInfoForTable(playerOnTable.Seat.Table.Id);
+
+            return result;
+        }
+
+        public async Task<BasicResponseModel> ReBuy(RebuyRequestModel requestModel)
+        {
+            Console.WriteLine("tableid: " + requestModel.TableId);
+            Console.WriteLine("userid: " + requestModel.SessionId);
+            var canGetTable = GameManager.TableManager.Tables.TryGetValue(requestModel.TableId, out var table);
+            var playerInfo = RepositoryManager.PlayerRepository.GetPlayerInfoBySessionId(requestModel.SessionId);
+            
+            var result = new BasicResponseModel();
+            var a = table ! is TournamentTable;
+
+            if (!canGetTable || playerInfo is null )
+            {
+                
+                return result;
+            }
+            
+            
+            var tournament = ( (TournamentTable)table).Tournament;
+
+            if (requestModel.ReBuy)
+            {
+                result.Success = tournament.ReBuy(playerInfo.Id);
+            }
+            else
+            {
+                result.Success = tournament.ReBuyCancelled(playerInfo.Id);
+            }
+
+            await UpdateInfoForTable(table.Id);
 
             return result;
         }

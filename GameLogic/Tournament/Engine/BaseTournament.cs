@@ -386,9 +386,10 @@ namespace GameLogic.Tournament.Engine
                 {
                     table.ClearTable();
                     DistributeDefeatedPlayersOnLeaderBoard();
-
+                
                     PrintWinnerList();
-
+                    State = TournamentState.Completed;
+                    TournamentInfoUpdate();
                     table.InvokeTableUpdateHandler();
                 }
                 else
@@ -624,6 +625,40 @@ namespace GameLogic.Tournament.Engine
                    TournamentConfig.ReEntry && 
                    RegistrationAvailable && 
                    playerOnTable.ReEntryPossible;
+        }
+
+        public bool ReBuy(int playerId)
+        {
+            var result = RegisteredPlayers.TryGetValue(playerId, out var playerOnTable);
+            if (!result || !TournamentConfig.ReBuy || playerOnTable.ChipAmount != 0)
+            {
+                return false;
+            }
+
+            playerOnTable.Player.TotalAmount -= TournamentConfig.ReBuyPrice;
+            playerOnTable.ChipAmount = TournamentConfig.ReBuyAmount;
+            playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+
+            return true;
+        }
+
+        public bool ReBuyCancelled(int playerId)
+        {
+            var result = RegisteredPlayers.TryGetValue(playerId, out var playerOnTable);
+            if (!result || !TournamentConfig.ReBuy || playerOnTable.ChipAmount != 0)
+            {
+                return false;
+            }
+            
+            var seat = playerOnTable.Seat;
+            seat.EmptySeat();
+            LeaveTournament(playerOnTable);
+            playerOnTable.Seat.Table.InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id, true);
+            
+            //TODO if no more players are waiting cancel it...
+
+            return true;
+
         }
     }
 }

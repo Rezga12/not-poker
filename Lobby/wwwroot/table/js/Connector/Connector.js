@@ -49,7 +49,19 @@ export class Connector extends PIXI.utils.EventEmitter {
         this.connection.on("TableInfoUpdate", tableInfo => this.emit(ServerEvent.TableInfoUpdate, tableInfo));
         this.connection.on("TableListUpdate", tableListInfo => this.emit(ServerEvent.TableListUpdate, tableListInfo));
         this.connection.on("YourTurn", turnNotification => this.emit(ServerEvent.UserTurn, turnNotification));
-        this.connection.on("OnStandUp", () => { this.emit("OnStandUp"); });
+        this.connection.on("OnStandUp", (info) => {
+            console.log(info);
+            if(info.isTournament){
+                const wind = document.getElementById('el-window');
+                wind.style.display = 'flex';
+                const ok = document.getElementById('elimination-okay');
+                ok.onclick = () => {
+                    window.close();
+                }
+            }else{
+                window.close();
+            }
+        });
         this.connection.on("DisconnectedFromPokerRoom", () => {
             window.close();
         });

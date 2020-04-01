@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using GameLogic.Tournament.Enums;
+using Lobby.Models.Table;
 using Lobby.Models.Tournament;
 
 namespace Lobby.Models.Tournamnet

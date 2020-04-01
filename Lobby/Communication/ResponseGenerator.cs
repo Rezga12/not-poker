@@ -9,6 +9,7 @@ using Lobby.Models;
 using Lobby.Models.Achievements;
 using Lobby.Models.Game;
 using Lobby.Models.Game.ActionTypes;
+using Lobby.Models.Table;
 using Lobby.Models.Tournament;
 using Lobby.Models.Tournamnet;
 
@@ -116,6 +117,10 @@ namespace Lobby.Communication
             var isReserving = false;
             var canAddOn = false;
             
+            //rebuy things
+            var reBuyOnTable = table is TournamentTable tournamentTable && tournamentTable.ReBuyState;
+            var isUserRebuy = false;
+            
             foreach (var seat in table.Seats)
             {
                 if (seat.Status == SeatState.IsOccupied)
@@ -126,6 +131,13 @@ namespace Lobby.Communication
                         currentCombination = seat.PlayerOnTable.Combination;
                         isReserving = seat.Status == SeatState.IsReserved;
                         canAddOn = seat.PlayerOnTable.AddOnPossible;
+
+                        if (reBuyOnTable)
+                        {
+                            isUserRebuy = seat.PlayerOnTable.ChipAmount == 0 &&
+                                          seat.PlayerOnTable.State == PlayerOnTableState.SittingOut;
+                        }
+                        
                         break;
                     }
                 }
@@ -160,6 +172,9 @@ namespace Lobby.Communication
                 BreakTimeRemaining = table.GetRemainingBreakTime(),
                 IsBreak = table.TableState == TableState.GameOnBreak,
                 IsAddOnPossible = canAddOn,
+                ReBuyTime = table.GetReBuyTime(),
+                ReBuy = reBuyOnTable,
+                IsUserReBuy = isUserRebuy,
             };
 
             return result;

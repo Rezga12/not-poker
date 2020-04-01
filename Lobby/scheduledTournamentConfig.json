@@ -9,7 +9,6 @@
   "maxPlayers": 15,
   "minPlayers": 6,
   "breaks": [
-    [20000,60000]
   ],
   "startType" : 2,
   "levels" : [
@@ -34,5 +33,9 @@
   "addOnChips": 1000,
   "reEntry": true,
   "reEntryAmount": 1000,
-  "reEntryPrice": 100
+  "reEntryPrice": 100,
+  "reBuy": true,
+  "reBuyAmount": 1000,
+  "reBuyPrice": 1000,
+  "reBuyTime": 30000
 }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Lobby.Models.Table;
 
 namespace Lobby.Models.Lobby
 {

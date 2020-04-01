@@ -127,11 +127,21 @@ export class PlayerItem extends PIXI.Container {
     }
     setPlayerCards(cards) {
         this.cardContainer.removeChildren();
-        for (let i = 0; i < cards.length; i++) {
-            var e = new Card(cards[i]);
-            e.x = i * 86 + 60;
-            this.cardContainer.addChild(e);
+        
+        if(cards.length === 2){
+            for (let i = 0; i < cards.length; i++) {
+                var e = new Card(cards[i]);
+                e.x = i * 86 + 60;
+                this.cardContainer.addChild(e);
+            }
+        }else{
+            for (let i = 0; i < cards.length; i++) {
+                var e = new Card(cards[i]);
+                e.x = i * 24 + 60;
+                this.cardContainer.addChild(e);
+            }
         }
+        
     }
     setPlayerState(player) {
         switch (player.playerState) {

@@ -18,6 +18,7 @@ export class Game extends PIXI.Container {
         this.playerChips = new PlayerChips();
         this.pokerHandRank = new PIXI.Text("");
         this.interval = -1;
+        this.isUserRebuy = false;
         this.time = 0;
         this.combination = [
             'None',
@@ -110,9 +111,9 @@ export class Game extends PIXI.Container {
         this.connector.on(ServerEvent.TableInfoUpdate, this.onTableInfoUpdate);
         this.connector.on(ServerEvent.TableListUpdate, this.onTableListpdate);
         this.connector.on(ServerEvent.UserTurn, this.onUserTurn);
-        this.connector.on("OnStandUp", () => {
-            window.close();
-        });
+        /*this.connector.on("OnStandUp", (info) => {
+            
+        });*/
         this.connector.login();
         this.addChild(table, this.dealer, this.playerChips, this.players, this.communityCards, this.keypad);
     }
@@ -156,20 +157,27 @@ export class Game extends PIXI.Container {
         this.keypad.update(e.isUserTurn);
         this.updateWinnersContainer(e.winners);
         this.updatePokerHandRank(e.combination);
+        
 
         const breakWindow = document.getElementById('break-window');
-        
+
+        const title = document.getElementById('break-window-title');
+        const data = {
+            TableId: parseInt(this.connector.getQueryVariable("tableId")),
+            SessionId: this.connector.sessionID ,
+        };
+
+
+        this.isUserRebuy = e.isUserReBuy
         if(e.isBreak){
+            title.innerText = 'Break...';
             const but = document.getElementById('add-on-button');
             but.style.display = e.isAddOnPossible ? 'flex' : 'none';
             breakWindow.style.display = 'flex';
             this.time = e.breakTimeRemaining;
             this.updateTime(this.time);
             but.addEventListener('click', ()=>{
-                const data = { 
-                    TableId: parseInt(this.connector.getQueryVariable("tableId")), 
-                    SessionId: this.connector.sessionID ,
-                };
+                
                 this.connector.connection.invoke("AddOn",data).then((info) => {
                     console.log("addOn: ", info.success);
                 });
@@ -184,13 +192,67 @@ export class Game extends PIXI.Container {
                 },1000);
             }
             
-        }else{
+        }
+        else if(e.reBuy){
+            const but = document.getElementById('add-on-button');
+            title.innerText = "Re-Buy";
+            
+            but.style.display = 'none';
+            breakWindow.style.display = 'flex';
+            this.time = e.reBuyTime;
+            const panel = document.getElementById('rebuy-panel');
+            if(e.isUserReBuy){
+                const cancel = document.getElementById('rebuy-cancel');
+                const ok = document.getElementById('rebuy-ok');
+                
+                panel.style.display = 'flex';
+                
+                cancel.onclick = () => {
+                    data.ReBuy = false;
+                    this.connector.connection.invoke("ReBuy",data).then((info) => {
+                        console.log("ReBuy: ", info.success);
+                    });
+                };
+                
+                ok.onclick = () => {
+                    data.ReBuy = true;
+                    this.connector.connection.invoke("ReBuy",data).then((info) => {
+                        console.log("ReBuy: ", info.success);
+                    });
+                };
+                
+                
+            }else{
+                panel.style.display = 'none';
+            }
+
+            if(this.interval === -1){
+                this.interval = setInterval(() => {
+                    this.time -= 1000;
+                    console.log(this.time);
+                    this.updateTimeForRebuy(this.time);
+                },1000);
+            }
+        }
+        else{
             breakWindow.style.display = 'none';
             if(this.interval !== -1){
                 clearInterval(this.interval);
                 this.interval = -1;
             }
         }
+    }
+    
+    updateTimeForRebuy(time){
+        let seconds = Math.round(time / 1000);
+
+        const label = document.getElementById('break-label');
+        if(this.isUserRebuy){
+            label.innerText = `time left for rebuy: ${seconds}s`;
+        }else{
+            label.innerText = `waiting for players to rebuy: ${seconds}s`;
+        }
+        
     }
     
     updateTime(time){

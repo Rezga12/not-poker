@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Timers;
 using GameLogic.Enums;
 using GameLogic.Tournament.Engine;
 
@@ -12,6 +14,11 @@ namespace GameLogic.Table
         public int StartingChipAmount { get; set; }
 
         public BaseTournament Tournament { get; set; }
+
+        private Timer _reBuyTimer;
+        private Stopwatch _reBuyStopwatch;
+
+        public bool ReBuyState { get; set; }
         
         public TournamentTable(int id, string name, PokerGame gameType, int maxSeats, BaseTournament tournament) : base(id, name, gameType, maxSeats)
         {
@@ -20,7 +27,53 @@ namespace GameLogic.Table
             StartingChipAmount = tournament.TournamentConfig.StartingChips;
             HasAntes = true;
 
-            MainTimer.Elapsed += (sender, args) => { Tournament.TableHandFinished(this); };
+            MainTimer.Elapsed += (sender, args) =>
+            {
+                PrepareForNextHand();
+            };
+            
+            _reBuyTimer = new Timer()
+            {
+                Interval = Tournament.TournamentConfig.ReBuyTime,
+                AutoReset = false,
+            };
+            _reBuyTimer.Elapsed += (sender, args) => ReBuyTimeElapsedHandler();
+            
+            _reBuyStopwatch = new Stopwatch();
+        }
+
+        public void PrepareForNextHand()
+        {
+            CurrentHand?.Finish();
+            CurrentHand = null;
+            // If Some Players Lost
+            var looserPlayersCount = Seats.Count(s => s.Status == SeatState.IsOccupied &&
+                                                      s.PlayerOnTable.State == PlayerOnTableState.SittingOut &&
+                                                      s.PlayerOnTable.ChipAmount <= 0);
+            
+            if (looserPlayersCount > 0 && Tournament.TournamentConfig.ReBuy)
+            {
+                Console.WriteLine("Looser Players Count > 0");
+                ReBuyState = true;
+                _reBuyTimer.Start();
+                _reBuyStopwatch.Start();
+                InvokeTableUpdateHandler();
+            }
+            else
+            {
+                Console.WriteLine("Looser Players Count <= 0");
+                Tournament.TableHandFinished(this);
+            }
+        }
+
+        // TODO impl rebuy time elapsed
+        public void ReBuyTimeElapsedHandler()
+        {
+            Console.WriteLine("Time Elapsed");
+            _reBuyStopwatch.Reset();
+            ReBuyState = false;
+            InvokeTableUpdateHandler();
+            Tournament.TableHandFinished(this);
         }
 
         public override void PlayerOccupiedSeatHandler()
@@ -30,17 +83,14 @@ namespace GameLogic.Table
 
         public void ClearLooserPlayers()
         {
-            CurrentHand?.Finish();
-            CurrentHand = null;
             SitOutPlayersMap((playerOnTable) => {
 
                 if (playerOnTable.ChipAmount == 0)
                 {
                     var seat = playerOnTable.Seat;
                     seat.EmptySeat();
-                    // TODO implement losing the tournament
                     Tournament.LeaveTournament(playerOnTable);
-                    InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id);
+                    InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id, true);
                 }
                 else
                 {
@@ -95,7 +145,7 @@ namespace GameLogic.Table
                     var playerOnTable = seat.PlayerOnTable;
                     Tournament.LeaveTournament(playerOnTable);
                     seat.EmptySeat();
-                    InvokeStandFromSeat(playerOnTable, Id);
+                    InvokeStandFromSeat(playerOnTable, Id, true);
                 }
             }
         }
@@ -122,6 +172,11 @@ namespace GameLogic.Table
         public override long GetRemainingBreakTime()
         {
             return Tournament.BreakStructure.GetRemainingTime();
+        }
+
+        public override long GetReBuyTime()
+        {
+            return Tournament.TournamentConfig.ReBuyTime - _reBuyStopwatch.ElapsedMilliseconds;
         }
     }
 }

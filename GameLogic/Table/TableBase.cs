@@ -18,7 +18,7 @@ namespace GameLogic.Table
 
         public delegate void TurnEventHandler (PlayerOnTable playerOnTable);
         public delegate void ApplyOnActivePlayer(PlayerOnTable playerOnTable);
-        public delegate void ApplyOnStandUpPlayer(PlayerOnTable playerOnTable,int tableId);
+        public delegate void ApplyOnStandUpPlayer(PlayerOnTable playerOnTable,int tableId, bool isTournament = false);
 
         public delegate void NextRoundHandler();
 
@@ -166,9 +166,9 @@ namespace GameLogic.Table
         
         // TODO 
         // Tournament Table MAY have different behaviour
-        public void InvokeStandFromSeat(PlayerOnTable playerOnTable, int tableId)
+        public void InvokeStandFromSeat(PlayerOnTable playerOnTable, int tableId, bool isTournament = false)
         {
-            StandFromSeatEvent?.Invoke(playerOnTable, tableId);
+            StandFromSeatEvent?.Invoke(playerOnTable, tableId, isTournament);
         }
 
         public void NotifyPlayerAboutHisTurn(PlayerOnTable playerOnTable)
@@ -293,6 +293,11 @@ namespace GameLogic.Table
                 applyMethod(player);
                 player = GetNextReadyPlayer(player.Seat);
             } while (playerId != player.Player.Id);
+        }
+
+        public virtual long GetReBuyTime()
+        {
+            return 0;
         }
     }
 }

@@ -45,5 +45,10 @@ namespace GameLogic.Tournament.Config
         public bool ReEntry { get; set; }
         public int ReEntryAmount { get; set; }
         public int ReEntryPrice { get; set; }
+
+        public bool ReBuy { get; set; }
+        public int ReBuyAmount { get; set; }
+        public int ReBuyPrice { get; set; }
+        public long ReBuyTime{ get; set; }
     }
 }

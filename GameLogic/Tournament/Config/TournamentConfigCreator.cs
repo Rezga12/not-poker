@@ -34,6 +34,11 @@ namespace GameLogic.Tournament.Config
         private const string AddOnField = "addOn";
         private const string AddOnPriceField = "addOnPrice";
         private const string AddOnChipsField = "addOnChips";
+
+        private const string ReBuyField = "reBuy";
+        private const string ReBuyPriceField = "reBuyPrice";
+        private const string ReBuyAmountField = "reBuyAmount";
+        private const string ReBuyTimeField = "reBuyTime";
         
         public static TournamentConfig GetTournamentMethod(string jsonFile)
         {
@@ -98,6 +103,7 @@ namespace GameLogic.Tournament.Config
                 NumEntries = numEntriesList,
                 PlacesPaid = placesPaidList,
                 ReEntry = json[ReEntryField].Value<bool>(),
+                ReBuy = json[ReEntryField].Value<bool>()
             };
 
             if (startType == TournamentStartType.Scheduled)
@@ -128,6 +134,13 @@ namespace GameLogic.Tournament.Config
             {
                 result.ReEntryAmount = json[ReEntryAmountField].Value<int>();
                 result.ReEntryPrice = json[ReEntryAmountField].Value<int>();
+            }
+
+            if (result.ReBuy)
+            {
+                result.ReBuyAmount = json[ReBuyAmountField].Value<int>();
+                result.ReBuyPrice = json[ReBuyPriceField].Value<int>();
+                result.ReBuyTime = json[ReBuyTimeField].Value<int>();
             }
 
             return result;

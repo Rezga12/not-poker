@@ -2,7 +2,7 @@
 using GameLogic.Enums;
 using Lobby.Models.Game;
 
-namespace Lobby.Models
+namespace Lobby.Models.Table
 {
     public class TableInfoModel
     {
@@ -52,5 +52,9 @@ namespace Lobby.Models
 
         public long BreakTimeRemaining { get; set; }
         public bool IsAddOnPossible { get; set; }
+
+        public long ReBuyTime { get; set; }
+        public bool ReBuy { get; set; }
+        public bool IsUserReBuy { get; set; }
     }
 }

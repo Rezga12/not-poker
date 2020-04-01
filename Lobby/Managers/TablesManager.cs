@@ -9,6 +9,7 @@ using Lobby.Communication;
 using Lobby.Hubs;
 using Lobby.Models;
 using Lobby.Models.Game;
+using Lobby.Models.Tournamnet;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Lobby.Managers
@@ -44,7 +45,7 @@ namespace Lobby.Managers
             
         }
 
-        private async Task StandFromSeat(PlayerOnTable playerOnTable, int tableId)
+        private async Task StandFromSeat(PlayerOnTable playerOnTable, int tableId, bool isTournament = false)
         {
             if (playerOnTable.ConnectionId is null)
             {
@@ -53,11 +54,15 @@ namespace Lobby.Managers
             
             await GameManager.HubContext.Groups.AddToGroupAsync(playerOnTable.ConnectionId,
                 tableId + "spec");
+            
+            Console.WriteLine("is tournament: " + isTournament);
 
             await GameManager.HubContext.Clients.Client(playerOnTable.ConnectionId).SendAsync("OnStandUp",new
-            {
-                Success = true,
-            });
+                OnStandUpModel()
+                {
+                    Success = true,
+                    IsTournament = isTournament,
+                });
 
         }
 
@@ -88,7 +93,7 @@ namespace Lobby.Managers
             
             table.PlayTurnEventHandler += async (playerOnTable) => await NotifyTurn(playerOnTable);
             table.TableUpdateEvent += async () => await GameInitializedEventHandler(table);
-            table.StandFromSeatEvent += async (playerOnTable, tableId) => await StandFromSeat(playerOnTable, tableId);
+            table.StandFromSeatEvent += async (playerOnTable, tableId, isTournament) => await StandFromSeat(playerOnTable, tableId, isTournament);
             
             Tables.Add(table.Id, table);
         }
