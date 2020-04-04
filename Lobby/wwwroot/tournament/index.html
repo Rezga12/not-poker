@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tournament Lobby</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+    <script src="../lib/signalr.min.js"></script>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <img class="logo" src="../assets/LOGO.png">
+        </div>
+        <div class="content">
+            <div class="column">
+                <div class="title-bar">Tournament Info</div>
+                <div class="data big-separation" id="tournament-info">
+                    <div class="key">Name:&nbsp;<label class="value" id="tournament-name">value</label></div>
+                    <div class="key">Game:&nbsp;<label class="value">No Limit Hold'em</label></div>
+                    <div class="key">
+                        Level&nbsp;<label class="value" id="level-value">value</label>:&nbsp;
+                        Stakes:&nbsp;<label class="value" id="stakes-value">value</label>&nbsp;
+                        Ante:&nbsp;<label class="value" id="ante-value">value</label>&nbsp;
+                    </div>
+                    <div class="key">Status:&nbsp;<label class="value" id="status">value</label></div>
+                    <div class="key" id="timer-label"><label id="timer-title">Starts In:&nbsp;</label><label class="value" id="timer-value">value</label></div>
+                    <div class="key" id="players-to-start">Players to start:&nbsp; <label class="value" id="pv">val</label></div>
+                </div>
+                <div class="title-bar">Tables</div>
+                <div class="table-header">
+                    <div>Table</div>
+                    <div>Players</div>
+                    <div>Largest</div>
+                    <div>Smallest</div>
+                </div>
+                <div class="data small-separation" id="table-list">
+                    <div class="table-row table-row-unselected">
+                        <div>Table #392</div>
+                        <div>6</div>
+                        <div>423 432</div>
+                        <div>20 156</div>
+                    </div>
+                    <div class="table-row table-row-selected">
+                        <div>Table #392</div>
+                        <div>6</div>
+                        <div>423 432</div>
+                        <div>20 156</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>Table #392</div>
+                        <div>6</div>
+                        <div>423 432</div>
+                        <div>20 156</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>Table #392</div>
+                        <div>6</div>
+                        <div>423 432</div>
+                        <div>20 156</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="title-bar">Prize Info</div>
+                <div class="data-without-overflow big-separation">
+                    <div class="key">Current Prize Pool:&nbsp;<label class="value" id="total-prize-pool"> value</label>$</div>
+                    <div class="key">
+                        Entries(Players):&nbsp;<label class="value" id="entries-num"> value</label>,&nbsp;
+                        Rebuys:&nbsp;<label class="value" id="rebuy-num"> value</label>,&nbsp;
+                        Add-Ons:&nbsp;<label class="value" id="add-on-num"> value</label>,&nbsp;
+                    </div>
+                    <div class="key">Current Places Paid:&nbsp;<label class="value" id="places-paid"> value</label></div>
+                    <div class="data-without-height" id="prize-info">
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                        <div class="place-row">
+                            <div class="place-item">1</div>
+                            <div class="place-item">100$</div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="title-bar">Table Info</div>
+                <div class="table-header">
+                    <div>Nickname</div>
+                    <div>Chips</div>
+                </div>
+                <div class="data small-separation" id="table-info">
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="title-bar">Participants</div>
+                <div class="table-header">
+                    <div>Nickname</div>
+                    <div>Chips</div>
+                    <div>Place</div>
+                </div>
+                <div class="data-big small-separation" id="participants">
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                        <div>-</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                        <div>-</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                        <div>-</div>
+                    </div>
+                    <div class="table-row table-row-unselected">
+                        <div>rezga</div>
+                        <div>123,456</div>
+                        <div>-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <div class="button-container start-button-container">
+                <div class="button join-table" id="watch">WATCH TABLE</div>
+                <div class="button join-table" id="join">JOIN MY TABLE</div>
+                <div class="button join-table" id="register">REGISTER</div>
+                <div class="button info" id="unregister">UNREGISTER</div>
+                <div class="button info" id="re-enter">RE-ENTER</div>
+            </div>
+            <div class="button-container center-button-container">
+                <div class="button info">INFO</div>
+            </div>
+            <div class="button-container end-button-container">
+                <div class="button info" id="exit">EXIT</div>
+            </div>
+        </div>
+    </div>
+</body>
+<script src="modules/main.js" type="module"></script>
+</html>

@@ -82,7 +82,25 @@ namespace Lobby.Communication
                 RegisterAvailable = tournament.RegistrationAvailable,
                 LateRegistrationTimeLeft = tournament.GetLateRegTimeLeft(),
                 UserCanReenter = tournament.CanUserReEnter(userId),
+                UserTableId = tournament.GetUserTableId(userId),
+                AddOns = tournament.AddOnNum,
+                ReBuys = tournament.ReBuyNum,
+                NumEntries = tournament.NumEntries,
+                PrizePool = tournament.PrizePool,
+                Entries = GetEntryModelList(tournament),
+                LeaderBoard = tournament.FinalLiderBoard,
+                CurrentLevel = tournament.BlindStructure.Level,
+                CurrentStakes = tournament.BlindStructure.GetCurrentStakes(),
             };
+        }
+
+        private static List<EntryModel> GetEntryModelList(BaseTournament tournament)
+        {
+            return tournament.GetAwardMoneyList().Select((money, i) => new EntryModel()
+            {
+                Money = money,
+                Place = i + 1,
+            }).ToList();
         }
 
         public static SeatInfoModel GetSeatInfoModel(Seat seat, int playerId = -1)

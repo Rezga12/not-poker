@@ -5,10 +5,12 @@ namespace GameLogic.Tournament
     public class BlindStructure
     {
         Queue<Level> Levels { get; set; }
-
+        public int Level { get; set; }
+        
         public BlindStructure(List<Level> levels)
         {
             Levels = new Queue<Level>(levels);
+            Level = 1;
         }
 
         public Stakes GetCurrentStakes()
@@ -21,6 +23,7 @@ namespace GameLogic.Tournament
             if (Levels.Count > 1)
             {
                 Levels.Dequeue();
+                Level++;
             }
         }
 

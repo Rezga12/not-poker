@@ -148,11 +148,16 @@ namespace GameLogic.Tournament.Config
 
         public static List<double> PrizePoolDistribution(int maxPlayers, int placesPaid)
         {
+            if (placesPaid > maxPlayers)
+            {
+                return new List<double>();
+            }
+            
             var result = new List<double>();
             double gap = 1.5 / maxPlayers;
             double x = gap / 2;
             double sum = 0;
-            
+
             for (int i=0;i<placesPaid;i++)
             {
                 var f = F(x);

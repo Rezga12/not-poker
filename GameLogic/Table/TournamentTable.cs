@@ -34,7 +34,7 @@ namespace GameLogic.Table
             
             _reBuyTimer = new Timer()
             {
-                Interval = Tournament.TournamentConfig.ReBuyTime,
+                Interval = Tournament.TournamentConfig.ReBuyTime == 0 ? 100 : Tournament.TournamentConfig.ReBuyTime,
                 AutoReset = false,
             };
             _reBuyTimer.Elapsed += (sender, args) => ReBuyTimeElapsedHandler();

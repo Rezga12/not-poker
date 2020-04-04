@@ -36,13 +36,13 @@ const titleLabel = document.getElementById('title-label');
 let interval = -1;
 let time = 0;
 
-
-
-
 const requestModel = {
-    Username : username,
-    TournamentId : tournamentId,
+    Username: username,
+    TournamentId: tournamentId,
 };
+
+
+
 
 const connection = new signalR.HubConnectionBuilder()
     .withUrl("/PokerHub")

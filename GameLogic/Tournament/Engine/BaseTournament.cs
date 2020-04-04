@@ -55,7 +55,11 @@ namespace GameLogic.Tournament.Engine
         public bool RegistrationAvailable { get; set; }
 
         public int PayoutPlacesIndex { get; set; }
-        
+
+        public int AddOnNum { get; set; }
+        public int ReBuyNum { get; set; }
+
+        public List<Award> FinalLiderBoard { get; set; }
 
         private int _tableIndexCounter;
         
@@ -108,6 +112,7 @@ namespace GameLogic.Tournament.Engine
             UnregisterAvailable = true;
             RegistrationAvailable = true;
             _tableIndexCounter = 4;
+            FinalLiderBoard = new List<Award>();
         }
 
         public virtual void Start()
@@ -186,6 +191,7 @@ namespace GameLogic.Tournament.Engine
                 playerOnTable.ReEntryPossible = false;
                 playerOnTable.Player.TotalAmount -= TournamentConfig.ReEntryPrice;
                 playerOnTable.ChipAmount = TournamentConfig.ReEntryAmount;
+                NumEntries++;
 
                 if (!emptySitExists)
                 {
@@ -435,6 +441,7 @@ namespace GameLogic.Tournament.Engine
             playerOnTable.Player.TotalAmount -= TournamentConfig.AddOnPrice;
             playerOnTable.ChipAmount += TournamentConfig.AddOnChips;
             playerOnTable.AddOnPossible = false;
+            AddOnNum ++;
 
             return true;
         }
@@ -584,6 +591,12 @@ namespace GameLogic.Tournament.Engine
                 }
                     
                 Console.WriteLine($"{LeaderBoard.Count-i}. {LeaderBoard[i].Nickname} ::: ${(reward).ToString("N", setPrecision)}");
+                FinalLiderBoard.Add(new Award()
+                {
+                    Amount = reward,
+                    Nickname = LeaderBoard[i].Nickname,
+                    Place = LeaderBoard.Count-i,
+                });
             }
         }
 
@@ -600,6 +613,13 @@ namespace GameLogic.Tournament.Engine
             
             return TournamentConfigCreator.PrizePoolDistribution(RegisteredPlayers.Count,
                 TournamentConfig.PlacesPaid[^1]);
+        }
+
+        public List<decimal> GetAwardMoneyList()
+        {
+            var list = GetAwardPercentageList();
+
+            return list.Select(pct => (decimal) pct * PrizePool).ToList();
         }
 
         protected void TournamentInfoUpdate()
@@ -638,6 +658,7 @@ namespace GameLogic.Tournament.Engine
             playerOnTable.Player.TotalAmount -= TournamentConfig.ReBuyPrice;
             playerOnTable.ChipAmount = TournamentConfig.ReBuyAmount;
             playerOnTable.State = PlayerOnTableState.WaitingNextHandToStart;
+            ReBuyNum++;
 
             return true;
         }
@@ -659,6 +680,18 @@ namespace GameLogic.Tournament.Engine
 
             return true;
 
+        }
+
+        public int GetUserTableId(int userId)
+        {
+            var result = RegisteredPlayers.TryGetValue(userId, out var playerOnTable);
+
+            if (!result)
+            {
+                return 0;
+            }
+
+            return playerOnTable.Seat?.Table?.Id ?? 0;
         }
     }
 }

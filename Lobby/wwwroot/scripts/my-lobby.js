@@ -22,7 +22,7 @@ CashConnection.start().then(() => {
     });
     
     CashConnection.on("TournamentStart", (info) => {
-        window.open(`tournament.html?username=${sessionId}&tournamentId=${info.tournamentId}&tableId=${info.tableId}`,'',
+        window.open(`/tournament/index.html?username=${sessionId}&tournamentId=${info.tournamentId}&tableId=${info.tableId}`,'',
             'resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
     });
     
@@ -178,7 +178,7 @@ function joinTable(tableId){
 }
 
 function openTournament(tournamentId){
-    window.open(`tournament.html?username=${sessionId}&tournamentId=${tournamentId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
+    window.open(`tournament/index.html?username=${sessionId}&tournamentId=${tournamentId}`,'','resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=1200,height=800,left=0,top=0,status');
 }
 
 function RequestTournaments(){

@@ -54,6 +54,7 @@ namespace GameLogic.Tournament.Engine
             {
                 State = TournamentState.Canceled;
                 UnregisterAvailable = true;
+                RegistrationAvailable = false;
                 _stopwatch.Reset();
 
                 var playerIdList = RegisteredPlayers.Keys;

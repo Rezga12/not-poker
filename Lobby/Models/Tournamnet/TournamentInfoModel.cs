@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using GameLogic;
+using GameLogic.Tournament;
 using GameLogic.Tournament.Enums;
 using Lobby.Models.Table;
 using Lobby.Models.Tournament;
@@ -26,5 +28,19 @@ namespace Lobby.Models.Tournamnet
         public bool UnregisterAvailable { get; set; }
         public bool RegisterAvailable { get; set; }
         public bool UserCanReenter { get; set; }
+
+        public int UserTableId { get; set; }
+
+        public int NumEntries { get; set; }
+        public int ReBuys { get; set; }
+        public int AddOns { get; set; }
+        public decimal PrizePool { get; set; }
+
+        public List<EntryModel> Entries { get; set; }
+
+        public List<Award> LeaderBoard { get; set; }
+
+        public int CurrentLevel { get; set; }
+        public Stakes CurrentStakes { get; set; }
     }
 }
