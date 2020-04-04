@@ -152,6 +152,8 @@
     
     transition: background-color .3s;
     border-bottom: 1px solid rgba(106, 118, 133, 0.65);
+    
+    min-height: 35px;
 }
 .table-row-selected{
     background: #12121e;
