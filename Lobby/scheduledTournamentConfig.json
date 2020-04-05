@@ -9,6 +9,7 @@
   "maxPlayers": 15,
   "minPlayers": 6,
   "breaks": [
+    [20000, 30000]
   ],
   "startType" : 2,
   "levels" : [
@@ -28,7 +29,7 @@
   "lateRegistrationTime": 180000,
   "awardStructure": [11,19,24,30,35,41,46,52,57,68,79,90],
   "placesPayed": [1,3,4,5,6,7,8,9,11,11,13,15],
-  "addOn": false,
+  "addOn": true,
   "addOnPrice": 100,
   "addOnChips": 1000,
   "reEntry": false,

@@ -91,6 +91,8 @@ namespace GameLogic.Table
                     seat.EmptySeat();
                     Tournament.LeaveTournament(playerOnTable);
                     InvokeStandFromSeat(playerOnTable, playerOnTable.Seat.Table.Id, true);
+
+                    playerOnTable.Seat = null;
                 }
                 else
                 {

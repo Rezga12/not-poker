@@ -103,7 +103,7 @@ function onJoin(){
     if(model === null || model.userTableId === 0){
         return;
     }
-    window.open(`table/index.html?username=${username}&tableId=${model.userTableId}`,'',
+    window.open(`../table/index.html?username=${username}&tableId=${model.userTableId}`,'',
         'resizable=yes,location=no,menubar=no,scrollbars=yes,status=no,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=0,top=0,status');
 }
 
